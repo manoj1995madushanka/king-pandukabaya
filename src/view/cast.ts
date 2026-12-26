@@ -11,6 +11,8 @@ interface Acting {
   visible: boolean
   /** What they do while they stand still. */
   still?: Pose
+  /** How they move, when it is not a plain walk or run. */
+  moving?: Pose
   /** They turn to this person when he is near. */
   lookAt?: { x: number; z: number }
   /** What they stand on, when that is higher than the ground. */
@@ -32,7 +34,7 @@ export class Cast<Name extends string> {
   /** For somebody who needs more care than `place` gives. */
   get(name: Name) { return this.actors[name] }
 
-  place(name: Name, at: Place, dt: number, { visible, still = 'stand', lookAt, floor = -Infinity }: Acting) {
+  place(name: Name, at: Place, dt: number, { visible, still = 'stand', moving, lookAt, floor = -Infinity }: Acting) {
     const a = this.actors[name]
     a.person.group.visible = a.shade.visible = visible
     if (!visible) { a.x = at.x; a.z = at.z; return }
@@ -45,6 +47,6 @@ export class Cast<Name extends string> {
     const near = lookAt && !at.moving && distance(at.x, at.z, lookAt.x, lookAt.z) < 9
     g.rotation.y = turnTowards(g.rotation.y, near ? Math.atan2(lookAt.x - at.x, lookAt.z - at.z) : at.heading, dt * 6)
     a.shade.position.set(at.x, y + 0.03, at.z)
-    a.person.animate(at.moving ? (a.speed > 2.8 ? 'run' : 'walk') : still, dt, a.speed)
+    a.person.animate(at.moving ? moving ?? (a.speed > 2.8 ? 'run' : 'walk') : still, dt, a.speed)
   }
 }

@@ -6,6 +6,7 @@ import { BOY, type PondScene, type PondState } from '../../sim/pond/rules'
 import { CLOTH_STONE, CRACK_HEADING, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, pondDistance, pondWorld, TREE } from '../../sim/pond/world'
 import type { Shot } from '../camera'
 import { Cast } from '../cast'
+import { ABA, captain, children, father, man } from '../looks'
 import { clock, pigment } from '../paint'
 import type { Look } from '../people'
 import { makeCloth, makeLight } from '../props'
@@ -17,19 +18,8 @@ import { makePondGround } from './ground'
 import { makePlants } from './plants'
 import { clothStoneTop, Fish, friendClothSpot, HollowInside, makeClothStone, makeHollowTree, makeLog, makePods, makeVillage } from './props'
 
-const ABA = { cloth: 0xf0dcae, trim: 0xb2321f, shawl: 0xc23b22 }
-const MAN: Look = { height: 1.74, cloth: 0x35324f, trim: 0xa8321f, hair: 'knot', beard: true, sword: true, skin: 0x7c4829 }
-const looks = {
-  aba: { height: 1.16, child: true, cloth: ABA.cloth, trim: ABA.trim, hair: 'knot', shawl: ABA.shawl },
-  sumana: { height: 1.2, child: true, cloth: 0xd98a2b, trim: 0x7a3a1c, hair: 'short', skin: 0x7a4527 },
-  deva: { height: 1.1, child: true, cloth: 0x5d8f6b, trim: 0xf0dcae, hair: 'knot', skin: 0x9a5f3a },
-  vela: { height: 1.24, child: true, cloth: 0xb9543a, trim: 0xf0c66a, hair: 'short', skin: 0x6f3d23 },
-  nanda: { height: 1.05, child: true, cloth: 0x7e96a8, trim: 0xf0dcae, hair: 'long', skin: 0x8a5230 },
-  sena: { height: 1.17, child: true, cloth: 0xe5c04f, trim: 0x8a2c1c, hair: 'short' },
-  father: { height: 1.68, cloth: 0xefe0bd, trim: 0x9a5a2c, hair: 'long', greyHair: true, beard: true, skin: 0x7a4527, shawl: 0xc98a45 },
-  man0: { height: 1.8, cloth: 0x6d1b16, trim: pigment.gold, hair: 'knot', beard: true, sword: true, shawl: 0x2c2a44, skin: 0x74412a },
-  man1: MAN, man2: MAN, man3: MAN,
-} satisfies Record<string, Look>
+const MAN: Look = { ...man, sword: true }
+const looks = { ...children, father, man0: { ...captain, sword: true }, man1: MAN, man2: MAN, man3: MAN } satisfies Record<string, Look>
 const moodOf: Record<PondScene, Mood> = {
   prologue: moods.morning, morning: moods.morning, diving: moods.morning, lights: moods.morning,
   warning: moods.alarm, search: moods.alarm, silence: moods.dusk, epilogue: moods.dusk,

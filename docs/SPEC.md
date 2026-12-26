@@ -185,7 +185,7 @@ These are his speeds in scenes 7 and 8, with a sore foot. Before the thorn he is
 
 **Men.** A man sees a cone of 100 degrees and hears at half the distance in the table. While he searches, he looks slowly from side to side. When he hears something he turns, waits 0.8 seconds, walks to the place at 1.8 m/s, and goes back to his line 5 seconds after he heard it.
 
-**Dogs.** Every dog is on a rope with a man. It hears at the full distance. It also smells Aba within 5 m in any direction, even in grass, or within 8 m if the red cloth was left behind in Chapter 1. It growls and lifts its head as a clear sign. There is no wind in the rules.
+**Dogs.** Every dog is on a rope with a man. It hears at the full distance. It also smells Aba within 5 m in any direction, even in grass, or within 8 m if the red cloth was left behind in Chapter 1. It growls and lifts its head as a clear sign. Tall grass hides the dogs, so a red mark also appears over the man who holds the rope. The same mark appears over a man who has heard something. There is no wind in the rules.
 
 **The "seen" meter.** The same one as in Chapter 1. It fills in 1.5 seconds when a man sees Aba, in 4 seconds when a dog only smells him, and empties in 2.5 seconds. When it is full, he is caught.
 

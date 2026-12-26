@@ -108,6 +108,8 @@ export function readPondResult(json: string | null): PondResult {
   return structuredClone(NO_POND)
 }
 
+export const friendWhoWaits = ({ pond: { saved } }: HerdsmenState): FriendName | null => (saved.includes('nanda') ? 'nanda' : saved[0] ?? null)
+
 /** The next track of the deer, if there is one to read. */
 export const trackToRead = ({ scene, deer, read }: HerdsmenState): Point | null =>
   scene === 'tracks' || scene === 'deer' ? DEER_TRAILS[deer.rest]?.tracks[read] ?? null : null
@@ -125,10 +127,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
   }
 
   /** The friend from the pond who waits at the edge of the village. */
-  get friend(): FriendName | null {
-    const { saved } = this.state.pond
-    return saved.includes('nanda') ? 'nanda' : saved[0] ?? null
-  }
+  get friend() { return friendWhoWaits(this.state) }
 
   /** What he can say besides hiding it. It depends on what he has noticed. */
   get truth(): Exclude<Told, 'feet'> {

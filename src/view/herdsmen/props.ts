@@ -5,7 +5,7 @@ import { DEER_TRAILS, FENCE, FIREPLACE, FLUTE, heightAt, HOUSE, SHELTER, SIGNS, 
 import type { Point } from '../../sim/world'
 import { canvasTexture, clock, css, INK, inked, paint, pigment, tint } from '../paint'
 import { limb, smooth } from '../plants'
-import { makeHouse } from '../props'
+import { makeGlow, makeHouse } from '../props'
 import type { MoodColours } from '../sky'
 import { clamp, distance, lerp, seededRandom } from '../util'
 import { Water } from '../water'
@@ -109,6 +109,71 @@ export function makeFireplace(): { group: THREE.Group; burnt: THREE.Object3D; fr
 }
 
 export const staff = (long = 1.75) => tint(limb(v(0, 0, 0), v(0, long, 0), 0.026, 0.02, 0.03, 6, 6), 0xb48552, 0x7a5230)
+
+/** A spear with a red cloth, high enough to be seen over the tall grass. It stands on the ground beside whoever holds it. */
+export function makeSpear(): THREE.Group {
+  const blade = new THREE.ConeGeometry(0.045, 0.3, 4).scale(1, 1, 0.4).translate(0, 2.72, 0)
+  const flag = new THREE.PlaneGeometry(0.34, 0.24, 4, 2).translate(0.18, 2.42, 0), p = flag.attributes.position!
+  for (let i = 0; i < p.count; i++) p.setZ(i, 0.045 * Math.sin(p.getX(i) * 17))
+  const spear = inked(mergeGeometries([staff(2.6), tint(blade, 0xe6e0cf, 0x8f8a7c)]), painted(), 0.01)
+  spear.add(new THREE.Mesh(tint(flag, 0xd8402a, 0xa8261a), paint({ vertexColors: true, side: THREE.DoubleSide })))
+  return spear
+}
+export const makeStaff = () => inked(staff(), painted(), 0.01)
+
+/** Turns a staff or a spear that stands on y = 0 so that it fits the hand of somebody this tall. */
+export function inHand(thing: THREE.Object3D, height: number): THREE.Object3D {
+  const holder = new THREE.Group()
+  thing.rotation.x = Math.PI / 2
+  thing.position.z = -height * 0.56
+  holder.add(thing)
+  holder.position.y = -height * 0.17
+  return holder
+}
+
+/** A bow, carried across the back. */
+export function makeBow(): THREE.Object3D {
+  const wood = tint(new THREE.TorusGeometry(0.62, 0.018, 6, 24, 1.9).rotateZ(-0.95).translate(-0.42, 0, 0), 0x7a4a2c), string = tint(limb(v(-0.06, -0.5, 0), v(-0.06, 0.5, 0), 0.005, 0.005, 0, 4, 1), 0xe8dcc0)
+  const bow = inked(mergeGeometries([wood, string]), painted(), 0.008)
+  bow.rotation.z = 0.6
+  return bow
+}
+
+/** Flowers for somebody who is about to marry. */
+export function makeGarland(wide: number): THREE.Object3D {
+  const flowers = Array.from({ length: 18 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2
+    return tint(new THREE.SphereGeometry(wide * 0.15, 6, 5).translate(Math.cos(a) * wide, Math.sin(a) * wide * 1.25 - wide * 0.5, Math.max(0, -Math.sin(a)) * wide * 0.12), [0xf6a63a, 0xfff2dc, 0xe5543a][i % 3]!)
+  })
+  return inked(mergeGeometries(flowers), painted(), 0.006)
+}
+
+/** Red strokes over somebody who has noticed something. They stand above the grass, where the dogs cannot be seen. */
+export function makeAlarmMark(): THREE.Sprite {
+  const map = canvasTexture(128, 128, g => {
+    for (const [x, y, turn, long] of [[64, 66, 0, 46], [30, 78, -0.55, 34], [98, 78, 0.55, 34]] as const) {
+      g.save(); g.translate(x, y); g.rotate(turn)
+      g.beginPath(); g.moveTo(-4, 26); g.lineTo(-11, 26 - long); g.lineTo(9, 20 - long); g.lineTo(4, 26); g.closePath()
+      g.lineJoin = 'round'; g.strokeStyle = css(INK); g.lineWidth = 9; g.stroke()
+      g.fillStyle = '#e8432c'; g.fill()
+      g.restore()
+    }
+  })
+  const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false }))
+  mark.renderOrder = 6
+  return mark
+}
+
+/** A clay pot with glowing coals, and the smoke that shows where Sena is. */
+export function makeFirePot(): THREE.Group {
+  const pot = new THREE.LatheGeometry([[0, 0], [0.09, 0.01], [0.14, 0.08], [0.12, 0.17], [0.09, 0.19], [0.11, 0.23]].map(([a, b]) => new THREE.Vector2(a, b)), 14)
+  const group = inked(tint(pot, 0xc4643a, 0x7d3319), paint({ vertexColors: true, side: THREE.DoubleSide }), 0.008)
+  const coals = new THREE.Mesh(new THREE.CircleGeometry(0.095, 12).rotateX(-Math.PI / 2).translate(0, 0.185, 0), new THREE.MeshBasicMaterial({ color: 0xff8a3a }))
+  const glow = makeGlow(0xff9a4a, 0.7)
+  glow.position.y = 0.24
+  group.add(coals, glow)
+  return group
+}
 
 /** What is left at dusk. */
 export function makeStaffsOnGround(): THREE.Object3D {
