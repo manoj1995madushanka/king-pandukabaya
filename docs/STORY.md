@@ -1,0 +1,95 @@
+# Story bible
+
+Everything here is marked as one of two things:
+
+- **Chronicle**: it is in the *Mahavamsa*, chapters 9 and 10 (Geiger's translation).
+- **Invented**: we made it up for the game.
+
+When a chapter is written, keep this file honest. If players ask "did that really happen?", the answer should be here.
+
+The *Mahavamsa* was written about a thousand years after these events. Treat the story as legend, not as proven history.
+
+## The question the game asks
+
+The prophecy says you will kill your uncles. They hunt you because of it. By hunting you, they make you the man who can do it.
+
+**Does the prophecy have to come true?** The chronicle itself leaves a door open: Pandukabhaya spares two of his ten uncles. The player decides how wide that door opens.
+
+## People
+
+| Who | Chronicle | Invented for the game |
+|---|---|---|
+| **Pandukabhaya** | Citta's son, named after his grandfather and eldest uncle | Friends call him Aba |
+| **Citta** (Ummadacitta) | His mother, locked in a chamber built on one pillar | |
+| **Dighagamani** | His father, who climbed to her window | |
+| **Cittaraja and Kalavela** | A herdsman and a servant, killed because they would not promise to betray the child; reborn as yakkhas who guard him | They appear to Aba as two lights, one gold and one blue |
+| **The foster-father** | A man at Dvaramandalaka who raises him as a twin of his own son | |
+| **Sena** | The foster-father's own son; not named in the chronicle | His name and character |
+| **Pandula** | A rich brahmin who teaches him and pays for his first soldiers | |
+| **Canda** | Pandula's son, later the royal chaplain | |
+| **Suvannapali** | Daughter of his uncle Girikandasiva; leaves turn to gold at her touch | She chooses to join him. The chronicle only says he "took" her |
+| **Cetiya** | A yakkhini who takes the form of a white mare with red feet | |
+| **Abhaya** | Eldest uncle and king; he protected Citta and is spared | |
+| **The other uncles** | Eight die at Mount Arittha; Girikandasiva is spared | Personalities, so that sparing or killing them means something |
+
+## Chapters
+
+### 1. The Pond (age 7)
+
+**Chronicle.** The uncles learn where the boy is. They send men to kill all the boys who play in a certain pond. Aba knows a hollow tree standing in the water, whose opening is below the surface. He dives in with his clothes on and hides. The men count the clothes on the bank, kill the other boys, and report that all are dead.
+
+**Game.** You learn to swim and dive, and find the hollow tree. Then the men come.
+
+**Changed.** You can warn your friends, and those you warn escape. In the chronicle none of them do. The game never shows a child being hurt.
+
+**Kept.** Counting the clothes. A cloth left on the bank with no boy to match it tells the men that somebody is hiding.
+
+### 2. The Herdsmen (age 12)
+
+**Chronicle.** The uncles hear he is alive and order all the herdsmen killed. That day the herdsmen send Aba home to fetch fire for roasting a deer. He says his feet are sore and sends his foster-brother instead. The herdsmen are killed.
+
+**Game.** Tracking, hiding, and the first loss that is partly your fault. Sena's fate is the heart of the chapter.
+
+### 3. The Teacher (age 16)
+
+**Chronicle.** His mother sends money and a message: get him to safety. He goes to Pandula, who recognises him, teaches him, and gives him money to enrol 500 men. Another 700 join near Mount Kasa.
+
+**Game.** Combat training and recruiting. Who follows you depends on how you treat the villages.
+
+### 4. The Golden Leaves
+
+**Chronicle.** He meets Pali carrying food to the reapers. She serves his men on banyan leaves, which turn to gold. Her father attacks and is beaten. Her five brothers attack, and Canda kills them.
+
+**Game.** The first real battle, and the first time winning costs somebody you care about.
+
+### 5. The White Mare
+
+**Chronicle.** After years of war along the river he hears of a white mare with red feet. He chases her seven times round a pond, through the great river, and seven times round Mount Dhumarakkha. He catches her by the mane, and a palm leaf in the water becomes a sword in his hand. She offers him the kingdom for her life.
+
+**Game.** A long chase that is also a boss fight. It ends with a bargain, and with the mount you ride from then on.
+
+### 6. Mount Arittha
+
+**Chronicle.** He waits seven years on Mount Arittha, today's Ritigala. Eight uncles surround it. On Cetiya's advice he sends royal gifts and an offer of peace. When they relax, he attacks. All eight are killed.
+
+**Game.** Build the camp, scout the siege, set the trap, fight the battle.
+
+### 7. The City
+
+**Chronicle.** He founds Anuradhapura. He spares Abhaya, who becomes guardian of the city by night, the first to hold that office. He spares Girikandasiva. He settles the yakkhas in the city and honours them every year. He was thirty-seven.
+
+**Game.** The ending is built from what you did: who lived, who followed you, what kind of king you are.
+
+## Rules for writing and art
+
+1. **No Buddhism on screen.** The story happens before Buddhism came to the island. No stupas, Buddha images or monks in robes.
+2. **No Kandyan dress or buildings.** Those are about two thousand years later. Use plain wrapped cloth, clay walls and thatch.
+3. **Children are never shown hurt.** Danger is shown through sound, faces and what comes after.
+4. **The yakkhas are ambiguous.** The chronicle treats them as spirits. Many readers see them as an older people of the island. The game never settles it.
+5. **No ethnic villains.** This is a family tearing itself apart.
+6. **Sinhala first.** Every line is written in Sinhala and English. A native speaker signs off the Sinhala.
+
+## Sources
+
+- *Mahavamsa*, tr. Wilhelm Geiger, [chapter 9](https://www.budsas.org/ebud/mahavamsa/chap009.html) and [chapter 10](https://www.budsas.org/ebud/mahavamsa/chap010.html)
+- [Ritigala](https://en.wikipedia.org/wiki/Ritigala), identified with Mount Arittha
