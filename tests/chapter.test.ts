@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Chapter, type GameEvent, readSave } from '../src/sim/chapter'
+import { heightAt } from '../src/sim/world'
 import { Bot, DT } from './bot'
 
 const start = () => new Bot(new Chapter())
@@ -25,6 +26,22 @@ describe('Chapter 1', () => {
     expect(bot.chapter.saved).toBe(4)
     expect(bot.state.retries).toBe(0)
     expect(lineIds(bot.chapter.takeEvents())).toContain('captain.lie')
+  })
+
+  it('never makes the men walk through deep water', () => {
+    const bot = atWarning()
+    const step = bot.chapter.step.bind(bot.chapter)
+    let deepest = 0
+    bot.chapter.step = (input, dt) => {
+      step(input, dt)
+      // The first man is left out: he walks on the log.
+      for (const man of bot.state.men.slice(1)) deepest = Math.min(deepest, heightAt(man.x, man.z))
+    }
+    bot.until(() => bot.state.scene === 'search', {}, 70)
+    bot.survive()
+    bot.wait(2); bot.home()
+    expect(bot.state.scene).toBe('epilogue')
+    expect(deepest).toBeGreaterThan(-0.3)
   })
 
   it('catches a boy who stands in the open when the men come', () => {
