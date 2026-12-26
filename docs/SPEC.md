@@ -217,6 +217,8 @@ All three ways of telling him break the promise, and cost the same in Chapter 3.
 
 **Reaching Sena.** Get within 2.4 m and press Act. A thin line of smoke from the fire pot, and a marker, show where he is. The bar from Chapter 1's warning shows how much time is left.
 
+**The flute.** Datta plays one tune, over and over. It can be heard in the whole pasture, softly from the house and clearly near the camp, and it comes from the side where he sits. A sign under the pause button shows the same thing for people who play without sound. Scene 8 starts the tune again from its first note, so that it always stops at the same place, in the middle of a note. After that there are no drums and no dogs for 6 seconds.
+
 **Running out of time.** This is not being caught. Sena walks into the camp, scene 8 begins, and he is lost for good.
 
 **The way home.** The three men come back from the camp behind Aba at 1.4 m/s, search as far as the village fence, and leave. A fourth stands at the ford with a dog. A fifth, without a dog, walks up and down the gap between two patches of tall grass; the best way past is to wait until he turns his back. If Sena is there, he follows 1.5 m behind and copies how Aba moves. The two are heard from 2 m further away, and either one can be seen.
@@ -386,10 +388,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Every line in Sinhala and English
 
 **Step 6. Sound and saving**
-- [ ] The flute plays from the camp, quieter with distance, and stops in the middle of its tune
-- [ ] A small sign on screen shows that the flute is playing, so the moment also works with the sound off
-- [ ] Cow bells, Kalu, strange dogs, grass, and Sena's song
-- [ ] Continue from the last checkpoint in either chapter, and the result is saved
+- [x] The flute plays from the camp, quieter with distance, and stops in the middle of its tune
+- [x] A small sign on screen shows that the flute is playing, so the moment also works with the sound off
+- [x] Cow bells, Kalu, strange dogs, grass, and Sena's song
+- [x] Continue from the last checkpoint in either chapter, and the result is saved
 
 **Step 7. Play test**
 - [ ] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console

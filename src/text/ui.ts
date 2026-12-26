@@ -66,6 +66,9 @@ export const ui = {
   choiceTell: t('පොරොන්දුව කඩලා කියන්න', 'Break your promise and tell him'),
   senaTime: t('සේන කඳවුරට ළං වෙනවා', 'Sena is getting close to the camp'),
 
+  fluteOn: t('දත්තගේ බටනලාව', 'Datta\'s flute'),
+  fluteOff: t('බටනලාව නතර වුණා', 'The flute has stopped'),
+
   goalPromise: t('තාත්තාට පොරොන්දු වෙන්න', 'Give your foster-father your promise'),
   goalCamp: t('හරක් එක්ක කඳවුරට යන්න', 'Walk to the camp with the cattle'),
   goalLow: t('පහත් වෙලා සෝන ළඟට යන්න', 'Stay low and creep up to Sona'),

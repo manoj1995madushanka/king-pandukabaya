@@ -8,7 +8,7 @@ import { FRIEND_SPOTS, type FriendName } from '../pond/world'
 import { walk, type Walker } from '../walker'
 import type { Point } from '../world'
 import { canSee, type Gait, type Hunted, type Man, menComingBack, menGoingOut, noiseOf, stepMen } from './men'
-import { alongPath, CAMP, DEER_TRAILS, FLUTE, FORD, FRIEND_SPOT, heightAt, herdsmenWorld, HOUSE, PATH_LENGTH, pathProgress, RING, SENA_WALKS, SIGNS, SONA, SPLIT_ROCK } from './world'
+import { alongPath, CAMP, DATTA, DEER_TRAILS, FLUTE, FORD, FRIEND_SPOT, heightAt, herdsmenWorld, HOUSE, PATH_LENGTH, pathProgress, RING, SENA_WALKS, SIGNS, SONA, SPLIT_ROCK } from './world'
 
 export type HerdsmenScene = SharedScene | 'herd' | 'tracks' | 'deer' | 'fire' | 'choice' | 'flute' | 'wayHome' | 'cattle'
 export type Sign = 'prints' | 'dog' | 'ashes' | 'friend'
@@ -35,6 +35,8 @@ const DEER_ALARM_SECONDS = 0.8, DEER_CALM_SECONDS = 2.5
 /** After this long without progress, a marker shows the way. */
 const HELP_AFTER = 12
 const FLUTE_STOPS_AFTER = 3
+/** How long the screen says that it has stopped. */
+const FLUTE_SIGN_STAYS = 6
 /** Long enough to read what he answers. */
 const SENA_LEAVES_AFTER = 8
 
@@ -54,7 +56,7 @@ export interface Deer extends Walker {
 }
 
 export type HerdsmenMoment =
-  | 'promise' | 'track' | 'sign' | 'fled' | 'mine' | 'thorn' | 'bark' | 'heard' | 'growl' | 'sena' | 'lost' | 'fluteStops' | 'flute' | 'moo'
+  | 'promise' | 'track' | 'sign' | 'fled' | 'mine' | 'thorn' | 'bark' | 'heard' | 'growl' | 'sena' | 'lost' | 'fluteStops' | 'flute'
 
 export interface HerdsmenResult { sena: 'home' | 'lost'; told: Told }
 
@@ -115,6 +117,9 @@ export const friendWhoWaits = ({ pond: { saved } }: HerdsmenState): FriendName |
 export const trackToRead = ({ scene, deer, read }: HerdsmenState): Point | null =>
   scene === 'tracks' || scene === 'deer' ? DEER_TRAILS[deer.rest]?.tracks[read] ?? null : null
 
+/** How loud Datta's flute is where he stands, from 0 to 1. It reaches the whole pasture. */
+export const fluteHeard = ({ flute, player: p }: HerdsmenState) => (flute ? 1 / (1 + distance(p.x, p.z, DATTA.x, DATTA.z) / 24) : 0)
+
 export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> {
   readonly id = 'herdsmen'
   private noticedBy: 'seen' | 'smelled' = 'seen'
@@ -165,9 +170,16 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
       goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel', breath: null,
       choice: this.asking ? ['aba.feet', `aba.${this.truth}`] : null,
       clock: left > 0 ? { text: 'senaTime', left: left / SENA_TIMES[s.told!].ring, low: left < 12 } : null,
-      noticed: this.noticed, danger: Math.max(s.seen, s.men.some(m => m.heard) ? 0.2 : 0),
+      flute: this.flute, noticed: this.noticed, danger: Math.max(s.seen, s.men.some(m => m.heard) ? 0.2 : 0),
       markers: s.caught ? [] : this.markers,
     }
+  }
+
+  private get flute(): Hud['flute'] {
+    const s = this.state, level = fluteHeard(s)
+    // In the morning the sign comes when he says what it is.
+    if (level) return s.scene !== 'herd' || s.said.includes('aba.flute') ? { level } : null
+    return s.scene === 'wayHome' && s.time < FLUTE_STOPS_AFTER + FLUTE_SIGN_STAYS ? { level } : null
   }
 
   private get noticed(): Hud['noticed'] {

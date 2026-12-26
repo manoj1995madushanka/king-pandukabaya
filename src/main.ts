@@ -5,6 +5,7 @@ import '@fontsource/abhaya-libre/sinhala-800.css'
 import '@fontsource/yaldevi/latin-500.css'
 import '@fontsource/yaldevi/sinhala-500.css'
 import './style.css'
+import type { Air } from './audio/chapter-sound'
 import { Sound } from './audio/sound'
 import { chapterAfter, type ChapterInfo, chapterInfo, chapters, readSave, resultKey, type StoredResults, suggested } from './chapters'
 import type { GameEvent, Save } from './sim/chapter'
@@ -152,10 +153,9 @@ function frame(now: number) {
   const p = chapter.state.player, onTitle = mode === 'title' || mode === 'prologue', playing = mode === 'play'
   stage.draw(chapter.state, mode === 'paused' ? 0 : dt, onTitle, titleSeconds)
 
-  const air = onTitle ? { place: 'day' as const, danger: 0, under: false } : info.sound.air(chapter)
+  const air: Air = onTitle ? { place: 'day', danger: 0, under: false } : info.sound.air(chapter)
   if (air.under !== wasUnder) { sound.setUnder(air.under); if (playing) sound.splash(air.under ? 0.7 : 0.45); wasUnder = air.under }
-  sound.setPlace(air.place)
-  sound.update(dt, p.place === 'land' && playing ? Math.hypot(p.vx, p.vz) : 0, playing ? air.danger : 0)
+  sound.update(dt, p.place === 'land' && playing ? Math.hypot(p.vx, p.vz) : 0, playing ? air : { ...air, danger: 0, sources: {} }, { x: p.x, z: p.z, yaw: stage.view.yaw })
   if (playing) screen.update(chapter, dt, (x, y, z) => stage!.project(x, y, z))
 }
 
@@ -180,5 +180,5 @@ void start()
 
 // Lets the automatic play test read the state. Only with ?debug in the address.
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { game: { get chapter() { return chapter }, get stage() { return stage }, noInput } })
+  Object.assign(window, { game: { get chapter() { return chapter }, get stage() { return stage }, sound, noInput } })
 }

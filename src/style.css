@@ -60,6 +60,15 @@ figcaption .quiet { font: 500 16px/1.4 var(--plain); text-align: left; padding: 
 .goal :empty { display: none; }
 .corner { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: var(--edge); width: 48px; height: 48px; border: 0; border-radius: 6px; background: rgb(58 23 18 / 0.84); font-weight: 700; letter-spacing: 1px; }
 
+.tune { position: absolute; top: calc(76px + env(safe-area-inset-top)); right: var(--edge); display: flex; align-items: center; gap: 10px; font-size: 15px; text-shadow: 0 1px 3px var(--ink), 0 0 10px var(--ink); }
+.tune svg { width: 48px; padding: 9px; border-radius: 6px; background: rgb(58 23 18 / 0.84); fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; overflow: visible; }
+.tune path:nth-child(n + 2):not(:last-child) { animation: wave 1.4s ease-in-out infinite alternate; }
+.tune path:nth-child(3) { animation-delay: -0.7s; }
+.tune[data-waves="one"] path:nth-child(3), .tune[data-waves="none"] path:nth-child(n + 2):not(:last-child), .tune:not([data-waves="none"]) path:last-child { display: none; }
+.tune[data-waves="none"] { color: #ffb59c; }
+.tune[data-waves="none"] svg { stroke: var(--cream); }
+.tune[data-waves="none"] path:last-child { stroke: #ff6a3d; stroke-width: 2.4; }
+@keyframes wave { from { opacity: 0.25; } to { opacity: 1; } }
 .coming, .breath { position: absolute; left: 50%; translate: -50% 0; width: min(280px, 60vw); display: grid; gap: 5px; text-align: center; font-size: 15px; text-shadow: 0 1px 3px var(--ink), 0 0 10px var(--ink); }
 .coming { top: calc(20px + env(safe-area-inset-top)); }
 .breath { bottom: 178px; width: 200px; }
@@ -103,6 +112,9 @@ kbd { font: inherit; font-weight: 700; min-width: 32px; padding: 1px 8px; border
 .caught:not(.on) { transition-duration: 0.2s; transition-delay: 0s; }
 .caught p { font: 800 clamp(34px, 5vw, 62px)/1.1 var(--story); text-align: center; padding: 0 24px; }
 
+@media (max-width: 720px), (max-height: 480px) {
+  .tune span { display: none; }
+}
 @media (max-width: 720px) {
   .page.title { place-items: end start; background: linear-gradient(0deg, rgb(58 23 18 / 0.95) 35%, transparent 85%); }
   .names { padding: 24px 24px 56px; }

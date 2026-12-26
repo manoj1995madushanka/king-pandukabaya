@@ -13,6 +13,8 @@ export const CAMP: Point = { x: 58, z: 6 }
 /** The men stand in a circle this far from the camp. */
 export const RING = 18
 export const PATH: readonly Point[] = [HOUSE.door, { x: -30, z: 2 }, { x: 0, z: -4 }, { x: 30, z: 2 }, CAMP]
+/** Where old Datta sits and plays. */
+export const DATTA: Point = { x: 56.4, z: 8.6 }
 export const FORD: Point = { x: -24, z: 1 }
 /** Where the men stop searching and go away. */
 export const VILLAGE_FENCE_X = -34

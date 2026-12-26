@@ -58,6 +58,7 @@ export class Screen {
         <div data-part="markers"></div>
         <div class="goal"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
         <button class="corner" data-do="pause" data-part="pauseButton">II</button>
+        <div class="tune" data-part="tune" hidden><span data-part="tuneText"></span>${icon('<path d="M2.500 19.500L14 9l1.800 1.900L4 21.500z"/><path d="M16 6.500a4 4 0 0 1 2.500 3"/><path d="M17.500 3.700a7 7 0 0 1 4 5"/><path d="M4 4l16 16"/>')}</div>
         <div class="coming" data-part="coming" hidden><span data-part="comingText"></span><i><b data-part="comingBar"></b></i></div>
         <div class="seen" data-part="seen" hidden>${icon('<path d="M2 12q10-9 20 0q-10 9-20 0z"/><circle cx="12" cy="12" r="3.400"/>')}<span data-part="seenText"></span></div>
         <div class="breath" data-part="breath" hidden><span data-part="breathText"></span><i><b data-part="breathBar"></b></i></div>
@@ -191,7 +192,7 @@ export class Screen {
       if (next) { this.writeLine(next); this.sayLeft = 1.5 + lines[next].en.length * 0.052 } else this.parts.line!.hidden = true
     }
     const set = (part: string, text: string) => { const el = this.parts[part]!; if (el.textContent !== text) el.textContent = text }
-    const { count, clock, noticed } = hud
+    const { count, clock, noticed, flute } = hud
     set('goal', hud.goal ? this.t(hud.goal) : '')
     set('detail', count ? `${count.label ? `${this.t(count.label)} ` : ''}${count.done} / ${count.of}` : '')
     set('hint', hud.hint ? this.hint(hud.hint) : '')
@@ -200,6 +201,11 @@ export class Screen {
     if (hud.breath !== null) this.showBar('breath', hud.breath, hud.breath < 0.3)
     this.parts.coming!.hidden = !clock
     if (clock) { set('comingText', this.t(clock.text)); this.showBar('coming', clock.left, clock.low) }
+    this.parts.tune!.hidden = !flute
+    if (flute) {
+      set('tuneText', this.t(flute.level ? 'fluteOn' : 'fluteOff'))
+      this.parts.tune!.dataset.waves = !flute.level ? 'none' : flute.level > 0.4 ? 'two' : 'one'
+    }
     this.parts.seen!.hidden = !noticed
     if (noticed) set('seenText', this.t(noticed.text))
     this.parts.danger!.style.opacity = String(hud.danger)

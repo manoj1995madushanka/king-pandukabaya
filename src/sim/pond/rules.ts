@@ -106,6 +106,7 @@ export class PondChapter extends BaseChapter<PondState, PondMoment> {
     return {
       goal, count, hint, prompt: this.prompt,
       down: p.place === 'land' ? null : 'diveLabel', choice: null,
+      flute: null,
       breath: p.place !== 'land' && (p.breath < 0.995 || isUnderWater(p, BOY)) ? p.breath : null,
       clock: s.scene === 'warning' && s.countdown > 0 ? { text: 'coming', left: s.countdown / WARNING_SECONDS, low: s.countdown < 17 } : null,
       noticed: s.seen > 0.02 && !s.caught ? { text: 'seen', level: s.seen } : null,

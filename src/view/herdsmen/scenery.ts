@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { GameEvent } from '../../sim/chapter'
 import { isGone } from '../../sim/herdsmen/men'
 import { friendWhoWaits, type HerdsmenScene, type HerdsmenState, trackToRead } from '../../sim/herdsmen/rules'
-import { CAMP, FRIEND_SPOT, heightAt, herdsmenWorld, inTallGrass, RING, SONA } from '../../sim/herdsmen/world'
+import { CAMP, DATTA, FRIEND_SPOT, heightAt, herdsmenWorld, inTallGrass, RING, SONA } from '../../sim/herdsmen/world'
 import { type Point, pushOut } from '../../sim/world'
 import type { Shot } from '../camera'
 import { Cast } from '../cast'
@@ -32,7 +32,7 @@ const looks = {
 } satisfies Record<string, Look>
 
 /** Datta sits by the path, so that the boy meets the music first. */
-const DATTA = { x: 56.4, z: 8.6, heading: -1.9, moving: false }, MITTA = { x: 60.6, z: 6.6, heading: -1.4, moving: false }
+const PLAYER = { ...DATTA, heading: -1.9, moving: false }, MITTA = { x: 60.6, z: 6.6, heading: -1.4, moving: false }
 const FRIENDS: readonly Point[] = [{ x: -48.6, z: 2.6 }, { x: -47.4, z: 1.4 }, { x: -49.8, z: 0.8 }, { x: -46.6, z: 0.2 }]
 
 const moodOf: Record<HerdsmenScene, Mood> = {
@@ -170,7 +170,7 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
     })
 
     const here = this.herdsmenAreHere(s)
-    cast.place('datta', DATTA, dt, { visible: here, still: s.flute ? 'flute' : 'sit' })
+    cast.place('datta', PLAYER, dt, { visible: here, still: s.flute ? 'flute' : 'sit' })
     const shows = s.scene === 'tracks' && s.read === 0
     cast.place('sona', { ...SONA, heading: shows ? 0.9 : -1.6, moving: false }, dt, { visible: here, still: shows ? 'point' : 'stand', lookAt: shows ? undefined : p })
     cast.place('mitta', MITTA, dt, { visible: here, lookAt: p })
