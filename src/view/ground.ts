@@ -56,6 +56,7 @@ function withDetail(material: THREE.MeshToonMaterial, { halfX, halfZ }: Area) {
   })
   detail.wrapS = detail.wrapT = THREE.RepeatWrapping
   detail.colorSpace = THREE.NoColorSpace
+  material.addEventListener('dispose', () => detail.dispose())
   material.onBeforeCompile = shader => {
     shader.uniforms.uDetail = { value: detail }
     shader.fragmentShader = 'uniform sampler2D uDetail;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb *= 0.55 + 0.9 * texture2D(uDetail, vMapUv * vec2(${(halfX / 1.941176).toFixed(1)}, ${(halfZ / 1.941176).toFixed(1)})).r;`)

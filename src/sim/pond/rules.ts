@@ -108,7 +108,8 @@ export class PondChapter extends BaseChapter<PondState, PondMoment> {
       down: p.place === 'land' ? null : 'diveLabel', choice: null,
       breath: p.place !== 'land' && (p.breath < 0.995 || isUnderWater(p, BOY)) ? p.breath : null,
       clock: s.scene === 'warning' && s.countdown > 0 ? { text: 'coming', left: s.countdown / WARNING_SECONDS, low: s.countdown < 17 } : null,
-      danger: s.scene === 'search' && s.search.phase === 'look' ? 0.28 : 0,
+      noticed: s.seen > 0.02 && !s.caught ? { text: 'seen', level: s.seen } : null,
+      danger: Math.max(s.seen, s.scene === 'search' && s.search.phase === 'look' ? 0.28 : 0),
       markers: p.place === 'hollow' || s.caught ? [] : this.targets,
     }
   }

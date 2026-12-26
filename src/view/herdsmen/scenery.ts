@@ -11,13 +11,14 @@ import { atTwelve, captain, children, father, man } from '../looks'
 import type { Look, Pose } from '../people'
 import type { Atmosphere, Scenery } from '../scenery'
 import { type Mood, type MoodColours, moods } from '../sky'
+import { distance } from '../util'
 import { Cattle, DeerOnStage, Hounds } from './animals'
 import { GrassFrame, TallGrass } from './grass'
 import { makePastureGround } from './ground'
 import { makePlants } from './plants'
 import {
   DeerTracks, inHand, makeBow, makeFireplace, makeFirePot, makeFlute, makeFluteOnGround, makeGarland, makeShelter, makeSigns, makeSpear, makeSplitRock, makeStaff,
-  makeStaffsOnGround, makeVillage, makeWater, Smoke,
+  makeStaffsOnGround, makeVillage, makeWater, NoiseRing, Smoke,
 } from './props'
 
 const looks = {
@@ -48,12 +49,13 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
   private readonly tracks = new DeerTracks()
   private readonly fire = makeFireplace()
   private readonly smoke = new Smoke(5)
+  private readonly ring = new NoiseRing()
   private readonly staffs = makeStaffsOnGround()
   private readonly fluteOnGround = makeFluteOnGround()
   private readonly cast = new Cast(looks, heightAt)
   /** The men round the camp. */
-  private readonly ring: Cast<string>
-  private readonly ringSpots: (Point & { heading: number; moving: boolean })[]
+  private readonly watchmen: Cast<string>
+  private readonly watchPosts: (Point & { heading: number; moving: boolean })[]
   private readonly pot = makeFirePot()
   private readonly potSmoke = new Smoke(2.6, 8)
   private readonly ownFlute = makeFlute()
@@ -68,24 +70,24 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
   constructor(rich: boolean) {
     this.grass = new TallGrass(rich ? 4.2 : 2)
     this.smoke.group.position.copy(this.fire.group.position)
-    this.ringSpots = Array.from({ length: rich ? 11 : 7 }, (_, i) => {
+    this.watchPosts = Array.from({ length: rich ? 11 : 7 }, (_, i) => {
       const a = (i / (rich ? 11 : 7)) * Math.PI * 2 + 0.3, spot = { x: CAMP.x + Math.cos(a) * (RING + 0.6), z: CAMP.z + Math.sin(a) * (RING + 0.6) }
       pushOut(spot, 0.5, herdsmenWorld.obstacles)
       return { ...spot, heading: Math.atan2(CAMP.x - spot.x, CAMP.z - spot.z), moving: false }
     })
-    this.ring = new Cast(Object.fromEntries(this.ringSpots.map((_, i) => [i, man])), heightAt)
+    this.watchmen = new Cast(Object.fromEntries(this.watchPosts.map((_, i) => [i, man])), heightAt)
     this.dress()
     this.group.add(
       makePastureGround(), makePlants(rich), this.grass.group, this.frame.group, makeSplitRock(), makeVillage(), makeShelter(), makeSigns(),
       this.tracks.group, this.fire.group, this.smoke.group, this.staffs, this.fluteOnGround, this.water.mesh,
-      this.cast.group, this.ring.group, this.cattle.group, this.hounds.group, this.deer.animal.group, this.potSmoke.group)
+      this.cast.group, this.watchmen.group, this.cattle.group, this.hounds.group, this.deer.animal.group, this.potSmoke.group, this.ring.mesh)
   }
 
   /** Gives everybody what they carry. */
   private dress() {
     const person = (name: keyof typeof looks) => this.cast.get(name).person
     for (const name of ['man0', 'man1', 'man2', 'man3', 'man4'] as const) { person(name).hold(inHand(makeSpear(), looks[name].height)); person(name).grip = 'staff' }
-    this.ringSpots.forEach((_, i) => { const p = this.ring.get(String(i)).person; p.hold(inHand(makeSpear(), man.height)); p.grip = 'staff' })
+    this.watchPosts.forEach((_, i) => { const p = this.watchmen.get(String(i)).person; p.hold(inHand(makeSpear(), man.height)); p.grip = 'staff' })
     person('mitta').hold(inHand(makeStaff(), looks.mitta.height)); person('mitta').grip = 'staff'
     const garland = makeGarland(0.17), bow = makeBow()
     garland.position.set(0, 0.17, 0.13); garland.rotation.x = -0.2
@@ -125,6 +127,8 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
     this.placeThings(s, mood)
 
     const p = s.player, moving = Math.hypot(p.vx, p.vz) > 0.3
+    const ears = [...s.men.filter(m => !isGone(m)), ...(s.scene === 'deer' && s.deer.mode !== 'run' ? [s.deer] : [])]
+    this.ring.update(p, s.noise, !title && ears.some(e => distance(e.x, e.z, p.x, p.z) < 24), s.men.some(m => m.heard) || (s.scene === 'deer' && s.deer.alarm > 0.02), dt)
     this.rippleWait -= dt
     if (!title && moving && heightAt(p.x, p.z) < -0.03 && this.rippleWait < 0) { this.water.ripple(p.x, p.z, 0.75); this.rippleWait = 0.42 }
     this.hidden = !title && s.low && inTallGrass(p.x, p.z) ? 1 : 0
@@ -177,7 +181,7 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
       cast.get(name).person.gaze = Math.max(-1.35, Math.min(1.35, Math.atan2(Math.sin(m.gaze - m.heading), Math.cos(m.gaze - m.heading))))
       cast.place(name, m, dt, { visible: !isGone(m) })
     })
-    this.ringSpots.forEach((spot, i) => this.ring.place(String(i), spot, dt, { visible: s.scene === 'flute' }))
+    this.watchPosts.forEach((spot, i) => this.watchmen.place(String(i), spot, dt, { visible: s.scene === 'flute' }))
   }
 
   private placeAnimals(s: HerdsmenState, dt: number, title: boolean) {

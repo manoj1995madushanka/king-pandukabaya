@@ -1,10 +1,10 @@
-/** The prologue paintings: flat figures on a coloured wall, in SVG. */
-const INK = '#2a120d', CREAM = '#f3e2b8', GOLD = '#ffc94d', RED = '#a8321f', SKIN = '#8a5230', DARK = '#1d1210', NIGHT = '#1d2f45', LEAF = '#3f6b3c'
+/** Paintings between the scenes: flat figures on a coloured wall, in SVG. These are the ones of Chapter 1. */
+export const INK = '#2a120d', CREAM = '#f3e2b8', GOLD = '#ffc94d', RED = '#a8321f', SKIN = '#8a5230', DARK = '#1d1210', NIGHT = '#1d2f45', LEAF = '#3f6b3c'
 
-interface Figure { x: number; y: number; size: number; robe: string; trim?: string; left?: boolean; arms?: 'down' | 'up' | 'point' | 'carry' | 'reach'; beard?: boolean; crown?: boolean; long?: boolean; sword?: boolean; skin?: string }
+export interface Figure { x: number; y: number; size: number; robe: string; trim?: string; left?: boolean; arms?: 'down' | 'up' | 'point' | 'carry' | 'reach'; beard?: boolean; crown?: boolean; long?: boolean; sword?: boolean; skin?: string }
 
 /** A standing person in profile. `x`, `y` is where the feet are. */
-function figure({ x, y, size, robe, trim = GOLD, left = false, arms = 'down', beard, crown, long, sword, skin = SKIN }: Figure): string {
+export function figure({ x, y, size, robe, trim = GOLD, left = false, arms = 'down', beard, crown, long, sword, skin = SKIN }: Figure): string {
   const arm = {
     down: 'M8 -98 q14 22 4 46', up: 'M6 -100 q22 -10 24 -46', point: 'M6 -98 q24 4 50 -8', carry: 'M4 -96 q18 24 42 12', reach: 'M6 -100 q20 -18 40 -34',
   }[arms]
@@ -28,20 +28,20 @@ function figure({ x, y, size, robe, trim = GOLD, left = false, arms = 'down', be
   </g>`
 }
 
-const tree = (x: number, y: number, s: number, leaf = LEAF, trunk = '#6d3f26') => {
+export const tree = (x: number, y: number, s: number, leaf = LEAF, trunk = '#6d3f26') => {
   const blobs = [[0, -150, 46], [-42, -122, 36], [42, -124, 38], [-14, -108, 34], [22, -100, 30]]
   const marks = blobs.flatMap(([cx, cy, r]) => [0, 1, 2, 3, 4].map(i => { const a = i * 1.26 + cx!, px = cx! + Math.cos(a) * r! * 0.55, py = cy! + Math.sin(a) * r! * 0.5; return `<path d="M${px - 7} ${py} q7 -7 14 0 q-7 7 -14 0" fill="#86a344" stroke-width="1"/>` })).join('')
   return `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="2.6"><path d="M-10 0 Q-6 -50 -12 -96 L14 -96 Q6 -50 12 0 Z" fill="${trunk}"/>${blobs.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${leaf}"/>`).join('')}${marks}</g>`
 }
-const flower = (x: number, y: number, s: number, colour = '#e7879a') =>
+export const flower = (x: number, y: number, s: number, colour = '#e7879a') =>
   `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="1.6">${[-64, -32, 0, 32, 64].map(a => `<path d="M0 0 Q-10 -18 0 -36 Q10 -18 0 0" fill="${colour}" transform="rotate(${a})"/>`).join('')}</g>`
-const scatter = (colour: string) => Array.from({ length: 96 }, (_, i) => flower(-900 + ((i * 197) % 2760), -260 + ((i * 131) % 640), 0.32 + (i % 3) * 0.08, colour)).join('')
-const light = (x: number, y: number, colour: string, r = 80) =>
+export const scatter = (colour: string) => Array.from({ length: 96 }, (_, i) => flower(-900 + ((i * 197) % 2760), -260 + ((i * 131) % 640), 0.32 + (i % 3) * 0.08, colour)).join('')
+export const light = (x: number, y: number, colour: string, r = 80) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}" opacity="0.2"/><circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="${colour}" opacity="0.3"/><path d="M${x} ${y - 34} Q${x + 20} ${y} ${x} ${y + 17} Q${x - 20} ${y} ${x} ${y - 34} Z" fill="#fffbe8" stroke="${colour}" stroke-width="5"/>`
 // Walls and ground run far past the frame, so any screen shape is filled.
-const ground = (colour: string, y = 452) => `<path d="M-1440 ${y} Q-1200 ${y - 16} -960 ${y} T-480 ${y} T0 ${y} T480 ${y} T960 ${y} T1440 ${y} T1920 ${y} T2400 ${y} V1200 H-1440 Z" fill="${colour}" stroke="${INK}" stroke-width="3"/>`
+export const ground = (colour: string, y = 452) => `<path d="M-1440 ${y} Q-1200 ${y - 16} -960 ${y} T-480 ${y} T0 ${y} T480 ${y} T960 ${y} T1440 ${y} T1920 ${y} T2400 ${y} V1200 H-1440 Z" fill="${colour}" stroke="${INK}" stroke-width="3"/>`
 
-const wrap = (label: string, wall: string, inside: string) =>
+export const wrap = (label: string, wall: string, inside: string) =>
   `<svg viewBox="0 0 960 540" role="img" aria-label="${label}" preserveAspectRatio="xMidYMax meet"><rect x="-1440" y="-1200" width="3840" height="2400" fill="${wall}"/>${inside}</svg>`
 
 const prophecy = wrap('Two wise men point at a baby girl while her ten brothers watch', '#b5402a', `${scatter('#d9694a')}

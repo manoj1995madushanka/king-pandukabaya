@@ -252,9 +252,9 @@ Scene 7, share of 48 routes on which Sena was reached:
 
 | Player | Hide it | 0 or 1 sign | 2 signs | 3 or 4 signs |
 |---|---|---|---|---|
-| Near-perfect: runs when far from the men, low when close | 23% | 44% | 44% | 44% |
-| Careful: never runs | 0% | 0% | 46% | 67% |
-| Careful, red cloth left behind | 0% | 0% | 35% | 46% |
+| Near-perfect: runs when far from the men, low when close | 27% | 46% | 46% | 50% |
+| Careful: never runs | 0% | 0% | 46% | 63% |
+| Careful, red cloth left behind | 0% | 0% | 33% | 42% |
 
 Scene 8, share of 64 routes that got home:
 
@@ -380,10 +380,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [ ] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
 
 **Step 5. Story on screen (`ui/`, `text/`)**
-- [ ] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
-- [ ] A thin ink ring on the ground shows how far Aba can be heard when a man is near
-- [ ] The choice of chapters, and the way from Chapter 1 into Chapter 2
-- [ ] Every line in Sinhala and English
+- [x] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
+- [x] A thin ink ring on the ground shows how far Aba can be heard when a man is near
+- [x] The choice of chapters, and the way from Chapter 1 into Chapter 2
+- [x] Every line in Sinhala and English
 
 **Step 6. Sound and saving**
 - [ ] The flute plays from the camp, quieter with distance, and stops in the middle of its tune

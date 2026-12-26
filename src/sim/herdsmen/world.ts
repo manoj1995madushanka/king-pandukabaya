@@ -152,5 +152,5 @@ export const herdsmenWorld: World = {
   ],
   keepInside(p) { p.x = clamp(p.x, EDGE.west, EDGE.east); p.z = clamp(p.z, EDGE.north, EDGE.south) },
   hollow: null,
-  blocksView: [...plants.filter(near), ...SPLIT_ROCK.halves, HOUSE, SHELTER, ...VILLAGE.map(v => ({ x: v.x, z: v.z, radius: 3 }))],
+  blocksView: [...plants.filter(near), ...rocks.filter(near), ...SPLIT_ROCK.halves, HOUSE, SHELTER, ...VILLAGE.map(v => ({ x: v.x, z: v.z, radius: 3 }))],
 }

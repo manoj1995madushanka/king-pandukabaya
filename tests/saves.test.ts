@@ -9,7 +9,7 @@ describe('a saved game', () => {
     // Written by the game as it was before Chapter 2: Deva is warned, the cloth is still on the stone, the search begins.
     const save = readSave(VERSION_1)!
     expect(save).toMatchObject({ version: 2, chapter: 'pond' })
-    const chapter = chapterInfo(save.chapter).start(save)
+    const chapter = chapterInfo(save.chapter).start(save, () => null)
     expect(chapter).toBeInstanceOf(PondChapter)
     expect(chapter.state.scene).toBe('search')
 

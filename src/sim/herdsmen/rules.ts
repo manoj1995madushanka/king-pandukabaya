@@ -35,7 +35,8 @@ const DEER_ALARM_SECONDS = 0.8, DEER_CALM_SECONDS = 2.5
 /** After this long without progress, a marker shows the way. */
 const HELP_AFTER = 12
 const FLUTE_STOPS_AFTER = 3
-const SENA_LEAVES_AFTER = 6.5
+/** Long enough to read what he answers. */
+const SENA_LEAVES_AFTER = 8
 
 /** Where Sena walks while the player tries to reach him: when he starts, and when he steps into the ring. */
 const SENA_TIMES: Record<Told, { go: number; ring: number }> = {
@@ -116,6 +117,7 @@ export const trackToRead = ({ scene, deer, read }: HerdsmenState): Point | null 
 
 export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> {
   readonly id = 'herdsmen'
+  private noticedBy: 'seen' | 'smelled' = 'seen'
 
   constructor(save?: Save | null, pond: PondResult = NO_POND) { super(save ? save.state as HerdsmenState : newState(pond)) }
 
@@ -163,9 +165,15 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
       goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel', breath: null,
       choice: this.asking ? ['aba.feet', `aba.${this.truth}`] : null,
       clock: left > 0 ? { text: 'senaTime', left: left / SENA_TIMES[s.told!].ring, low: left < 12 } : null,
-      danger: s.men.some(m => m.heard) ? 0.2 : 0,
+      noticed: this.noticed, danger: Math.max(s.seen, s.men.some(m => m.heard) ? 0.2 : 0),
       markers: s.caught ? [] : this.markers,
     }
+  }
+
+  private get noticed(): Hud['noticed'] {
+    const s = this.state
+    if (s.scene === 'deer') return s.deer.alarm > 0.02 && s.deer.mode !== 'run' ? { text: 'deerAlarm', level: s.deer.alarm } : null
+    return s.seen > 0.02 && !s.caught ? { text: this.noticedBy, level: s.seen } : null
   }
 
   private get goal(): Partial<Pick<Hud, 'goal' | 'count' | 'hint'>> {
@@ -304,7 +312,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
         break
       case 'flute':
         this.emit({ type: 'blink' })
-        this.put(HOUSE.door.x, HOUSE.door.z, FORD)
+        this.put(HOUSE.door.x + 3, HOUSE.door.z - 0.6, FORD)
         s.men = menGoingOut()
         s.sena = { ...SENA_WALKS[s.told!].from, heading: Math.PI / 2, moving: false, with: 'ahead' }
         this.happen('bark')
@@ -426,13 +434,14 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     const s = this.state
     s.told = told
     s.time = 0
-    this.say(`aba.${told}`, `sena.${told}`)
+    // Aba's own words were on the button.
+    this.say(`sena.${told}`)
   }
 
   private stepChoice(dt: number) {
     const s = this.state
     if (!s.told) return
-    if (s.time > 3.5) walk(s.sena, alongPath(40), 2.6, dt)
+    if (s.time > 4.5) walk(s.sena, alongPath(40), 2.6, dt)
     if (s.time > SENA_LEAVES_AFTER) this.enter('flute')
   }
 
@@ -483,7 +492,10 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     if (toCamp < RING + RING_WARNING) this.sayOnce('light.ring')
     // Far enough away again: next time he needs a new warning.
     if (toCamp > RING + RING_WARNING + 3) s.said = s.said.filter(id => id !== 'light.ring')
-    if (toCamp < RING) this.watch(true, dt, dt)
+    const inRing = toCamp < RING
+    if (inRing || seen) this.noticedBy = 'seen'
+    else if (smelled) this.noticedBy = 'smelled'
+    if (inRing) this.watch(true, dt, dt)
     else this.watch(seen || smelled, seen ? SEEN_SECONDS : SMELLED_SECONDS, dt)
   }
 
@@ -522,7 +534,7 @@ function newState(pond: PondResult): HerdsmenState {
     sena: { x: HOUSE.door.x - 0.4, z: HOUSE.door.z - 2.6, heading: Math.PI / 2, moving: false, with: 'house' },
     trail: [start],
     father: { x: HOUSE.door.x, z: HOUSE.door.z, heading: Math.PI / 2, moving: false },
-    men: [], herd: 6, flute: true, ownFlute: false, thorn: false, said: [],
+    men: [], herd: 12, flute: true, ownFlute: false, thorn: false, said: [],
   }
 }
 

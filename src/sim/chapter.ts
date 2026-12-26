@@ -55,6 +55,8 @@ export interface Hud {
   breath: number | null
   /** Time that is running out: `left` goes from 1 to 0. */
   clock: { text: TextId; left: number; low: boolean } | null
+  /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
+  noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */
   danger: number
   /** Where to go. */

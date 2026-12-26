@@ -26,6 +26,14 @@ export class FollowCamera {
     this.restSeconds = 0
   }
 
+  /** Looks the way he looks, or past what stands behind him. For when he has just appeared somewhere. */
+  face({ x, z, heading, place }: Player) {
+    // The hollow tree turns the view itself.
+    if (place !== 'land') return
+    const free = (yaw: number) => [1.6, 3.2].every(d => this.world.blocksView.every(b => distance(x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, b.x, b.z) > b.radius + 0.5))
+    this.yaw = heading + ([0, -0.35, 0.35, -0.7, 0.7].find(turn => free(heading + turn)) ?? 0)
+  }
+
   resize(width: number, height: number) {
     this.camera.aspect = width / height
     // Tall phone screens need a wider view.

@@ -7,6 +7,7 @@ const STICK_REACH = 56
 export class Controls {
   private readonly keys = new Set<string>()
   private actPressed = false
+  private chosen: 0 | 1 | undefined
   private lookX = 0
   private lookY = 0
   private stick: { id: number; x: number; y: number; dx: number; dy: number } | null = null
@@ -22,6 +23,7 @@ export class Controls {
       if (!this.enabled) return
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
       if (e.code === 'KeyE' && !e.repeat) this.actPressed = true
+      if (/^(Digit|Numpad)[12]$/.test(e.code)) this.choose(e.code.endsWith('1') ? 0 : 1)
       this.keys.add(e.code)
     })
     addEventListener('keyup', e => this.keys.delete(e.code))
@@ -61,9 +63,13 @@ export class Controls {
 
   press() { if (this.enabled) this.actPressed = true }
 
+  /** Picks one of two answers. */
+  choose(answer: 0 | 1) { if (this.enabled) this.chosen = answer }
+
   release() {
     this.keys.clear()
     this.actPressed = this.downHeld = false
+    this.chosen = undefined
     this.stick = this.drag = null
     this.on.stick(null)
   }
@@ -89,9 +95,10 @@ export class Controls {
     const input: Input = {
       moveX: Math.sin(yaw) * ahead - Math.cos(yaw) * side,
       moveZ: Math.cos(yaw) * ahead + Math.sin(yaw) * side,
-      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed,
+      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, choose: this.chosen,
     }
     this.actPressed = false
+    this.chosen = undefined
     return input
   }
 }

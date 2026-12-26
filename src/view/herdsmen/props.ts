@@ -301,6 +301,44 @@ export class DeerTracks {
   }
 }
 
+/** A thin ring of ink on the ground. It shows how far away he can be heard. */
+export class NoiseRing {
+  readonly mesh: THREE.Mesh
+  private readonly ink = new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false })
+  private readonly calm = new THREE.Color(INK)
+  private readonly alarm = new THREE.Color(0xd8402a)
+  private reach = 0
+
+  constructor(private readonly steps = 120) {
+    const g = new THREE.BufferGeometry(), order: number[] = []
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((steps + 1) * 6), 3))
+    for (let i = 0; i < steps; i++) order.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
+    g.setIndex(order)
+    this.mesh = new THREE.Mesh(g, this.ink)
+    this.mesh.frustumCulled = false
+    this.mesh.renderOrder = 7
+  }
+
+  /** `reach` is in metres. `heard` is true when somebody has heard him. */
+  update({ x, z }: Point, reach: number, near: boolean, heard: boolean, dt: number) {
+    this.reach = lerp(this.reach, reach, 1 - Math.exp(-dt * 9))
+    this.ink.opacity = lerp(this.ink.opacity, near && this.reach > 0.7 ? 0.62 : 0, 1 - Math.exp(-dt * 7))
+    this.ink.color.lerpColors(this.calm, this.alarm, heard ? 1 : 0)
+    this.mesh.visible = this.ink.opacity > 0.02
+    if (!this.mesh.visible) return
+    const p = this.mesh.geometry.attributes.position!
+    for (let i = 0; i <= this.steps; i++) {
+      // The line is thicker here and thinner there, as a brush draws it.
+      const a = (i / this.steps) * Math.PI * 2, wide = 0.028 + this.reach * 0.004 + 0.018 * Math.sin(a * 5 + 1) + 0.012 * Math.sin(a * 11)
+      for (const side of [-1, 1]) {
+        const r = this.reach + side * wide, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r
+        p.setXYZ(i * 2 + (side > 0 ? 1 : 0), px, Math.max(heightAt(px, pz), 0) + 0.07, pz)
+      }
+    }
+    p.needsUpdate = true
+  }
+}
+
 /** A thin line of smoke. */
 export class Smoke {
   readonly group = new THREE.Group()

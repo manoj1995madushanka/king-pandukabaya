@@ -6,7 +6,7 @@ import '@fontsource/yaldevi/latin-500.css'
 import '@fontsource/yaldevi/sinhala-500.css'
 import './style.css'
 import { Sound } from './audio/sound'
-import { chapterInfo, chapters, readSave } from './chapters'
+import { chapterAfter, type ChapterInfo, chapterInfo, chapters, readSave, resultKey, type StoredResults, suggested } from './chapters'
 import type { GameEvent, Save } from './sim/chapter'
 import { noInput } from './sim/player'
 import type { Language } from './text/lines'
@@ -35,21 +35,29 @@ function readSettings(): { language: Language; muted: boolean } {
 const settings = readSettings()
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 const sound = new Sound(settings.muted)
-let info = chapters[0]!
-let chapter = info.start()
+const rich = !matchMedia('(pointer: coarse)').matches
+const results: StoredResults = id => store.get(resultKey(id))
+const savedGame = () => readSave(store.get(SAVE))
+/** The chapter that is open, and the one whose scenery is on the stage. */
+let info: ChapterInfo = chapterInfo(savedGame()?.chapter ?? suggested(results).id)
+let onStage = info
+let chapter = info.start(null, results)
 let mode: 'title' | 'prologue' | 'play' | 'paused' | 'ending' = 'title'
 let stage: Stage | null = null
 
 const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.language, settings.muted, {
-  begin() { sound.wake(); openChapter() },
-  resumeSave() { sound.wake(); openChapter(readSave(store.get(SAVE))) },
+  begin() { sound.wake(); void openChapter(suggested(results)) },
+  resumeSave() { sound.wake(); const save = savedGame(); void openChapter(save ? chapterInfo(save.chapter) : suggested(results), save) },
+  open(id) { sound.wake(); void openChapter(chapterInfo(id)) },
+  toTitle() { sound.wake(); toTitle() },
   prologueDone() { chapter.begin(); play() },
   pause,
   unpause() { sound.wake(); play() },
-  restart() { store.set(SAVE, null); screen.hush(); openChapter() },
+  restart() { store.set(SAVE, null); screen.hush(); void openChapter(info) },
   language() { settings.language = settings.language === 'si' ? 'en' : 'si'; saveSettings() },
   mute() { sound.wake(); settings.muted = sound.muted = !settings.muted; saveSettings() },
   act() { controls.press() },
+  choose(answer) { controls.choose(answer) },
   down(held) { controls.downHeld = held },
 })
 const controls = new Controls(canvas, {
@@ -57,22 +65,48 @@ const controls = new Controls(canvas, {
   touch() { screen.touch = true },
   stick(at) { screen.stickAt(at) },
 })
-screen.touch = matchMedia('(pointer: coarse)').matches
+screen.touch = !rich
 
 function saveSettings() { store.set(SETTINGS, JSON.stringify(settings)); screen.set(settings.language, settings.muted) }
 
-/** Opens the chapter from its first panel, or goes on from a save. */
-function openChapter(save: Save | null = null) {
-  if (save) info = chapterInfo(save.chapter)
-  chapter = info.start(save)
+function toTitle() {
+  mode = 'title'; controls.enabled = false; controls.release(); screen.hush()
+  info = onStage
+  chapter = info.start(null, results)
+  screen.showTitle({ chapters: chapters.map(c => ({ id: c.id, title: c.title, finished: results(c.id) !== null })), begin: suggested(results).id, resume: savedGame()?.chapter ?? null })
+}
+
+/** Lets the page show a text before heavy work begins. */
+const breathe = () => new Promise(done => setTimeout(done, 30))
+
+/** Opens a chapter from its first panel, or goes on from a save. Its scenery is fetched when it is first needed. */
+async function openChapter(next: ChapterInfo, save: Save | null = null) {
+  if (next !== onStage) {
+    mode = 'title'
+    screen.showLoading()
+    try {
+      const [scenery] = await Promise.all([next.scenery(rich), breathe()])
+      stage!.change(scenery)
+      onStage = next
+      chapter = next.start(save, results)
+      await stage!.warmUp(chapter.state)
+    } catch (error) {
+      console.error(error)
+      screen.showError('loadFailed')
+      return
+    }
+  }
+  info = next
+  chapter = next.start(save, results)
+  stage!.view.face(chapter.state.player)
   if (save) play()
-  else { mode = 'prologue'; screen.showOpening(info.pages.opening) }
+  else { mode = 'prologue'; screen.showOpening(info.pages.opening(chapter.state)) }
 }
 
 function play() { mode = 'play'; controls.enabled = true; screen.showPlay(); (document.activeElement as HTMLElement | null)?.blur() }
 function pause() {
   if (mode !== 'play') return
-  mode = 'paused'; controls.enabled = false; controls.release(); sound.sleep(); screen.showPaused()
+  mode = 'paused'; controls.enabled = false; controls.release(); sound.sleep(); screen.showPaused(info.pages.controls)
 }
 
 function react(event: GameEvent) {
@@ -81,7 +115,7 @@ function react(event: GameEvent) {
     case 'line': screen.say(event.id); break
     case 'checkpoint': store.set(SAVE, JSON.stringify(chapter.toSave())); break
     case 'moment': info.sound.moments[event.name]?.(sound); break
-    case 'blink': screen.blink(); break
+    case 'blink': screen.blink(); stage!.view.face(chapter.state.player); break
     case 'caught': sound.caught(); break
     case 'retry': screen.hush(); break
     case 'scene':
@@ -93,10 +127,10 @@ function react(event: GameEvent) {
 
 function finish() {
   mode = 'ending'; controls.enabled = false; controls.release()
-  const result = chapter.result!, { pages, resultKey } = info
-  store.set(resultKey, JSON.stringify(result))
+  const result = chapter.result!, { pages, id } = info
+  store.set(resultKey(id), JSON.stringify(result))
   store.set(SAVE, null)
-  screen.showEnding(language => pages.ending(result, language))
+  screen.showEnding(language => pages.ending(result, language), chapterAfter(id))
 }
 
 let last = 0, titleSeconds = 0, wasUnder = false, slowFrames = 0
@@ -129,19 +163,17 @@ addEventListener('resize', () => stage?.resize())
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 
 async function start() {
-  // Let the loading text appear before the heavy work begins.
-  await new Promise(done => setTimeout(done, 30))
+  await breathe()
   try {
-    const rich = !matchMedia('(pointer: coarse)').matches
     const [{ Stage }, scenery] = await Promise.all([import('./view/stage'), info.scenery(rich)])
     stage = new Stage(canvas, rich, scenery)
     await stage.warmUp(chapter.state)
   } catch (error) {
     console.error(error)
-    screen.showError()
+    screen.showError('noWebgl')
     return
   }
-  screen.showTitle(readSave(store.get(SAVE)) !== null)
+  toTitle()
   requestAnimationFrame(now => { last = now; frame(now) })
 }
 void start()

@@ -1,5 +1,5 @@
 /** Everything drawn over the 3D view: title, prologue, subtitles, goals, meters, markers, pause and the ending. */
-import type { Chapter, Hud, Marker } from '../sim/chapter'
+import type { Chapter, ChapterId, Hud, Marker } from '../sim/chapter'
 import type { Language, LineId } from '../text/lines'
 import { lines, speakers } from '../text/lines'
 import { type TextId, ui } from '../text/ui'
@@ -7,7 +7,17 @@ import type { Ending, Panel } from './chapter-pages'
 import { petalBand } from './paintings'
 
 type Project = (x: number, y: number, z: number) => { x: number; y: number; z: number }
-export interface Actions { begin(): void; resumeSave(): void; prologueDone(): void; unpause(): void; pause(): void; restart(): void; language(): void; mute(): void; act(): void; down(held: boolean): void }
+export interface Actions {
+  begin(): void; resumeSave(): void; open(chapter: ChapterId): void; toTitle(): void
+  prologueDone(): void; unpause(): void; pause(): void; restart(): void; language(): void; mute(): void
+  act(): void; choose(answer: 0 | 1): void; down(held: boolean): void
+}
+export interface TitlePage {
+  chapters: readonly { id: ChapterId; title: TextId; finished: boolean }[]
+  /** Which chapter Begin starts, and which one Continue goes on with. */
+  begin: ChapterId
+  resume: ChapterId | null
+}
 
 const icon = (path: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`
 const icons: Record<Marker['kind'], string> = {
@@ -33,9 +43,12 @@ export class Screen {
   private saidFor = 0
   private panel = 0
   private view: 'loading' | 'title' | 'prologue' | 'play' | 'paused' | 'ending' | 'error' = 'loading'
-  private canContinue = false
+  private titlePage: TitlePage = { chapters: [], begin: 'pond', resume: null }
+  private controls: readonly TextId[] = []
+  private error: TextId = 'noWebgl'
   private opening: readonly Panel[] = []
   private ending: ((language: Language) => Ending) | null = null
+  private following: { id: ChapterId; title: TextId } | null = null
   touch = false
 
   constructor(root: HTMLElement, public language: Language, private muted: boolean, private readonly actions: Actions) {
@@ -49,6 +62,7 @@ export class Screen {
         <div class="seen" data-part="seen" hidden>${icon('<path d="M2 12q10-9 20 0q-10 9-20 0z"/><circle cx="12" cy="12" r="3.400"/>')}<span data-part="seenText"></span></div>
         <div class="breath" data-part="breath" hidden><span data-part="breathText"></span><i><b data-part="breathBar"></b></i></div>
         <button class="prompt" data-do="act" data-part="prompt" hidden></button>
+        <div class="choice" data-part="choice" role="group" hidden></div>
         <div class="stick" data-part="stick" hidden><b data-part="knob"></b></div>
         <button class="down" data-part="down" hidden></button>
       </div>
@@ -59,8 +73,10 @@ export class Screen {
       <main class="page" data-part="page"></main>`
     root.querySelectorAll<HTMLElement>('[data-part]').forEach(el => (this.parts[el.dataset.part!] = el))
     root.addEventListener('click', e => {
-      const what = (e.target as HTMLElement).closest<HTMLElement>('[data-do]')?.dataset.do
+      const { do: what, chapter, answer } = (e.target as HTMLElement).closest<HTMLElement>('[data-do]')?.dataset ?? {}
       if (what === 'next') this.turnPage()
+      else if (what === 'open') actions.open(chapter as ChapterId)
+      else if (what === 'choose') actions.choose(answer === '0' ? 0 : 1)
       else if (what) (actions as unknown as Record<string, () => void>)[what]?.()
     })
     const down = this.parts.down!
@@ -75,12 +91,15 @@ export class Screen {
 
   // Pages --------------------------------------------------------------------
 
-  showTitle(canContinue: boolean) { this.canContinue = canContinue; this.go('title') }
+  showTitle(page: TitlePage) { this.titlePage = page; this.go('title') }
+  showLoading() { this.go('loading') }
   showOpening(panels: readonly Panel[]) { this.opening = panels; this.panel = 0; this.go('prologue') }
   showPlay() { this.go('play') }
-  showPaused() { this.go('paused') }
-  showError() { this.go('error') }
-  showEnding(ending: (language: Language) => Ending) { this.ending = ending; this.go('ending') }
+  /** `controls` are the hints worth reading again in this chapter. */
+  showPaused(controls: readonly TextId[]) { this.controls = controls; this.go('paused') }
+  showError(error: 'noWebgl' | 'loadFailed') { this.error = error; this.go('error') }
+  /** `following` is the next chapter, if there is one. */
+  showEnding(ending: (language: Language) => Ending, following: { id: ChapterId; title: TextId } | null) { this.ending = ending; this.following = following; this.go('ending') }
 
   set(language: Language, muted: boolean) {
     this.language = language
@@ -106,27 +125,30 @@ export class Screen {
     const other: Language = this.language === 'si' ? 'en' : 'si'
     switch (this.view) {
       case 'loading': page.innerHTML = `<p class="quiet">${this.t('loading')}</p>`; break
-      case 'error': page.innerHTML = `<p class="quiet">${this.t('noWebgl')}</p>`; break
-      case 'title':
+      case 'error': page.innerHTML = `<div class="card"><p>${this.t(this.error)}</p>${this.error === 'loadFailed' ? `<div class="row">${button('toTitle', 'toTitle', true)}</div>` : ''}</div>`; break
+      case 'title': {
+        const { chapters, begin, resume } = this.titlePage, now = resume ?? begin
         page.innerHTML = `<div class="names"><h1>${this.t('title')}</h1><p class="second" lang="${other}">${ui.title[other]}</p><p class="sub">${this.t('subtitle')}</p>
-          <div class="row">${this.canContinue ? button('resumeSave', 'continue', true) + button('begin', 'begin') : button('begin', 'begin', true)}</div>${small}</div>`
+          <div class="row">${resume ? button('resumeSave', 'continue', true) + button('begin', 'begin') : button('begin', 'begin', true)}</div>
+          <div class="chapters" role="group" aria-label="${this.t('chapters')}">${chapters.map(c => `<button data-do="open" data-chapter="${c.id}"${c.id === now ? ' class="now"' : ''}>${this.t(c.title)}${c.finished ? `<i>${this.t('finished')}</i>` : ''}</button>`).join('')}</div>${small}</div>`
         break
+      }
       case 'prologue':
         page.innerHTML = `<figure>${this.opening[this.panel]!.painting}<figcaption><p>${this.opening[this.panel]!.text[this.language]}</p><div class="row">${button('next', 'next', true)}${button('prologueDone', 'skip')}</div></figcaption></figure>`
         break
       case 'paused':
-        page.innerHTML = `<div class="card"><h2>${this.t('paused')}</h2><p>${this.hint('hintMove')}<br>${this.hint('hintDive')}</p><div class="row">${button('unpause', 'resume', true)}${button('restart', 'restart')}</div>${small}</div>`
+        page.innerHTML = `<div class="card"><h2>${this.t('paused')}</h2><p>${this.controls.map(key => this.hint(key)).join('<br>')}</p><div class="row">${button('unpause', 'resume', true)}${button('restart', 'restart')}${button('toTitle', 'toTitle')}</div>${small}</div>`
         break
       case 'ending': {
         const { painting, lines, next } = this.ending!(this.language)
-        page.innerHTML = `<figure>${painting}<figcaption>${lines.map(text => `<p>${text}</p>`).join('')}<p class="quiet">${this.t(next)}</p><div class="row">${button('restart', 'again', true)}</div></figcaption></figure>`
+        const go = this.following && `<button data-do="open" data-chapter="${this.following.id}" class="main">${this.t(this.following.title)}</button>`
+        page.innerHTML = `<figure>${painting}<figcaption>${lines.map(text => `<p>${text}</p>`).join('')}${!go && next ? `<p class="quiet">${this.t(next)}</p>` : ''}<div class="row">${go ?? ''}${button('restart', 'again', !go)}${button('toTitle', 'toTitle')}</div></figcaption></figure>`
         break
       }
       case 'play': page.innerHTML = ''; break
     }
     page.querySelector<HTMLElement>('button.main')?.focus({ preventScroll: true })
     this.parts.breathText!.textContent = this.t('breath')
-    this.parts.seenText!.textContent = this.t('seen')
     this.parts.caughtText!.textContent = this.t('caught')
     this.parts.pauseButton!.setAttribute('aria-label', this.t('pauseLabel'))
   }
@@ -169,7 +191,7 @@ export class Screen {
       if (next) { this.writeLine(next); this.sayLeft = 1.5 + lines[next].en.length * 0.052 } else this.parts.line!.hidden = true
     }
     const set = (part: string, text: string) => { const el = this.parts[part]!; if (el.textContent !== text) el.textContent = text }
-    const { count, clock } = hud, seen = state.caught ? 0 : state.seen
+    const { count, clock, noticed } = hud
     set('goal', hud.goal ? this.t(hud.goal) : '')
     set('detail', count ? `${count.label ? `${this.t(count.label)} ` : ''}${count.done} / ${count.of}` : '')
     set('hint', hud.hint ? this.hint(hud.hint) : '')
@@ -178,11 +200,13 @@ export class Screen {
     if (hud.breath !== null) this.showBar('breath', hud.breath, hud.breath < 0.3)
     this.parts.coming!.hidden = !clock
     if (clock) { set('comingText', this.t(clock.text)); this.showBar('coming', clock.left, clock.low) }
-    this.parts.seen!.hidden = seen < 0.02
-    this.parts.danger!.style.opacity = String(Math.max(state.seen, hud.danger))
+    this.parts.seen!.hidden = !noticed
+    if (noticed) set('seenText', this.t(noticed.text))
+    this.parts.danger!.style.opacity = String(hud.danger)
     this.parts.caught!.classList.toggle('on', state.caught > 0)
 
     this.showPrompt(hud.prompt)
+    this.showChoice(hud.choice)
     this.parts.down!.hidden = !this.touch || !hud.down
     if (hud.down) set('down', this.t(hud.down))
     this.placeMarkers(hud.markers, state.player, project)
@@ -200,6 +224,15 @@ export class Screen {
     const text = action.who ? `${this.t(action.text)} ${speakers[action.who][this.language]}` : this.t(action.text)
     const label = this.touch ? text : `E  ${text}`
     if (prompt.dataset.label !== label) { prompt.dataset.label = label; prompt.innerHTML = this.touch ? text : `<kbd>E</kbd>${text}` }
+  }
+
+  private showChoice(answers: Hud['choice']) {
+    const choice = this.parts.choice!, now = answers ? `${answers}/${this.language}/${this.touch}` : ''
+    choice.hidden = !answers
+    if (!answers || choice.dataset.now === now) return
+    choice.dataset.now = now
+    choice.innerHTML = answers.map((id, i) =>
+      `<button data-do="choose" data-answer="${i}">${this.touch ? '' : `<kbd>${i + 1}</kbd>`}<span><small>${this.t(i ? 'choiceTell' : 'choiceHide')}</small>${lines[id][this.language]}</span></button>`).join('')
   }
 
   private placeMarkers(targets: readonly Marker[], from: { x: number; z: number }, project: Project) {
