@@ -130,5 +130,6 @@ export const pondWorld: World = {
     const fromCentre = Math.hypot(p.x, p.z)
     if (fromCentre > WORLD_RADIUS) { p.x *= WORLD_RADIUS / fromCentre; p.z *= WORLD_RADIUS / fromCentre }
   },
-  hollow: { x: TREE.x, z: TREE.z, outer: TREE.outer, bottomY: -1.9, facing: CRACK_HEADING, wayOut: Math.PI / 2 - TREE.openingAngle },
+  blocksView: [{ x: TREE.x, z: TREE.z, radius: TREE.outer }],
+  hollow: { x: TREE.x, z: TREE.z, bottomY: -1.9, facing: CRACK_HEADING, wayOut: Math.PI / 2 - TREE.openingAngle },
 }

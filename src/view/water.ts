@@ -1,6 +1,5 @@
 import * as THREE from 'three'
-import { heightAt, pondDistance } from '../../sim/pond/world'
-import { clock } from '../paint'
+import { clock } from './paint'
 
 const RIPPLES = 10
 
@@ -71,6 +70,7 @@ const fragmentShader = /* glsl */ `
     #include <colorspace_fragment>
   }`
 
+/** Painted water at y = 0, with foam along the bank and rings where somebody moves. */
 export class Water {
   readonly mesh: THREE.Mesh
   readonly uniforms = {
@@ -81,21 +81,24 @@ export class Water {
   }
   private next = 0
 
-  constructor() {
-    const geometry = new THREE.PlaneGeometry(48, 38, 110, 88).rotateX(-Math.PI / 2)
-    const position = geometry.attributes.position!
-    const depth = new Float32Array(position.count), shore = new Float32Array(position.count)
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i), z = position.getZ(i)
-      depth[i] = -heightAt(x, z)
-      shore[i] = (1 - pondDistance(x, z)) * 16
-    }
-    geometry.setAttribute('shore', new THREE.BufferAttribute(shore, 1))
-    geometry.setAttribute('depth', new THREE.BufferAttribute(depth, 1))
-    this.mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+  /** `surface` is flat. `depth` is in metres, and `shore` is how many metres away the bank is, below 0 on land. */
+  constructor(surface: THREE.BufferGeometry, depth: (x: number, z: number) => number, shore: (x: number, z: number) => number) {
+    const position = surface.attributes.position!
+    const measure = (of: (x: number, z: number) => number) =>
+      new THREE.BufferAttribute(Float32Array.from({ length: position.count }, (_, i) => of(position.getX(i), position.getZ(i))), 1)
+    surface.setAttribute('shore', measure(shore))
+    surface.setAttribute('depth', measure(depth))
+    this.mesh = new THREE.Mesh(surface, new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader, fragmentShader, transparent: true, side: THREE.DoubleSide, depthWrite: false,
     }))
     this.mesh.renderOrder = 2
+  }
+
+  /** Takes on the colours of the sky and the air. */
+  light(mood: { shallow: THREE.Color; deep: THREE.Color; low: THREE.Color; top: THREE.Color }, fog: THREE.Fog) {
+    const u = this.uniforms
+    u.uShallow.value.copy(mood.shallow); u.uDeep.value.copy(mood.deep); u.uSky.value.copy(mood.low).lerp(mood.top, 0.25)
+    u.uFogColor.value.copy(fog.color); u.uFogNear.value = fog.near; u.uFogFar.value = fog.far
   }
 
   ripple(x: number, z: number, strength = 1) {

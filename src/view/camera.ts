@@ -14,8 +14,10 @@ export class FollowCamera {
   private readonly focus = new THREE.Vector3()
   private restSeconds = 9
   private started = false
+  /** How far tree trunks push the camera aside. */
+  private readonly aside = new THREE.Vector2()
 
-  constructor(private readonly world: World) {}
+  constructor(public world: World) {}
 
   /** Turns the view, in radians. */
   look(dx: number, dy: number) {
@@ -35,7 +37,7 @@ export class FollowCamera {
   letGo() { this.started = false }
 
   follow(p: Player, { eye, far, under }: Shot, dt: number) {
-    const { hollow, heightAt } = this.world
+    const { hollow, blocksView, heightAt } = this.world
     if (p.place === 'hollow' && hollow) return this.insideHollow(p, hollow, dt)
     this.restSeconds += dt
     const speed = Math.hypot(p.vx, p.vz)
@@ -50,16 +52,26 @@ export class FollowCamera {
     if (!this.started || this.focus.distanceTo(goal) > 6) { this.focus.copy(goal); this.started = true }
     else this.focus.lerp(goal, 1 - Math.exp(-dt * 9))
 
-    // Come closer when the old tree is in the way, and never look out from inside its trunk.
+    // Come closer when something big is in the way, and never look out from inside it.
     const at = (d: number) => new THREE.Vector3(
       this.focus.x - Math.sin(this.yaw) * Math.cos(this.pitch) * d, this.focus.y + Math.sin(this.pitch) * d, this.focus.z - Math.cos(this.yaw) * Math.cos(this.pitch) * d)
-    if (hollow) while (far > 2.2 && distance(at(far).x, at(far).z, hollow.x, hollow.z) < hollow.outer + 0.6) far -= 0.2
+    const big = blocksView.filter(b => b.radius > 1), inside = (p: THREE.Vector3) => big.some(b => distance(p.x, p.z, b.x, b.z) < b.radius + 0.6)
+    while (far > 2.2 && inside(at(far))) far -= 0.2
     const position = at(far)
-    if (hollow) {
-      const fromTree = distance(position.x, position.z, hollow.x, hollow.z), room = hollow.outer + 0.6
-      if (fromTree < room) {
-        position.x = hollow.x + ((position.x - hollow.x) / (fromTree || 1)) * room
-        position.z = hollow.z + ((position.z - hollow.z) / (fromTree || 1)) * room
+    // It slips past tree trunks. It does so gently, because they come and go quickly.
+    const push = new THREE.Vector2()
+    for (const b of blocksView) if (b.radius <= 1) {
+      const dx = position.x - b.x, dz = position.z - b.z, away = Math.hypot(dx, dz) || 1, room = b.radius + 0.55
+      if (away < room) push.set((dx / away) * (room - away), (dz / away) * (room - away))
+    }
+    this.aside.lerp(push, 1 - Math.exp(-dt * 10))
+    position.x += this.aside.x
+    position.z += this.aside.y
+    for (const b of big) {
+      const away = distance(position.x, position.z, b.x, b.z), room = b.radius + 0.6
+      if (away < room) {
+        position.x = b.x + ((position.x - b.x) / (away || 1)) * room
+        position.z = b.z + ((position.z - b.z) / (away || 1)) * room
       }
     }
     position.y = Math.max(position.y, heightAt(position.x, position.z) + 0.4)

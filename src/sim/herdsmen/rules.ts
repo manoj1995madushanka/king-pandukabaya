@@ -108,6 +108,10 @@ export function readPondResult(json: string | null): PondResult {
   return structuredClone(NO_POND)
 }
 
+/** The next track of the deer, if there is one to read. */
+export const trackToRead = ({ scene, deer, read }: HerdsmenState): Point | null =>
+  scene === 'tracks' || scene === 'deer' ? DEER_TRAILS[deer.rest]?.tracks[read] ?? null : null
+
 export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> {
   readonly id = 'herdsmen'
 
@@ -152,11 +156,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     }
   }
 
-  /** The next track to read, if there is one. */
-  get track(): Point | null {
-    const s = this.state
-    return s.scene === 'tracks' || s.scene === 'deer' ? DEER_TRAILS[s.deer.rest]?.tracks[s.read] ?? null : null
-  }
+  get track() { return trackToRead(this.state) }
 
   get hud(): Hud {
     const s = this.state, left = this.secondsLeft, { goal = null, count = null, hint = null } = this.goal

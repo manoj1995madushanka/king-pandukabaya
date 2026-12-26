@@ -9,7 +9,7 @@ export interface Atmosphere {
   readonly mood: MoodColours
   readonly fog: THREE.Fog
   readonly sky: THREE.Object3D
-  readonly camera: THREE.Camera
+  readonly camera: THREE.PerspectiveCamera
 }
 
 /** What a chapter puts on the stage. It reads the state and decides nothing. */

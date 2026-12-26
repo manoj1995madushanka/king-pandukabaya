@@ -3,14 +3,14 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { distanceToLine } from '../../sim/math'
 import { CLOTH_STONE, FRIEND_SPOTS, heightAt, HOUSE, LOG, OPENING, PATH, plants, pondDistance, ringPoint, ROAD, rocks, TREE, VILLAGE } from '../../sim/pond/world'
-import { ink, paint, pigment, tint, windy } from '../paint'
-import { instanced, makeForest, makeGrass, setInstance } from '../plants'
+import { ink, paint, pigment, tint } from '../paint'
+import { instanced, makeForest, makeGrass, makeReeds, setInstance } from '../plants'
 import { distanceTo, seededRandom } from '../util'
 
 /** `rich` adds ink lines and more grass. Turn it off on phones. */
 export function makePlants(rich: boolean): THREE.Group {
   const all = new THREE.Group(), random = seededRandom(77)
-  all.add(...makeForest(plants, rocks, heightAt, rich, random), makeBankGrass(rich ? 7500 : 2600, random), makeReeds(random), ...makeLotus(random))
+  all.add(...makeForest(plants, rocks, heightAt, rich, random), makeBankGrass(rich ? 7500 : 2600, random), makeReeds(reedSpots(random), random), ...makeLotus(random))
   return all
 }
 
@@ -23,25 +23,14 @@ function makeBankGrass(count: number, random: () => number) {
   }, (x, z) => !bare(x, z) && Math.sin(x * 0.45) * Math.cos(z * 0.5) + random() * 1.3 >= 0.25)
 }
 
-function makeReeds(random: () => number) {
-  const stems: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 6; i++) {
-    const x = Math.sin(i * 2.4) * 0.2, z = Math.cos(i * 2.4) * 0.2, h = 0.8 + (i % 3) * 0.24
-    const stem = new THREE.PlaneGeometry(0.032, h, 1, 3).translate(x, h / 2, z)
-    stems.push(tint(stem.rotateY(i), 0x9aa84c, 0x40602f))
-    if (i % 2 === 0) stems.push(tint(new THREE.CapsuleGeometry(0.024, 0.11, 2, 6).translate(x, h + 0.02, z).rotateY(i), 0x7a4424))
-  }
-  for (const g of stems) if (!g.index) throw new Error('reed parts must be indexed')
+function reedSpots(random: () => number) {
   const spots: THREE.Vector3[] = []
   while (spots.length < 105) {
     const p = ringPoint(random() * Math.PI * 2, 0.93 + random() * 0.11)
     const open = distanceTo(p.x, p.z, CLOTH_STONE) < 4.2 || FRIEND_SPOTS.some(f => distanceTo(p.x, p.z, f) < 3.4) || distanceTo(p.x, p.z, LOG.from) < 2.4
     if (!open) spots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) - 0.05, p.z))
   }
-  const mesh = new THREE.InstancedMesh(mergeGeometries(stems), windy(paint({ vertexColors: true, side: THREE.DoubleSide }), 0.03), spots.length)
-  spots.forEach((p, i) => setInstance(mesh, i, p.x, p.y, p.z, 0.8 + random() * 0.5, random() * 6.3))
-  mesh.frustumCulled = false
-  return mesh
+  return spots
 }
 
 function makeLotus(random: () => number): THREE.Object3D[] {

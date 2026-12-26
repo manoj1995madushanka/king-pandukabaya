@@ -8,8 +8,6 @@ export const WATER_Y = 0
 
 /** A space inside something standing in the water, where a boy can hide and breathe. */
 export interface Hollow extends Point {
-  /** Radius, measured outside. */
-  outer: number
   /** Height of its floor. */
   bottomY: number
   /** Where he looks while he is inside, and where he looks when he comes out. */
@@ -26,6 +24,8 @@ export interface World {
   /** Pulls a point back when it has crossed the edge of the place. */
   keepInside(p: Point): void
   readonly hollow: Hollow | null
+  /** The camera must not look out from inside these. */
+  readonly blocksView: readonly Obstacle[]
 }
 
 /** Nobody walks through things: moves a round body out of whatever it touches. */

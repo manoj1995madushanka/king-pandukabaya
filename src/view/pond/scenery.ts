@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { GameEvent } from '../../sim/chapter'
 import { isUnderWater } from '../../sim/player'
 import { BOY, type PondScene, type PondState } from '../../sim/pond/rules'
-import { CLOTH_STONE, CRACK_HEADING, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, pondWorld, TREE } from '../../sim/pond/world'
+import { CLOTH_STONE, CRACK_HEADING, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, pondDistance, pondWorld, TREE } from '../../sim/pond/world'
 import type { Shot } from '../camera'
 import { Cast } from '../cast'
 import { clock, pigment } from '../paint'
@@ -12,10 +12,10 @@ import { makeCloth, makeLight } from '../props'
 import type { Atmosphere, Scenery } from '../scenery'
 import { type Mood, type MoodColours, moods } from '../sky'
 import { distance, lerp } from '../util'
-import { makeGround } from './ground'
+import { Water } from '../water'
+import { makePondGround } from './ground'
 import { makePlants } from './plants'
 import { clothStoneTop, Fish, friendClothSpot, HollowInside, makeClothStone, makeHollowTree, makeLog, makePods, makeVillage } from './props'
-import { Water } from './water'
 
 const ABA = { cloth: 0xf0dcae, trim: 0xb2321f, shawl: 0xc23b22 }
 const MAN: Look = { height: 1.74, cloth: 0x35324f, trim: 0xa8321f, hair: 'knot', beard: true, sword: true, skin: 0x7c4829 }
@@ -38,7 +38,7 @@ const moodOf: Record<PondScene, Mood> = {
 export class PondScenery implements Scenery<PondState> {
   readonly group = new THREE.Group()
   readonly world = pondWorld
-  private readonly water = new Water()
+  private readonly water = new Water(new THREE.PlaneGeometry(48, 38, 110, 88).rotateX(-Math.PI / 2), (x, z) => -heightAt(x, z), (x, z) => (1 - pondDistance(x, z)) * 16)
   private readonly fish = new Fish()
   private readonly tree: THREE.Group
   private readonly inside = new HollowInside()
@@ -62,7 +62,7 @@ export class PondScenery implements Scenery<PondState> {
     this.ownCloth.position.set(CLOTH_STONE.x, clothStoneTop() + 0.05, CLOTH_STONE.z)
     this.ownCloth.rotation.y = 0.5
     this.group.add(
-      makeGround(), makePlants(rich), this.tree, makeLog(), this.inside.group, makeVillage(), makeClothStone(), this.ownCloth,
+      makePondGround(), makePlants(rich), this.tree, makeLog(), this.inside.group, makeVillage(), makeClothStone(), this.ownCloth,
       ...this.cloths, ...this.pods, ...this.lights, this.fish.mesh, this.water.mesh)
     this.cast = new Cast(looks, heightAt)
     this.group.add(this.cast.group)
@@ -92,15 +92,14 @@ export class PondScenery implements Scenery<PondState> {
   }
 
   light(s: PondState, { mood: m, fog, sky, camera }: Atmosphere) {
-    const w = this.water.uniforms, inTree = s.player.place === 'hollow'
+    const inTree = s.player.place === 'hollow'
     if (camera.position.y < 0) {
       fog.color.copy(this.underColour).lerp(m.deep, inTree ? 0.7 : 0.25)
       fog.near = 0.5; fog.far = inTree ? 7 : 17
       sky.visible = false
     }
-    w.uShallow.value.copy(m.shallow); w.uDeep.value.copy(m.deep); w.uSky.value.copy(m.low).lerp(m.top, 0.25)
-    w.uClear.value = inTree ? 0.42 : 0
-    w.uFogColor.value.copy(fog.color); w.uFogNear.value = fog.near; w.uFogFar.value = fog.far
+    this.water.light(m, fog)
+    this.water.uniforms.uClear.value = inTree ? 0.42 : 0
   }
 
   private placePeople(s: PondState, dt: number, title: boolean) {

@@ -16,7 +16,7 @@ export class Stage {
   private readonly ambient = new THREE.HemisphereLight()
   private readonly fog = new THREE.Fog(0xffffff, 30, 130)
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly rich: boolean, private readonly scenery: Scenery) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly rich: boolean, private scenery: Scenery) {
     this.view = new FollowCamera(scenery.world)
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: rich, powerPreference: 'high-performance' })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -24,6 +24,16 @@ export class Stage {
     this.scene.background = this.fog.color
     this.scene.add(this.sky.group, scenery.group, this.sun, this.sun.target, this.ambient)
     this.resize()
+  }
+
+  /** Clears the stage for another chapter. */
+  change(scenery: Scenery) {
+    this.scene.remove(this.scenery.group)
+    dispose(this.scenery.group)
+    this.scenery = scenery
+    this.scene.add(scenery.group)
+    this.view.world = scenery.world
+    this.view.letGo()
   }
 
   /** Prepares every shader up front, so nothing stutters the first time it is seen. */
@@ -86,4 +96,15 @@ export class Stage {
     this.fog.near = 34; this.fog.far = 135
     this.scenery.light(state, { mood: m, fog: this.fog, sky: this.sky.group, camera })
   }
+}
+
+/** Gives the memory of the graphics card back. What the next chapter also uses is simply sent there again. */
+function dispose(group: THREE.Object3D) {
+  group.traverse(o => {
+    if (o instanceof THREE.InstancedMesh) o.dispose()
+    if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose()
+    if (!(o instanceof THREE.Mesh || o instanceof THREE.Sprite)) return
+    o.geometry.dispose()
+    for (const material of [o.material].flat() as (THREE.Material & { map?: THREE.Texture | null })[]) { material.map?.dispose(); material.dispose() }
+  })
 }

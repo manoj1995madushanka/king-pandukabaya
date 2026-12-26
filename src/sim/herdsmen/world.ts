@@ -41,6 +41,12 @@ export const SIGNS = { prints: { x: -21, z: 0.6 }, dog: { x: -26.6, z: 6.4 }, as
 /** A friend from the pond waits here, at the edge of the village. */
 export const FRIEND_SPOT: Point = { x: -46, z: 3.2 }
 
+/** Where the herdsmen sleep, and where they cook. */
+export const SHELTER = { x: 64, z: 1.5, radius: 1.9 }
+export const FIREPLACE = { x: 60, z: 10, radius: 0.6 }
+/** They hide the ashes from the path. One round clump, so that nobody gets stuck between them. */
+export const BUSHES = { x: -40.4, z: 7.2, radius: 1.4 }
+
 /** The flute lies here after everything is over. */
 export const FLUTE: Point = { x: 56, z: 8 }
 
@@ -51,7 +57,8 @@ export const streamX = (z: number) => FORD.x + 1.9 * Math.sin((z - FORD.z) * 0.1
 export function heightAt(x: number, z: number): number {
   const rolling = 0.72 + 0.2 * Math.sin(x * 0.09 + 0.7) * Math.cos(z * 0.12) + 0.12 * Math.sin(x * 0.21 - z * 0.17)
   const ridge = 11 * smoothstep(-27, -58, z) + 0.8 * smoothstep(-25, -31, z) * (1 + Math.sin(x * 0.4) * 0.5)
-  const ends = 8 * smoothstep(82, 130, Math.abs(x - 6))
+  // Hills close the view in the east and the west, except where the river runs.
+  const ends = 8 * smoothstep(82, 130, Math.abs(x - 6)) * (1 - smoothstep(16, 32, z) * smoothstep(84, 62, z))
   let land = rolling + ridge + ends
   // The stream comes out of the ridge and runs into the river. It is shallowest where the path crosses it.
   const shallow = 0.2 * Math.exp(-(((z - FORD.z) / 3.4) ** 2))
@@ -104,7 +111,7 @@ function growForest(): { plants: Plant[]; rocks: Rock[] } {
     PATH, ...MEN_LINES.map(z => [{ x: -38, z }, { x: 60, z }]), [{ x: GAP_WALK.x, z: GAP_WALK.from }, { x: GAP_WALK.x, z: GAP_WALK.to }],
     ...Object.values(SENA_WALKS).map(w => [w.from, w.to]), ...FENCE,
   ]
-  const things = [...Object.values(SIGNS), FRIEND_SPOT, SONA, ...DEER_TRAILS.flatMap(t => [...t.tracks, t.rest]), ...SPLIT_ROCK.halves]
+  const things = [BUSHES, ...Object.values(SIGNS), FRIEND_SPOT, SONA, ...DEER_TRAILS.flatMap(t => [...t.tracks, t.rest]), ...SPLIT_ROCK.halves]
   const inside = (x: number, z: number) => x > EDGE.west && x < EDGE.east && z > EDGE.north && z < EDGE.south
   const isClear = (x: number, z: number, room: number) =>
     heightAt(x, z) > 0.35 && Math.abs(x - streamX(z)) > 3 + room && !(z > 28 && z < 62) &&
@@ -136,7 +143,7 @@ const near = ({ x, z }: Point) => x > EDGE.west - 2 && x < EDGE.east + 2 && z > 
 export const herdsmenWorld: World = {
   heightAt,
   obstacles: [
-    ...plants.filter(near), ...rocks.filter(near), ...SPLIT_ROCK.halves,
+    ...plants.filter(near), ...rocks.filter(near), ...SPLIT_ROCK.halves, BUSHES, SHELTER, FIREPLACE,
     { x: HOUSE.x, z: HOUSE.z, radius: HOUSE.radius }, ...VILLAGE.map(v => ({ x: v.x, z: v.z, radius: 3 })),
     ...FENCE.flatMap(([a, b]) => {
       const posts = Math.ceil(distance(a!.x, a!.z, b!.x, b!.z) / 0.7)
@@ -145,4 +152,5 @@ export const herdsmenWorld: World = {
   ],
   keepInside(p) { p.x = clamp(p.x, EDGE.west, EDGE.east); p.z = clamp(p.z, EDGE.north, EDGE.south) },
   hollow: null,
+  blocksView: [...plants.filter(near), ...SPLIT_ROCK.halves, HOUSE, SHELTER, ...VILLAGE.map(v => ({ x: v.x, z: v.z, radius: 3 }))],
 }

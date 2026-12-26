@@ -235,6 +235,8 @@ About 130 m long and 60 m wide, with the house at one end and the camp at the ot
 | Ford, where the path crosses a stream less than 0.5 m deep | (-24, 1) |
 | Split rock, inside tall grass | (8, 20) |
 | Camp | (58, 6), ring 18 m |
+| Shelter and fireplace | (64, 1.5) and (60, 10). Nobody can walk through them |
+| Bushes that hide the ashes | (-40.4, 7.2), one round clump, so that nobody gets stuck between them |
 | Path | (-56, 8), (-30, 2), (0, -4), (30, 2), (58, 6) |
 | Edges | A river at z = 30, a stony ridge at z = -26 |
 | Sena with 2 signs | Starts at (4, 15), north of the split rock, so that he does not walk through it |

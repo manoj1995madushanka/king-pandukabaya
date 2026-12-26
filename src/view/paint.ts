@@ -40,15 +40,23 @@ export function windy<T extends THREE.Material>(material: T, strength: number): 
   return material
 }
 
-/** The ink line: the same shape drawn inside out and slightly larger, in dark brown. */
-export function ink(width: number, wind = 0): THREE.MeshBasicMaterial {
+/** Leaves out the ink of a tree while the camera is inside its leaves. From in there, the ink would cover everything. */
+const crownCode = `
+  #ifdef USE_INSTANCING
+    vec3 above = (cameraPosition - instanceMatrix[3].xyz) / length(instanceMatrix[0].xyz);
+    if (above.y > 2.6 && length(above.xz) < 3.1) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  #endif`
+
+/** The ink line: the same shape drawn inside out and slightly larger, in dark brown. `tree` is for shapes with a crown of leaves. */
+export function ink(width: number, wind = 0, tree = false): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = clock
     shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader
     insert(shader, '#include <begin_vertex>', `transformed += normalize(normal) * ${width.toFixed(4)};${wind ? windCode(wind) : ''}`)
+    if (tree) insert(shader, '#include <project_vertex>', crownCode)
   }
-  material.customProgramCacheKey = () => `ink${width}/${wind}`
+  material.customProgramCacheKey = () => `ink${width}/${wind}/${tree}`
   return material
 }
 

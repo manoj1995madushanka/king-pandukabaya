@@ -116,7 +116,7 @@ export function makeForest(plants: readonly Plant[], rocks: readonly Rock[], hei
   for (const kind of ['broad', 'tall', 'palm'] as const) {
     const here = plants.filter(p => p.kind === kind)
     const material = windy(paint({ vertexColors: true, map: leaves, side: kind === 'palm' ? THREE.DoubleSide : THREE.FrontSide }), 0.0016)
-    all.push(...instanced(shapes[kind], material, rich && kind !== 'palm' ? ink(0.045, 0.0016) : null, here, (mesh, p: Plant, i) =>
+    all.push(...instanced(shapes[kind], material, rich && kind !== 'palm' ? ink(0.045, 0.0016, true) : null, here, (mesh, p: Plant, i) =>
       setInstance(mesh, i, p.x, heightAt(p.x, p.z), p.z, [p.size, p.size * (0.9 + (i % 5) * 0.06), p.size], p.turn)))
   }
 
@@ -180,6 +180,22 @@ export function makeGrass(count: number, heightAt: World['heightAt'], random: ()
     if (grows(x, z)) setInstance(mesh, i++, x, heightAt(x, z) - 0.02, z, 0.6 + random() * 0.75, random() * 6.3)
   }
   mesh.count = i
+  mesh.frustumCulled = false
+  return mesh
+}
+
+/** Reeds, for the edge of any water. */
+export function makeReeds(spots: readonly THREE.Vector3[], random: () => number): THREE.InstancedMesh {
+  const stems: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 6; i++) {
+    const x = Math.sin(i * 2.4) * 0.2, z = Math.cos(i * 2.4) * 0.2, h = 0.8 + (i % 3) * 0.24
+    const stem = new THREE.PlaneGeometry(0.032, h, 1, 3).translate(x, h / 2, z)
+    stems.push(tint(stem.rotateY(i), 0x9aa84c, 0x40602f))
+    if (i % 2 === 0) stems.push(tint(new THREE.CapsuleGeometry(0.024, 0.11, 2, 6).translate(x, h + 0.02, z).rotateY(i), 0x7a4424))
+  }
+  for (const g of stems) if (!g.index) throw new Error('reed parts must be indexed')
+  const mesh = new THREE.InstancedMesh(mergeGeometries(stems), windy(paint({ vertexColors: true, side: THREE.DoubleSide }), 0.03), spots.length)
+  spots.forEach((p, i) => setInstance(mesh, i, p.x, p.y, p.z, 0.8 + random() * 0.5, random() * 6.3))
   mesh.frustumCulled = false
   return mesh
 }
