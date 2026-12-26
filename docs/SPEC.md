@@ -369,15 +369,15 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/herdsmen/`)**
-- [ ] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style
-- [ ] Inside tall grass and outside it look clearly different, and the player can see the men from inside while low
-- [ ] Morning, noon, alarm and dusk
+- [x] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style
+- [x] Inside tall grass and outside it look clearly different, and the player can see the men from inside while low
+- [x] Morning, noon, alarm and dusk
 
 **Step 4. People and animals**
-- [ ] Aba and Sena at twelve, the friends who came home, the foster-father, the three herdsmen, and the men
-- [ ] Cattle, Kalu, the men's dogs and the deer, all animated
-- [ ] Staying low, limping, playing the flute, and a dog that growls and lifts its head
-- [ ] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
+- [x] Aba and Sena at twelve, the friends who came home, the foster-father, the three herdsmen, and the men
+- [x] Cattle, Kalu, the men's dogs and the deer, all animated
+- [x] Staying low, limping, playing the flute, and a dog that growls and lifts its head
+- [x] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
 
 **Step 5. Story on screen (`ui/`, `text/`)**
 - [x] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
