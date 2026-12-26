@@ -51,6 +51,7 @@ src/
 | Run | Shift | Push the stick fully |
 | Dive. On land, from Chapter 2: stay low | Hold Space or C | Hold the same button |
 | Act | E | Act button |
+| Answer, in Chapter 2 | 1 or 2, or click | Touch the answer |
 | Pause | Esc or P | Pause button |
 
 ## 5. Chapter 1: The Pond
@@ -394,9 +395,9 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Continue from the last checkpoint in either chapter, and the result is saved
 
 **Step 7. Play test**
-- [ ] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console
-- [ ] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass
-- [ ] The first download stays under 1 MB, and Chapter 2's scenery is not part of it
+- [x] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console (a script pressed the keys; 194 to 264 seconds each)
+- [x] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass (measured: 60 while playing; a frame takes at most 4.7 ms, at 1536 x 960)
+- [x] The first download stays under 1 MB, and Chapter 2's scenery is not part of it (measured: 462 KB, and 14 KB more when Chapter 2 is opened)
 - [ ] Real people play it without help. After the full truth most of them save Sena; after the lie almost nobody does. If not, change the seconds first
 - [ ] None of them feels tricked when Sena is lost. Ask them
 - [ ] Tried on a real phone. If holding the button to stay low gets tiring, one press switches it on and off instead

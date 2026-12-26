@@ -318,7 +318,9 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
         break
       case 'fire': this.say('datta.fire'); break
       case 'choice':
-        this.put(HOUSE.door.x + 1.4, HOUSE.door.z - 0.4, HOUSE.door)
+        this.emit({ type: 'blink' })
+        // He looks a little past Sena, so that the camera shows them both.
+        this.put(HOUSE.door.x + 1.4, HOUSE.door.z - 0.4, { x: HOUSE.door.x, z: HOUSE.door.z - 1.2 })
         s.sena = { ...HOUSE.door, heading: Math.PI / 2, moving: false, with: 'house' }
         this.say('sena.offer', 'sena.all')
         break

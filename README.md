@@ -13,13 +13,15 @@ The story follows chapters 9 and 10 of the *Mahavamsa*.
 | | |
 |---|---|
 | ![A prologue painting](docs/images/prologue.jpg) | ![Warning a friend](docs/images/warning.jpg) |
+| ![Aba low in the tall grass, with armed men in front of him](docs/images/grass.jpg) | ![What do you tell Sena?](docs/images/choice.jpg) |
 
 ## Status
 
 | Chapter | State |
 |---|---|
 | 1. The Pond (age 7) | Playable |
-| 2 to 7 | Planned |
+| 2. The Herdsmen (age 12) | Playable |
+| 3 to 7 | Planned |
 
 ## Run it
 
@@ -28,11 +30,13 @@ Needs [Node.js](https://nodejs.org) 22.12 or newer.
 ```
 npm install
 npm run dev      # then open the address it prints
-npm test         # plays the whole chapter without a browser
+npm test         # plays both chapters without a browser
 npm run build    # makes the finished game in dist/
 ```
 
-Walk with W A S D, look by dragging the mouse, run with Shift, dive by holding Space, act with E. It also works with touch.
+Walk with W A S D, look by dragging the mouse, run with Shift, act with E. Hold Space to dive, or to stay low in the grass. When somebody asks you something, answer with 1 or 2. It also works with touch.
+
+Chapter 2 remembers how Chapter 1 ended, but either one can be started from the title page.
 
 ## Documents
 

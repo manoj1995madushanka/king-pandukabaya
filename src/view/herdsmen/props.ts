@@ -329,7 +329,7 @@ export class NoiseRing {
     const p = this.mesh.geometry.attributes.position!
     for (let i = 0; i <= this.steps; i++) {
       // The line is thicker here and thinner there, as a brush draws it.
-      const a = (i / this.steps) * Math.PI * 2, wide = 0.028 + this.reach * 0.004 + 0.018 * Math.sin(a * 5 + 1) + 0.012 * Math.sin(a * 11)
+      const a = (i / this.steps) * Math.PI * 2, wide = (0.009 + this.reach * 0.0055) * (1 + 0.4 * Math.sin(a * 5 + 1) + 0.25 * Math.sin(a * 11))
       for (const side of [-1, 1]) {
         const r = this.reach + side * wide, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r
         p.setXYZ(i * 2 + (side > 0 ? 1 : 0), px, Math.max(heightAt(px, pz), 0) + 0.07, pz)
