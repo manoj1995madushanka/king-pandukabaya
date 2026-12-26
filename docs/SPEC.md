@@ -49,7 +49,7 @@ src/
 | Move | WASD or arrow keys | Left thumb stick |
 | Look | Drag the mouse | Drag on the right side |
 | Run | Shift | Push the stick fully |
-| Dive | Hold Space or C | Hold the dive button |
+| Dive. On land, from Chapter 2: stay low | Hold Space or C | Hold the same button |
 | Act | E | Act button |
 | Pause | Esc or P | Pause button |
 
@@ -127,7 +127,277 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [ ] Tried on a real phone, not only a simulated one
 - [ ] A native speaker approves the Sinhala
 
-## 6. Later chapters
+## 6. Chapter 2: The Herdsmen
+
+Aba is twelve. First he hunts a deer, and then the same rules are used to hunt him. A perfect run takes about 5 minutes plus the opening panels; we expect a first play to take 10 to 12.
+
+What is chronicle and what is invented is in [STORY.md](STORY.md).
+
+### Decisions
+
+These were settled before writing. Change them here first, then in the code.
+
+| Question | Answer |
+|---|---|
+| Can Sena live? | Yes. What you tell him makes it harder or easier, never impossible. The herdsmen always die |
+| What does the player know when they send Sena? | Only the signs they noticed on the way home. The game never says the path is safe |
+| How is the killing told? | By sound and by what is left behind. Nobody is shown being hurt, adults included. No bodies, no blood |
+| Is losing Sena final? | Yes. The game offers no second try. The whole chapter can be replayed from the title |
+| Does the truth cost something? | Yes. It breaks a promise, and Chapter 3 starts with the hunters closer |
+
+### Scenes
+
+| # | Scene | What the player does | Ends when |
+|---|---|---|---|
+| 1 | **Five years** | Watches painted panels: the quiet years, and how the princes learned that he is alive | Panels finish or are skipped |
+| 2 | **The herd** | Promises his foster-father never to tell anyone that he is hunted, not even Sena. Walks with the cattle to the camp, where old Datta plays the flute. Learns to stay low | Reaches the camp |
+| 3 | **The tracks** | Sona shows him the first deer track. He reads six tracks, one after another, into the tall grass | Sixth track read |
+| 4 | **The deer** | Creeps up to the deer. It runs towards the herdsmen, and he steps on a thorn | The deer runs to Sona |
+| 5 | **Fire** | Is sent home for fire. Limps along the path. May notice three signs, and may meet a friend | Reaches the house |
+| 6 | **What you tell Sena** | Sena offers to go for him, and asks: "Is that all?" The player hides it or tells him | Sena leaves with the fire pot |
+| 7 | **The flute** | Strange dogs bark. He goes after Sena, round a line of men, while the flute is still playing | He reaches Sena, or Sena walks into the ring |
+| 8 | **The way home** | The flute stops. He leaves the split rock, alone or with Sena, and gets home past the men | Reaches the house |
+| 9 | **The cattle** | At dusk he goes to the empty camp with his foster-father, picks up Datta's flute, and walks home with the cattle | Reaches the ford |
+| 10 | **Epilogue** | Sees what became of Sena, and what it means | Chapter ends |
+
+**Scene 1** has one panel that depends on Chapter 1. Cloth left behind: the princes kept the red cloth, and this year somebody knew whose it was. Cloth taken: a traveller told them about a herd boy with the face of a prince.
+
+**Scene 6** happens at noon. The foster-father is away in the rice field, so there is no adult to ask. The choice has no time limit.
+
+**Scene 8** always starts inside the split rock, after a short dark blink, whether Sena was reached or lost. If he was lost, the gold light leads Aba there. So every player hears the flute stop from the same place, and nobody can restart in a spot they cannot escape from.
+
+### Rules
+
+The rescue and the way home were tried in a rough model while this was written (results below). All other numbers are starting values. The play test may change any of them.
+
+**Staying low.** Hold the Dive button on land. Aba bends down and moves slowly.
+
+**How he moves.** The same rules for noise and sight apply in every scene.
+
+| How Aba moves | Speed | Heard from | Seen in the open | Seen in tall grass |
+|---|---|---|---|---|
+| Still and low | 0 | 0 m | 10 m | 2 m |
+| Low | 1.4 m/s | 2 m | 10 m | 2 m |
+| Walking | 2.4 m/s | 6 m | 22 m | 9 m |
+| Running | 4.4 m/s | 14 m | 22 m | 9 m |
+
+These are his speeds in scenes 7 and 8, with a sore foot. Before the thorn he is faster: 1.6, 2.8 and 5.4 m/s. In scene 5 he limps at 2.0 m/s and cannot run.
+
+**Men.** A man sees a cone of 100 degrees and hears at half the distance in the table. While he searches, he looks slowly from side to side. When he hears something he turns, waits 0.8 seconds, walks to the place at 1.8 m/s, and goes back to his line 5 seconds after he heard it.
+
+**Dogs.** Every dog is on a rope with a man. It hears at the full distance. It also smells Aba within 5 m in any direction, even in grass, or within 8 m if the red cloth was left behind in Chapter 1. It growls and lifts its head as a clear sign. There is no wind in the rules.
+
+**The "seen" meter.** The same one as in Chapter 1. It fills in 1.5 seconds when a man sees Aba, in 4 seconds when a dog only smells him, and empties in 2.5 seconds. When it is full, he is caught.
+
+**Tracks.** Stand within 1.5 m of a track and press Act to read it. Each deer track is at most 9 m from the one before. When one is read, Aba says what it tells him, and the next one is outlined in gold.
+
+**The deer.** It eats for 4 seconds, then lifts its head for 2. It hears like a dog, and it sees only when its head is up. Get within 5 m and it runs to Sona. If its alarm meter fills first, it runs to its next resting place, up to two times, with three more tracks to read. The third time it runs to Sona anyway. This scene cannot be failed.
+
+**Signs.** There are four. The first three lie on the path of scene 5 or up to 8 m from it. They get no marker and no goal, and the game does not say that one was missed.
+
+| Sign | Where |
+|---|---|
+| Footprints of many men | Crossing the path at the ford |
+| The track of a big dog, not Kalu's | In the mud beside the stream |
+| A cold camp fire with warm ash under it | Behind the bushes on the village side |
+| Strangers asked for the herdsmen's camp at dawn | A friend saved in Chapter 1 says so at the edge of the village. Only if at least one was saved. It is Nanda if he was saved, because he promised not to forget |
+
+**What you tell Sena.** There are always two answers. What Aba can say in the second one depends on how many signs he knows. Sena goes whatever you say: he is the boy who ran to warn everyone in Chapter 1.
+
+| Answer | Aba says | Where Sena is when the dogs bark | What he does | In the ring after |
+|---|---|---|---|---|
+| Hide it | "My feet are sore. Take the fire, and you will get some of the roast too." | 60 m ahead on the open path | Walks on, singing | 32 s |
+| Tell him, 0 or 1 sign | "Something is wrong today. I think they have come for me." | 60 m ahead, at the edge of the tall grass | Listens for 15 s, then goes on | 50 s |
+| Tell him, 2 signs | "I saw strange tracks. They have come for me. Keep to the grass." | In the tall grass near the split rock | Goes on slowly and low | 65 s |
+| Tell him, 3 or 4 signs | "Men with dogs are here, and it is me they want. Wait for me at the split rock." | At the split rock | Waits 80 s, then runs to warn the herdsmen | 90 s |
+
+All three ways of telling him break the promise, and cost the same in Chapter 3.
+
+**The line of men.** Three men walk side by side from the village towards the camp, 12 m apart, at 0.55 m/s. The two on the outside have dogs. They face away from the village. They let the boy with the fire pass, because they want everybody inside the ring. More men stand in a ring 18 m from the camp. Walking into the ring means being caught; the gold light warns him 8 m before it.
+
+**Reaching Sena.** Get within 2.4 m and press Act. A thin line of smoke from the fire pot, and a marker, show where he is. The bar from Chapter 1's warning shows how much time is left.
+
+**Running out of time.** This is not being caught. Sena walks into the camp, scene 8 begins, and he is lost for good.
+
+**The way home.** The three men come back from the camp behind Aba at 1.4 m/s, search as far as the village fence, and leave. A fourth stands at the ford with a dog. A fifth, without a dog, walks up and down the gap between two patches of tall grass; the best way past is to wait until he turns his back. If Sena is there, he follows 1.5 m behind and copies how Aba moves. The two are heard from 2 m further away, and either one can be seen.
+
+**Being caught.** As in Chapter 1: the screen fades and the scene restarts from the last checkpoint. No violence is shown. It can happen only in scenes 7 and 8. Checkpoints: start of scenes 2, 3, 5, 6, 7, 8 and 9. What you told Sena is fixed once scene 7 starts, and his fate once scene 8 starts.
+
+**The herdsmen.** Datta, an old man who plays the flute; Sona, the hunter; Mitta, who is about to marry. After the flute stops, the rules do not hold them any more and nothing draws them. At dusk the camp shows a dead fire, three staffs on the ground and the flute. Their dog Kalu is alive and walks home with the cattle.
+
+### The place
+
+About 130 m long and 60 m wide, with the house at one end and the camp at the other. In metres, x to the east and z to the south. The layout may change as long as the tests in Step 2 still pass.
+
+| What | Where |
+|---|---|
+| House door | (-56, 8) |
+| Ford, where the path crosses a stream less than 0.5 m deep | (-24, 1) |
+| Split rock, inside tall grass | (8, 20) |
+| Camp | (58, 6), ring 18 m |
+| Path | (-56, 8), (-30, 2), (0, -4), (30, 2), (58, 6) |
+| Edges | A river at z = 30, a stony ridge at z = -26 |
+| Tall grass: centre, then half its length and width | (-30, 18) 18 x 9; (2, 20) 16 x 10; (30, 22) 16 x 10; (-24, -14) 16 x 8; (10, -16) 18 x 9 |
+| Line of men | At z = -14, -2 and 10. Scene 7: starts at x = -14, going east. Scene 8: starts at x = 26, going west, and leaves at the village fence, x = -34 |
+| Man in the gap, scene 8 | Walks between z = 10 and z = 30 at x = -13, 1.2 m/s |
+
+### What the rough model showed
+
+It sent simulated players along fixed routes and changed only their speed, never their route. A real player chooses better routes, so the order matters more than the exact numbers. The bot in Step 2 replaces this.
+
+Scene 7, share of 48 routes on which Sena was reached:
+
+| Player | Hide it | 0 or 1 sign | 2 signs | 3 or 4 signs |
+|---|---|---|---|---|
+| Near-perfect: runs when far from the men, low when close | 27% | 42% | 44% | 46% |
+| Careful: never runs | 0% | 0% | 48% | 69% |
+| Careful, red cloth left behind | 0% | 0% | 33% | 38% |
+
+Scene 8, share of 64 routes that got home:
+
+| Player | Alone | With Sena |
+|---|---|---|
+| Always runs | 0% | 0% |
+| Always walks | 9% | 0% |
+| Careful: walks, and goes low near the men | 61% | 41% |
+| The same, and waits in the grass until the man in the gap turns | 84% | 84% |
+
+### From Chapter 1
+
+| Result of Chapter 1 | Here |
+|---|---|
+| Red cloth left behind | Dogs smell Aba from 8 m instead of 5, and the panel in scene 1 changes |
+| Friends saved | They live in the village, and one of them tells a sign. They are never among the herdsmen, so saving them is never punished |
+| No result, for example on a new phone | Chapter 2 is open. It assumes that Sumana and Vela came home and the cloth was taken. The title still suggests Chapter 1 first |
+
+### Saved for later chapters
+
+Under `pandukabhaya.chapter2`: `{ sena: 'home' | 'lost', told: 'feet' | 'uneasy' | 'tracks' | 'everything' }`.
+
+- **Chapter 3** starts with the hunters closer unless `told` is `feet`. The men noticed that somebody in that house knew they were coming.
+- **Chapters 3 to 5** do not show Sena. If he lives, the foster-father sends him away that same night, because the princes must believe he is dead.
+- **Chapter 6** brings him back as a grown man, if he lives.
+- **Chapter 7** uses both.
+
+The epilogue tells the four outcomes apart:
+
+| | Sena lost | Sena lives |
+|---|---|---|
+| **Hidden** | You told him that your feet were sore. It was true. | He asks: "You knew, didn't you?" Then he has to leave. |
+| **Told** | He knew, and he went to warn them all the same. | He leaves in the night, and now two people carry the secret. |
+
+### How a second chapter fits into the code
+
+Today the code assumes one chapter. Chapter 1 moves into a shared shape first, without any change that a player can see. Then Chapter 2 is added beside it.
+
+```
+src/
+  chapters.ts       The list: id, title, opening panels, rules, and scenery loaded only when needed
+  sim/
+    chapter.ts      What every chapter shares: events, checkpoints, "seen", being caught, saves
+    player.ts       Moving, for a body of any age in any world
+    world.ts        What a world must offer: ground height, obstacles, tall grass, a hollow
+    math.ts
+    pond/           Chapter 1: its rules and its world
+    herdsmen/       Chapter 2: its rules, its world, and the men and dogs that search
+  view/
+    stage.ts        Renderer, sky, light and camera, for any chapter
+    pond/           Chapter 1's scenery
+    herdsmen/       Chapter 2's scenery
+```
+
+The menus, the drawing and the saving see a chapter only through this:
+
+```ts
+interface Chapter {
+  readonly id: 'pond' | 'herdsmen'
+  readonly state: ChapterState      // scene, player, seen, caught, and the chapter's own
+  readonly hud: Hud                 // goal, meters, prompt, markers, choice
+  readonly result: Result | null    // what later chapters may use; set at the end
+  begin(): void                     // the opening panels are over
+  step(input: Input, dt: number): void
+  takeEvents(): GameEvent[]
+  toSave(): Save
+}
+```
+
+| Today | Change |
+|---|---|
+| `ui/screen.ts` works out goals, meters and prompts from Chapter 1's state | Each chapter gives its own `hud`, and the screen only draws it. Goals are text ids, so `sim/` still imports only types from `text/` |
+| `sim/world.ts` is one fixed place, imported by most of `view/` | It becomes `sim/pond/world.ts`. `stepPlayer` and the camera are handed a world instead of importing one |
+| `sim/player.ts` holds the sizes and speeds of a seven-year-old, and knows the hollow tree | They become a `Body` that each chapter passes in, and the hollow becomes part of the world |
+| Checkpoints, "seen" and being caught are private to Chapter 1 | They move to `sim/chapter.ts`, and both chapters use them |
+| `Input.dive` | Becomes `Input.down`: under water in Chapter 1, low on land in Chapter 2. `Input.choose` is added for the two answers |
+| `view/stage.ts` builds and draws the pond | What every chapter needs stays. The rest becomes the pond's scenery |
+| `main.ts` calls `new Chapter()` and names Chapter 1's events and result | It takes the chapter from `chapters.ts`. The sound for each event is listed in `audio/` |
+
+**Saves.** There is still one saved game. It becomes `{ version: 2, chapter, state }`. A version 1 save is read as Chapter 1, so nobody loses their place. Chapter 2's state includes the Chapter 1 result it started with, so replaying Chapter 1 cannot change a half-played Chapter 2. The key `pandukabhaya.chapter1` and its format stay as they are.
+
+**Menus.** The end of Chapter 1 has a button that leads into Chapter 2. The title offers Continue, Begin, and a choice of chapters. "Start again" in the pause menu restarts the current chapter.
+
+**The rule that matters most still holds:** `sim/` never imports from the other folders, except for types.
+
+### Build steps
+
+Each step is finished when its checks pass. Every step is a separate commit.
+
+**Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code.
+- [ ] A real person has played Chapter 1 from start to end without help, on a real phone if possible
+- [ ] What they got stuck on is fixed, and the 50 seconds for the warning are kept or changed because of what happened
+
+**Step 1. Room for a second chapter**
+- [ ] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
+- [ ] A test reads a version 1 save and continues in the right scene of Chapter 1
+- [ ] A test fails if a file in `sim/` imports anything but types from another folder
+- [ ] Chapter 1 looks and plays the same in a real browser, with no errors in the console
+
+**Step 2. Rules (`sim/herdsmen/`)**
+- [ ] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes
+- [ ] A test plays the whole chapter: finds all signs, tells Sena, brings him home, and never runs in scenes 7 and 8
+- [ ] A test proves that Sena can still be saved after the lie, by a near-perfect run
+- [ ] A test proves that the careful player who saves him after the full truth loses him after the lie, and that the chapter still goes on to its end
+- [ ] A test proves that the four answers give 32, 50, 65 and 90 seconds
+- [ ] A test proves that standing in the open in scene 8 gets you caught, that the scene restarts, and that Sena's fate stays the same
+- [ ] A test proves that running all the way home gets you caught
+- [ ] A test proves that a dog notices from 8 m with the cloth left behind, and from 5 m without
+- [ ] A test proves that with no friend saved, the full truth needs all three signs on the path
+- [ ] A test proves that the deer scene ends even when every approach fails
+- [ ] A test starts without a Chapter 1 result, and with a damaged one, and gets the fixed result
+- [ ] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
+
+**Step 3. World (`view/herdsmen/`)**
+- [ ] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style
+- [ ] Inside tall grass and outside it look clearly different, and the player can see the men from inside while low
+- [ ] Morning, noon, alarm and dusk
+
+**Step 4. People and animals**
+- [ ] Aba and Sena at twelve, the friends who came home, the foster-father, the three herdsmen, and the men
+- [ ] Cattle, Kalu, the men's dogs and the deer, all animated
+- [ ] Staying low, limping, playing the flute, and a dog that growls and lifts its head
+- [ ] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
+
+**Step 5. Story on screen (`ui/`, `text/`)**
+- [ ] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
+- [ ] A thin ink ring on the ground shows how far Aba can be heard when a man is near
+- [ ] The choice of chapters, and the way from Chapter 1 into Chapter 2
+- [ ] Every line in Sinhala and English
+
+**Step 6. Sound and saving**
+- [ ] The flute plays from the camp, quieter with distance, and stops in the middle of its tune
+- [ ] A small sign on screen shows that the flute is playing, so the moment also works with the sound off
+- [ ] Cow bells, Kalu, strange dogs, grass, and Sena's song
+- [ ] Continue from the last checkpoint in either chapter, and the result is saved
+
+**Step 7. Play test**
+- [ ] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console
+- [ ] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass
+- [ ] The first download stays under 1 MB, and Chapter 2's scenery is not part of it
+- [ ] Real people play it without help. After the full truth most of them save Sena; after the lie almost nobody does. If not, change the seconds first
+- [ ] None of them feels tricked when Sena is lost. Ask them
+- [ ] Tried on a real phone. If holding the button to stay low gets tiring, one press switches it on and off instead
+- [ ] A native speaker approves the Sinhala
+
+## 7. Later chapters
 
 Each one gets its own section here, in the same detail, before any code is written.
 
@@ -141,15 +411,19 @@ Each one gets its own section here, in the same detail, before any code is writt
 | 6. Mount Arittha | Planning | Camp building, siege | Which uncles you spare |
 | 7. The City | Ruling | Founding the city | The ending |
 
-## 7. Out of scope for now
+What Chapter 2 already promises for chapters 3, 6 and 7 is in section 6, under "Saved for later chapters".
+
+## 8. Out of scope for now
 
 Multiplayer, accounts, payments, a phone app, recorded voices, and realistic graphics.
 
-## 8. Risks
+## 9. Risks
 
 | Risk | What we do about it |
 |---|---|
-| Seven chapters is a lot of work | Chapter 1 must be fun alone before chapter 2 starts |
+| Seven chapters is a lot of work | Chapter 1 must be fun alone before Chapter 2 is built. That is Chapter 2's Step 0 |
+| Moving Chapter 1 into a shared shape breaks it | It is a step of its own, before any new rule, and the 19 tests must still pass |
+| Losing Sena feels like a trick | The signs are there to be seen, the game never says the path is safe, and we ask the play testers |
 | Models made in code can look crude | Lean on colour, outline and light; replace single models later if needed |
 | The Sinhala may sound unnatural | A native speaker reviews `src/text/` before release |
-| Slow phones | Fewer trees and no shadows on small screens |
+| Slow phones | Fewer trees, thinner tall grass and no shadows on small screens. The rules for grass stay the same |

@@ -24,7 +24,8 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 | **Dighagamani** | His father, who climbed to her window | |
 | **Cittaraja and Kalavela** | A herdsman and a servant, killed because they would not promise to betray the child; reborn as yakkhas who guard him | They appear to Aba as two lights, one gold and one blue |
 | **The foster-father** | A man at Dvaramandalaka who raises him as a twin of his own son | |
-| **Sena** | The foster-father's own son; not named in the chronicle | His name and character |
+| **Sena** | The foster-father's own son; not named in the chronicle | His name and character. In the game he can live |
+| **Datta, Sona and Mitta** | The herdsmen; not named or described in the chronicle | Their names and characters. Old Datta is Cittaraja's brother. He knows that his brother was killed for keeping a secret, but not that the secret was Aba |
 | **Pandula** | A rich brahmin who teaches him and pays for his first soldiers | |
 | **Canda** | Pandula's son, later the royal chaplain | |
 | **Suvannapali** | Daughter of his uncle Girikandasiva; leaves turn to gold at her touch | She chooses to join him. The chronicle only says he "took" her |
@@ -48,7 +49,15 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 
 **Chronicle.** The uncles hear he is alive and order all the herdsmen killed. That day the herdsmen send Aba home to fetch fire for roasting a deer. He says his feet are sore and sends his foster-brother instead. The herdsmen are killed.
 
-**Game.** Tracking, hiding, and the first loss that is partly your fault. Sena's fate is the heart of the chapter.
+**Game.** You track a deer through tall grass. Then men with dogs track you. Sena goes in your place, and what you tell him decides how much time you have to reach him. This is the first loss that is partly your fault.
+
+**Changed.** Sena can live. The chronicle says the men surrounded the herdsmen "and killed them all", but it never says separately what happened to the foster-brother. If he lives in the game, he has to disappear, because the princes must believe that he is dead.
+
+**Kept.** The herdsmen always die. Aba's sore feet, and the words he uses to send his foster-brother.
+
+**Invented.** The thorn: his feet really are sore, but he knows more than he says. The signs on the path, the men's dogs, the herdsmen's dog Kalu, the flute, and the promise to tell nobody that he is hunted. That the truth has a price: the hunters are closer in Chapter 3.
+
+**Shown.** Nobody is shown being hurt, adults included. The flute stops in the middle of a tune. Later there are a dead fire, three staffs on the ground, and cattle walking home alone.
 
 ### 3. The Teacher (age 16)
 
