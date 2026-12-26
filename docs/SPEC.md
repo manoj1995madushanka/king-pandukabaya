@@ -49,13 +49,13 @@ src/
 | Move | WASD or arrow keys | Left thumb stick |
 | Look | Drag the mouse | Drag on the right side |
 | Run | Shift | Push the stick fully |
-| Dive | Hold C or Space | Hold the dive button |
+| Dive | Hold Space or C | Hold the dive button |
 | Act | E | Act button |
 | Pause | Esc or P | Pause button |
 
 ## 5. Chapter 1: The Pond
 
-The first thing we build, and the test of whether the game is worth continuing. About 8 to 10 minutes.
+The first thing we build, and the test of whether the game is worth continuing. A perfect run takes about 2 minutes plus the prologue; we expect a first play to take 5 to 8.
 
 ### Scenes
 
@@ -74,9 +74,11 @@ The first thing we build, and the test of whether the game is worth continuing. 
 
 **Breath.** Lasts 14 seconds under water. Refills in about 3 seconds at the surface or inside the hollow tree. At zero the boy is forced up.
 
+**Time to warn.** 50 seconds from Sena's shout until the men arrive. A perfect run needs about 28 of them.
+
 **Warning friends.** Stand near a friend and press Act. He takes his cloth and runs. Four friends, spread around the pond. A careful player can warn all four; a first-time player will probably save two or three.
 
-**The cloths.** The men count the cloths on the bank. If yours is still there, they know one boy is missing, so the search lasts longer and they look into the tree more often.
+**The cloths.** The men count the cloths on the bank. If yours is still there, they know one boy is missing, so they look into the tree five times instead of three, for longer, with less time to breathe in between.
 
 **The search.** Men walk round the pond and look into the tree. Before each look there is a clear sign: footsteps, a shadow across the crack, and a drum. Being above water while a man is looking fills a "seen" meter. When it is full, you are caught.
 
@@ -89,38 +91,41 @@ The first thing we build, and the test of whether the game is worth continuing. 
 Each step is finished when its checks pass. Every step is a separate commit.
 
 **Step 1. Skeleton**
-- [ ] `npm run dev`, `npm test` and `npm run build` all work
-- [ ] Automatic checks run on GitHub for every push
+- [x] `npm run dev`, `npm test` and `npm run build` all work
+- [x] Automatic checks run on GitHub for every pull request and on `main`
 
 **Step 2. Rules (`sim/`)**
-- [ ] Ground, pond and obstacles; walking, swimming, diving, breath
-- [ ] All eight scenes, checkpoints, being caught
-- [ ] A test plays the whole chapter and saves all four friends
-- [ ] A test proves that doing nothing gets you caught
-- [ ] A test proves that leaving the cloth makes the search harder
+- [x] Ground, pond and obstacles; walking, swimming, diving, breath
+- [x] All eight scenes, checkpoints, being caught
+- [x] A test plays the whole chapter and saves all four friends
+- [x] A test proves that doing nothing gets you caught
+- [x] A test proves that leaving the cloth makes the search harder
 
 **Step 3. World (`view/`)**
-- [ ] Ground, pond, hollow tree, forest, village, in the painted style
-- [ ] Underwater looks clearly different from above water
+- [x] Ground, pond, hollow tree, forest, village, in the painted style
+- [x] Underwater looks clearly different from above water
 
 **Step 4. People**
-- [ ] The boy, friends, Sena, the foster-father and the armed men, all animated
-- [ ] The camera follows without going under the ground
+- [x] The boy, friends, Sena, the foster-father and the armed men, all animated
+- [x] The camera follows without going under the ground
 
 **Step 5. Story on screen (`ui/`, `text/`)**
-- [ ] Title screen, prologue panels, subtitles, goals, breath and "seen" meters, pause, epilogue
-- [ ] Sinhala and English, switchable at any time
-- [ ] Touch controls
+- [x] Title screen, prologue panels, subtitles, goals, breath and "seen" meters, pause, epilogue
+- [x] Sinhala and English, switchable at any time
+- [x] Touch controls
 
 **Step 6. Sound and saving**
-- [ ] Birds, water, footsteps, drums; muffled under water; mute button
-- [ ] Continue from the last checkpoint after closing the page
+- [x] Birds, water, footsteps, drums; muffled under water; mute button
+- [x] Continue from the last checkpoint after closing the page
 
 **Step 7. Play test**
-- [ ] The chapter is finished from start to end in a real browser
-- [ ] No errors in the browser console
-- [ ] At least 50 frames per second on a 2019 laptop
-- [ ] First download under 1 MB
+- [x] The chapter is finished from start to end in a real browser
+- [x] No errors in the browser console
+- [x] At least 50 frames per second on a 2019 laptop (measured: 60, Radeon Pro 5300M, 1280 x 720)
+- [x] First download under 1 MB (measured: 437 KB)
+- [ ] A real person plays it start to end without help
+- [ ] Tried on a real phone, not only a simulated one
+- [ ] A native speaker approves the Sinhala
 
 ## 6. Later chapters
 
