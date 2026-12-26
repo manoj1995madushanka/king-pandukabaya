@@ -46,6 +46,12 @@ describe('Chapter 1', () => {
     expect(deepest).toBeGreaterThan(-0.3)
   })
 
+  it('gives him 40 seconds from the shout until the men arrive', () => {
+    const bot = atWarning(), from = bot.seconds
+    bot.until(() => lineIds(bot.chapter.takeEvents()).includes('captain.there'), {}, 70)
+    expect(bot.seconds - from).toBeCloseTo(40, 1)
+  })
+
   it('catches a boy who stands in the open when the men come', () => {
     const bot = atWarning()
     bot.leaveTree()

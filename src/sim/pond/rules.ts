@@ -16,7 +16,7 @@ export const BOY: Body = {
   breathSeconds: 14, refillSeconds: 3, swimDepth: 0.8, floatY: -0.85, headUnderY: -1.15,
 }
 
-const WARNING_SECONDS = 50
+const WARNING_SECONDS = 40
 const NEAR_FRIEND = 2.4, NEAR_CLOTH = 2, NEAR_POD = 1.5, NEAR_OPENING = 2.3
 const SEEN_SECONDS_IN_TREE = 0.9, SEEN_SECONDS_OUTSIDE = 1.8
 /** How long each look into the tree lasts. The boy's breath lasts 14 seconds. */

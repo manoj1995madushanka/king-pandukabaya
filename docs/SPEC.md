@@ -74,7 +74,7 @@ The first thing we build, and the test of whether the game is worth continuing. 
 
 **Breath.** Lasts 14 seconds under water. Refills in about 3 seconds at the surface or inside the hollow tree. At zero the boy is forced up.
 
-**Time to warn.** 50 seconds from Sena's shout until the men arrive. A perfect run needs about 28 of them.
+**Time to warn.** 40 seconds from Sena's shout until the men arrive. A perfect run needs about 28 of them. It was 50 until 2026-12-27; that was too long to feel urgent.
 
 **Warning friends.** Stand near a friend and press Act. He takes his cloth and runs. Four friends, spread around the pond. A careful player can warn all four; a first-time player will probably save two or three.
 
@@ -341,9 +341,9 @@ interface Chapter {
 
 Each step is finished when its checks pass. Every step is a separate commit.
 
-**Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code.
+**Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code. Decided on 2026-12-27: we go on without this test, and it stays open. The warning is shortened from 50 to 40 seconds, because 50 is too long.
 - [ ] A real person has played Chapter 1 from start to end without help, on a real phone if possible
-- [ ] What they got stuck on is fixed, and the 50 seconds for the warning are kept or changed because of what happened
+- [ ] What they got stuck on is fixed, and the 40 seconds for the warning are kept or changed because of what happened
 
 **Step 1. Room for a second chapter**
 - [x] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
