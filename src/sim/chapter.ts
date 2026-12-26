@@ -16,7 +16,7 @@ import {
 
 export type Scene = 'prologue' | 'morning' | 'diving' | 'lights' | 'warning' | 'search' | 'silence' | 'epilogue'
 
-export const WARNING_SECONDS = 55
+export const WARNING_SECONDS = 50
 const NEAR_FRIEND = 2.4, NEAR_CLOTH = 2, NEAR_POD = 1.5, NEAR_OPENING = 2.3
 const SEEN_SECONDS_IN_TREE = 0.9, SEEN_SECONDS_OUTSIDE = 1.8
 const CAUGHT_SECONDS = 2.6

@@ -1,6 +1,6 @@
 # Pandukabhaya: The Hunted Prince
 
-පණ්ඩුකාභය: දඩයම් කළ කුමරු
+පණ්ඩුකාභය: දඩයමට ලක් වූ කුමරු
 
 A story game for the browser, set in Sri Lanka in the 5th century BC.
 

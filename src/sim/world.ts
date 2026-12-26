@@ -24,6 +24,8 @@ export const OPENING: Point = {
 export const LOG = { from: { x: -16.2, z: -10.5 }, to: { x: -10.4, z: -6.75 } }
 
 export const HOUSE = { x: 41, z: 27, radius: 3.6, door: { x: 37, z: 24.4 } }
+/** Neighbours' houses behind his own. */
+export const VILLAGE: readonly (Point & { turn: number })[] = [{ x: 53, z: 17, turn: 1.2 }, { x: 47, z: 39, turn: -0.5 }]
 export const START: Point = { x: 34.5, z: 22.5 }
 
 /** The flat stone where the boy puts down his cloth. */
@@ -98,6 +100,7 @@ function growForest(): { plants: Plant[]; rocks: Rock[] } {
     distanceToLine(x, z, PATH) > 2.6 + room &&
     distanceToLine(x, z, ROAD) > 2.6 + room &&
     distance(x, z, HOUSE.x, HOUSE.z) > 9 + room &&
+    VILLAGE.every(v => distance(x, z, v.x, v.z) > 6 + room) &&
     FRIEND_SPOTS.every(f => distance(x, z, f.x, f.z) > 3.2) &&
     distance(x, z, LOG.from.x, LOG.from.z) > 3.5
 
@@ -127,5 +130,6 @@ export const obstacles: readonly (Point & { radius: number })[] = [
   ...plants.filter(p => Math.hypot(p.x, p.z) < WORLD_RADIUS + 2),
   ...rocks,
   { x: HOUSE.x, z: HOUSE.z, radius: HOUSE.radius },
+  ...VILLAGE.map(v => ({ ...v, radius: 3 })),
   { x: TREE.x, z: TREE.z, radius: TREE.outer },
 ]
