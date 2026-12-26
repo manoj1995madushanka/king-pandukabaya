@@ -1,14 +1,15 @@
-import type { Chapter } from '../src/sim/chapter'
-import { distance } from '../src/sim/math'
-import { type Input, noInput } from '../src/sim/player'
-import { CLOTH_STONE, HOUSE, LIGHT_PATH, OPENING, PODS, type Point, pondDistance, ringPoint } from '../src/sim/world'
+import { distance } from '../../src/sim/math'
+import { type Input, noInput } from '../../src/sim/player'
+import type { PondChapter } from '../../src/sim/pond/rules'
+import { CLOTH_STONE, HOUSE, LIGHT_PATH, OPENING, PODS, pondDistance, ringPoint } from '../../src/sim/pond/world'
+import type { Point } from '../../src/sim/world'
 
 export const DT = 1 / 60
 
 /** Plays the chapter through the same input a person has: move, run, dive, act. */
 export class Bot {
   seconds = 0
-  constructor(readonly chapter: Chapter) {}
+  constructor(readonly chapter: PondChapter) {}
 
   get state() { return this.chapter.state }
 
@@ -58,7 +59,7 @@ export class Bot {
     for (const pod of PODS) {
       this.until(() => this.state.player.breath > 0.95)
       this.goTo(pod, 0.8)
-      this.until(() => this.state.pods[PODS.indexOf(pod)]!, { dive: true }, 8)
+      this.until(() => this.state.pods[PODS.indexOf(pod)]!, { down: true }, 8)
     }
     for (const light of LIGHT_PATH) { this.until(() => this.state.player.breath > 0.7); this.goTo(light, 0.9) }
     this.hide()
@@ -74,13 +75,13 @@ export class Bot {
 
   hide() {
     this.goTo(OPENING, 0.8)
-    this.until(() => this.chapter.action?.kind === 'enterTree', { dive: true }, 5)
+    this.until(() => this.chapter.action?.kind === 'enterTree', { down: true }, 5)
     this.act()
   }
 
   /** Goes under at the first footstep and comes up when the man leaves. */
   survive() {
-    this.until(() => this.state.scene !== 'search' || this.state.caught > 0, () => ({ dive: ['approach', 'look'].includes(this.state.search.phase) }), 150)
+    this.until(() => this.state.scene !== 'search' || this.state.caught > 0, () => ({ down: ['approach', 'look'].includes(this.state.search.phase) }), 150)
   }
 
   home() { this.act(); this.until(() => this.state.player.breath > 0.9); this.goTo({ x: 18, z: 13 }, 1.5); this.goTo({ x: 28, z: 20 }, 1.5); this.until(() => this.state.scene === 'epilogue', () => this.towards(HOUSE.door)) }

@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import { clamp, distanceTo, seededRandom, smoothstep } from './util'
-import { distanceToLine, heightAt, HOUSE, PATH, plants, pondDistance, ROAD, rocks, VILLAGE } from '../sim/world'
-import { canvasTexture, css, paint, pigment } from './paint'
+import { distanceToLine } from '../../sim/math'
+import { heightAt, HOUSE, PATH, plants, pondDistance, ROAD, rocks, VILLAGE } from '../../sim/pond/world'
+import { canvasTexture, css, paint, pigment } from '../paint'
+import { clamp, distanceTo, seededRandom, smoothstep } from '../util'
 
 const HALF = 66, PIXELS = 2048
 const toPixel = (v: number) => ((v + HALF) / (2 * HALF)) * PIXELS

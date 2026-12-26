@@ -346,10 +346,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [ ] What they got stuck on is fixed, and the 50 seconds for the warning are kept or changed because of what happened
 
 **Step 1. Room for a second chapter**
-- [ ] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
-- [ ] A test reads a version 1 save and continues in the right scene of Chapter 1
-- [ ] A test fails if a file in `sim/` imports anything but types from another folder
-- [ ] Chapter 1 looks and plays the same in a real browser, with no errors in the console
+- [x] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
+- [x] A test reads a version 1 save and continues in the right scene of Chapter 1
+- [x] A test fails if a file in `sim/` imports anything but types from another folder
+- [x] Chapter 1 looks and plays the same in a real browser, with no errors in the console
 
 **Step 2. Rules (`sim/herdsmen/`)**
 - [ ] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes

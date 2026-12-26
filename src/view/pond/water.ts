@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import { heightAt, pondDistance } from '../sim/world'
-import { clock } from './paint'
+import { heightAt, pondDistance } from '../../sim/pond/world'
+import { clock } from '../paint'
 
 const RIPPLES = 10
 

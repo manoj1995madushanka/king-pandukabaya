@@ -82,7 +82,7 @@ kbd { font: inherit; font-weight: 700; min-width: 32px; padding: 1px 8px; border
 .stick { position: absolute; top: 0; left: 0; width: 0; height: 0; display: grid; place-items: center; }
 .stick::before { content: ''; position: absolute; width: 124px; height: 124px; border-radius: 50%; border: 3px solid rgb(243 226 184 / 0.6); background: rgb(42 18 13 / 0.25); }
 .stick b { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: rgb(243 226 184 / 0.85); }
-.dive { position: absolute; right: calc(var(--edge) + 6px); bottom: 112px; width: 94px; height: 94px; border-radius: 50%; border: 3px solid var(--cream); background: rgb(47 143 131 / 0.85); touch-action: none; }
+.down { position: absolute; right: calc(var(--edge) + 6px); bottom: 112px; width: 94px; height: 94px; border-radius: 50%; border: 3px solid var(--cream); background: rgb(47 143 131 / 0.85); touch-action: none; }
 
 .blink, .caught { position: absolute; inset: 0; opacity: 0; background: var(--ink); }
 .blink.on { animation: blink 0.55s ease-out; }
@@ -108,7 +108,7 @@ kbd { font: inherit; font-weight: 700; min-width: 32px; padding: 1px 8px; border
   .coming { left: auto; right: calc(var(--edge) + 62px); translate: none; width: 190px; }
   .prompt { bottom: 84px; }
   .breath { bottom: 140px; }
-  .dive { bottom: 74px; }
+  .down { bottom: 74px; }
   .names { gap: 8px; padding-block: 34px; }
   h1 { font-size: 44px; }
 }

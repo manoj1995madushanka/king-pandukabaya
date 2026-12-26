@@ -1,7 +1,7 @@
 /** Everything on screen that nobody says aloud. Sinhala and English. */
 import type { Language } from './lines'
 
-type Text = Record<Language, string>
+export type Text = Record<Language, string>
 const t = (si: string, en: string): Text => ({ si, en })
 
 export const ui = {
@@ -60,6 +60,8 @@ export const ui = {
   endNext: t('දෙවන පරිච්ඡේදය: එඬේරු. ළඟදීම.', 'Chapter 2: The Herdsmen. Still to come.'),
   again: t('නැවත සෙල්ලම් කරන්න', 'Play again'),
 } satisfies Record<string, Text>
+
+export type TextId = keyof typeof ui
 
 export const prologue: Text[] = [
   t('පණ්ඩුවාසුදේව රජුට පුත්තු දස දෙනෙකුත්, චිත්තා නම් දුවකුත් සිටියා. ඇය දුටු නැණවත්තු මෙහෙම කීවා: "මැයගේ පුතා මාමලා මරා රජ වෙනවා."',

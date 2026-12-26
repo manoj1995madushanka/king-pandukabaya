@@ -1,3 +1,5 @@
+import type { Point } from './world'
+
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 export const smoothstep = (from: number, to: number, v: number) => {
@@ -5,6 +7,17 @@ export const smoothstep = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t)
 }
 export const distance = (ax: number, az: number, bx: number, bz: number) => Math.hypot(ax - bx, az - bz)
+
+export function distanceToLine(x: number, z: number, line: readonly Point[]): number {
+  let best = Infinity
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1]!, b = line[i]!
+    const dx = b.x - a.x, dz = b.z - a.z
+    const t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1)
+    best = Math.min(best, distance(x, z, a.x + dx * t, a.z + dz * t))
+  }
+  return best
+}
 
 /** Moves `from` towards `to` by at most `step`. */
 export const approach = (from: number, to: number, step: number) =>

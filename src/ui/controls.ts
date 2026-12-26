@@ -11,8 +11,8 @@ export class Controls {
   private lookY = 0
   private stick: { id: number; x: number; y: number; dx: number; dy: number } | null = null
   private drag: { id: number; x: number; y: number } | null = null
-  /** Held by the Dive button on touch screens. */
-  diveHeld = false
+  /** Held by the Down button on touch screens. */
+  downHeld = false
   enabled = false
 
   constructor(surface: HTMLElement, private readonly on: { pause(): void; touch(): void; stick(at: { x: number; y: number; dx: number; dy: number } | null): void }) {
@@ -63,7 +63,7 @@ export class Controls {
 
   release() {
     this.keys.clear()
-    this.actPressed = this.diveHeld = false
+    this.actPressed = this.downHeld = false
     this.stick = this.drag = null
     this.on.stick(null)
   }
@@ -89,7 +89,7 @@ export class Controls {
     const input: Input = {
       moveX: Math.sin(yaw) * ahead - Math.cos(yaw) * side,
       moveZ: Math.cos(yaw) * ahead + Math.sin(yaw) * side,
-      run, dive: this.diveHeld || held('Space', 'KeyC'), act: this.actPressed,
+      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed,
     }
     this.actPressed = false
     return input

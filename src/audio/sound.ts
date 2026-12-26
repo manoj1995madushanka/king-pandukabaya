@@ -1,5 +1,5 @@
 /** All sound is made here, from noise and simple tones. Nothing is downloaded. */
-type Place = 'day' | 'dusk' | 'tree' | 'quiet'
+export type Place = 'day' | 'dusk' | 'tree' | 'quiet'
 
 const FLUTE = [0, 2, 3, 7, 9, 12]
 
