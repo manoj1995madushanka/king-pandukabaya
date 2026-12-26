@@ -12,7 +12,7 @@ import { approach } from './math'
 import type { Input, Player } from './player'
 import type { Point } from './world'
 
-export type ChapterId = 'pond'
+export type ChapterId = 'pond' | 'herdsmen'
 
 /** A chapter opens with painted panels and closes with an epilogue. Nothing moves in either. */
 export type SharedScene = 'prologue' | 'epilogue'
@@ -37,7 +37,7 @@ export type GameEvent =
   /** `blink` hides a jump of the camera. */
   | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' }
 
-export interface Marker extends Point { y: number; kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' }
+export interface Marker extends Point { y: number; kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' }
 
 /** Everything shown over the picture, in ids and numbers. The screen finds the words. */
 export interface Hud {
@@ -47,6 +47,8 @@ export interface Hud {
   hint: TextId | null
   /** What pressing Act does right now, and to whom. */
   prompt: { text: TextId; who?: Speaker } | null
+  /** Answers to pick from. Nothing else happens until one is picked. */
+  choice: readonly [LineId, LineId] | null
   /** The name of the Down button on touch screens, when it is of use. */
   down: TextId | null
   /** From 0 to 1. Null when it does not matter. */

@@ -1,7 +1,8 @@
 /** Chapter 1: The Pond. All of its rules, with no graphics. */
 import { BaseChapter, type ChapterState, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
-import { clamp, distance, lerp, turnTowards } from '../math'
+import { clamp, distance, lerp } from '../math'
 import { type Body, type Input, isUnderWater, stepPlayer } from '../player'
+import { walk, type Walker } from '../walker'
 import type { Point } from '../world'
 import {
   CLOTH_STONE, CRACK_HEADING, EXIT, FRIEND_SPOTS, type FriendName, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, PODS, pondDistance, pondWorld,
@@ -25,7 +26,6 @@ const GAP_SECONDS = 5, GAP_SECONDS_WITH_CLOTH_LEFT = 3.8
 /** The time between the first footstep on the log and the eye at the crack. */
 export const APPROACH_SECONDS = 2.4
 
-export interface Walker extends Point { heading: number; moving: boolean }
 export interface Friend extends Walker { name: FriendName; mood: 'playing' | 'fleeing' | 'gone' | 'home' }
 
 export type Action =
@@ -105,7 +105,7 @@ export class PondChapter extends BaseChapter<PondState, PondMoment> {
     const s = this.state, p = s.player, { goal = null, count = null, hint = null } = this.goal
     return {
       goal, count, hint, prompt: this.prompt,
-      down: p.place === 'land' ? null : 'diveLabel',
+      down: p.place === 'land' ? null : 'diveLabel', choice: null,
       breath: p.place !== 'land' && (p.breath < 0.995 || isUnderWater(p, BOY)) ? p.breath : null,
       clock: s.scene === 'warning' && s.countdown > 0 ? { text: 'coming', left: s.countdown / WARNING_SECONDS, low: s.countdown < 17 } : null,
       danger: s.scene === 'search' && s.search.phase === 'look' ? 0.28 : 0,
@@ -383,18 +383,6 @@ function newState(): PondState {
 
 function placeMenOnBank(men: Walker[]) {
   men.forEach((man, i) => Object.assign(man, i === 0 ? LOG.from : ringPoint([0, -0.5, 1.1, 2.6][i]!, 1.12)))
-}
-
-/** Walks towards a point. Returns true on arrival. */
-function walk(w: Walker, to: Point, speed: number, dt: number): boolean {
-  const d = distance(w.x, w.z, to.x, to.z)
-  w.moving = d > 0.15
-  if (!w.moving) return true
-  const step = Math.min(d, speed * dt)
-  w.heading = turnTowards(w.heading, Math.atan2(to.x - w.x, to.z - w.z), dt * 8)
-  w.x += ((to.x - w.x) / d) * step
-  w.z += ((to.z - w.z) / d) * step
-  return false
 }
 
 function alongRoad(t: number): Walker {

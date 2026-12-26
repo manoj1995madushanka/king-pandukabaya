@@ -129,7 +129,7 @@ Each step is finished when its checks pass. Every step is a separate commit.
 
 ## 6. Chapter 2: The Herdsmen
 
-Aba is twelve. First he hunts a deer, and then the same rules are used to hunt him. A perfect run takes about 5 minutes plus the opening panels; we expect a first play to take 10 to 12.
+Aba is twelve. First he hunts a deer, and then the same rules are used to hunt him. A perfect run takes a little over 3 minutes plus the opening panels (measured with the bot, which never stops to look or listen); we expect a first play to take 8 to 12.
 
 What is chronicle and what is invented is in [STORY.md](STORY.md).
 
@@ -168,7 +168,7 @@ These were settled before writing. Change them here first, then in the code.
 
 ### Rules
 
-The rescue and the way home were tried in a rough model while this was written (results below). All other numbers are starting values. The play test may change any of them.
+The rescue and the way home are measured with simulated players (results below). All other numbers are starting values. The play test may change any of them.
 
 **Staying low.** Hold the Dive button on land. Aba bends down and moves slowly.
 
@@ -191,7 +191,7 @@ These are his speeds in scenes 7 and 8, with a sore foot. Before the thorn he is
 
 **Tracks.** Stand within 1.5 m of a track and press Act to read it. Each deer track is at most 9 m from the one before. When one is read, Aba says what it tells him, and the next one is outlined in gold.
 
-**The deer.** It eats for 4 seconds, then lifts its head for 2. It hears like a dog, and it sees only when its head is up. Get within 5 m and it runs to Sona. If its alarm meter fills first, it runs to its next resting place, up to two times, with three more tracks to read. The third time it runs to Sona anyway. This scene cannot be failed.
+**The deer.** It eats for 4 seconds, then lifts its head for 2. It hears like a dog, and it sees only when its head is up. Get within 3.5 m and it runs to Sona. Its alarm meter fills in 0.8 seconds, so that nobody reaches it by running or walking straight at it. If the meter fills first, it runs to its next resting place, up to two times, with three more tracks to read. The third time it runs to Sona anyway. This scene cannot be failed.
 
 **Signs.** There are four. The first three lie on the path of scene 5 or up to 8 m from it. They get no marker and no goal, and the game does not say that one was missed.
 
@@ -237,30 +237,31 @@ About 130 m long and 60 m wide, with the house at one end and the camp at the ot
 | Camp | (58, 6), ring 18 m |
 | Path | (-56, 8), (-30, 2), (0, -4), (30, 2), (58, 6) |
 | Edges | A river at z = 30, a stony ridge at z = -26 |
+| Sena with 2 signs | Starts at (4, 15), north of the split rock, so that he does not walk through it |
 | Tall grass: centre, then half its length and width | (-30, 18) 18 x 9; (2, 20) 16 x 10; (30, 22) 16 x 10; (-24, -14) 16 x 8; (10, -16) 18 x 9 |
 | Line of men | At z = -14, -2 and 10. Scene 7: starts at x = -14, going east. Scene 8: starts at x = 26, going west, and leaves at the village fence, x = -34 |
 | Man in the gap, scene 8 | Walks between z = 10 and z = 30 at x = -13, 1.2 m/s |
 
-### What the rough model showed
+### What the simulated players showed
 
-It sent simulated players along fixed routes and changed only their speed, never their route. A real player chooses better routes, so the order matters more than the exact numbers. The bot in Step 2 replaces this.
+They follow fixed routes through the real place, and change only their speed, never their route. A real player chooses better routes, so the order matters more than the exact numbers. The rough model from before the build gave almost the same numbers.
 
 Scene 7, share of 48 routes on which Sena was reached:
 
 | Player | Hide it | 0 or 1 sign | 2 signs | 3 or 4 signs |
 |---|---|---|---|---|
-| Near-perfect: runs when far from the men, low when close | 27% | 42% | 44% | 46% |
-| Careful: never runs | 0% | 0% | 48% | 69% |
-| Careful, red cloth left behind | 0% | 0% | 33% | 38% |
+| Near-perfect: runs when far from the men, low when close | 23% | 44% | 44% | 44% |
+| Careful: never runs | 0% | 0% | 46% | 67% |
+| Careful, red cloth left behind | 0% | 0% | 35% | 46% |
 
 Scene 8, share of 64 routes that got home:
 
 | Player | Alone | With Sena |
 |---|---|---|
 | Always runs | 0% | 0% |
-| Always walks | 9% | 0% |
-| Careful: walks, and goes low near the men | 61% | 41% |
-| The same, and waits in the grass until the man in the gap turns | 84% | 84% |
+| Always walks | 9% | 2% |
+| Careful: walks, and goes low near the men | 70% | 42% |
+| The same, and waits in the grass until the man in the gap turns | 84% | 77% |
 
 ### From Chapter 1
 
@@ -352,18 +353,18 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Chapter 1 looks and plays the same in a real browser, with no errors in the console
 
 **Step 2. Rules (`sim/herdsmen/`)**
-- [ ] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes
-- [ ] A test plays the whole chapter: finds all signs, tells Sena, brings him home, and never runs in scenes 7 and 8
-- [ ] A test proves that Sena can still be saved after the lie, by a near-perfect run
-- [ ] A test proves that the careful player who saves him after the full truth loses him after the lie, and that the chapter still goes on to its end
-- [ ] A test proves that the four answers give 32, 50, 65 and 90 seconds
-- [ ] A test proves that standing in the open in scene 8 gets you caught, that the scene restarts, and that Sena's fate stays the same
-- [ ] A test proves that running all the way home gets you caught
-- [ ] A test proves that a dog notices from 8 m with the cloth left behind, and from 5 m without
-- [ ] A test proves that with no friend saved, the full truth needs all three signs on the path
-- [ ] A test proves that the deer scene ends even when every approach fails
-- [ ] A test starts without a Chapter 1 result, and with a damaged one, and gets the fixed result
-- [ ] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
+- [x] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes
+- [x] A test plays the whole chapter: finds all signs, tells Sena, brings him home, and never runs in scenes 7 and 8
+- [x] A test proves that Sena can still be saved after the lie, by a near-perfect run
+- [x] A test proves that the careful player who saves him after the full truth loses him after the lie, and that the chapter still goes on to its end
+- [x] A test proves that the four answers give 32, 50, 65 and 90 seconds
+- [x] A test proves that standing in the open in scene 8 gets you caught, that the scene restarts, and that Sena's fate stays the same
+- [x] A test proves that running all the way home gets you caught
+- [x] A test proves that a dog notices from 8 m with the cloth left behind, and from 5 m without
+- [x] A test proves that with no friend saved, the full truth needs all three signs on the path
+- [x] A test proves that the deer scene ends even when every approach fails
+- [x] A test starts without a Chapter 1 result, and with a damaged one, and gets the fixed result
+- [x] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/herdsmen/`)**
 - [ ] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style

@@ -1,37 +1,13 @@
 import { distance } from '../../src/sim/math'
-import { type Input, noInput } from '../../src/sim/player'
 import type { PondChapter } from '../../src/sim/pond/rules'
 import { CLOTH_STONE, HOUSE, LIGHT_PATH, OPENING, PODS, pondDistance, ringPoint } from '../../src/sim/pond/world'
 import type { Point } from '../../src/sim/world'
+import { DT, PlayerBot } from '../player-bot'
 
-export const DT = 1 / 60
+export { DT }
 
-/** Plays the chapter through the same input a person has: move, run, dive, act. */
-export class Bot {
-  seconds = 0
-  constructor(readonly chapter: PondChapter) {}
-
-  get state() { return this.chapter.state }
-
-  press(input: Partial<Input> = {}) {
-    this.chapter.step({ ...noInput(), ...input }, DT)
-    this.seconds += DT
-  }
-
-  wait(seconds: number, input: Partial<Input> = {}) { this.until(() => false, input, seconds, true) }
-
-  until(done: () => boolean, input: Partial<Input> | (() => Partial<Input>) = {}, limit = 60, timeoutIsFine = false) {
-    for (let t = 0; t < limit; t += DT) {
-      if (done()) return
-      this.press(typeof input === 'function' ? input() : input)
-    }
-    if (!timeoutIsFine) throw new Error(`Bot gave up after ${limit}s in scene "${this.state.scene}" at ${JSON.stringify(this.state.player)}`)
-  }
-
-  goTo(target: Point, near = 1, extra: Partial<Input> = {}, limit = 60) {
-    this.until(() => distance(this.state.player.x, this.state.player.z, target.x, target.z) < near, () => this.towards(target, extra), limit)
-  }
-
+/** Plays Chapter 1. */
+export class Bot extends PlayerBot<PondChapter> {
   /** Runs along the bank instead of swimming across. */
   runRound(target: Point, near = 1.8) {
     const at = (p: Point) => Math.atan2(p.z / 14.5, p.x / 19)
@@ -41,13 +17,6 @@ export class Bot {
       const angle = Math.atan2(p.z, p.x) + Math.sign(diff) * 0.3
       return this.towards(ringPoint(angle, Math.max(1.13, Math.min(1.3, pondDistance(p.x, p.z)))))
     }, 60)
-  }
-
-  act() { this.press({ act: true }) }
-
-  private towards(t: Point, extra: Partial<Input> = {}): Partial<Input> {
-    const p = this.state.player, d = distance(p.x, p.z, t.x, t.z) || 1
-    return { moveX: (t.x - p.x) / d, moveZ: (t.z - p.z) / d, run: true, ...extra }
   }
 
   // The scenes, played well -------------------------------------------------

@@ -1,3 +1,5 @@
+import { distance } from './math'
+
 /** What a place must offer, so that people can walk in it and be drawn in it. Units are metres. */
 export interface Point { x: number; z: number }
 
@@ -15,13 +17,26 @@ export interface Hollow extends Point {
   wayOut: number
 }
 
+export interface Obstacle extends Point { radius: number }
+
 export interface World {
   heightAt(x: number, z: number): number
   /** Every round thing you cannot walk through. */
-  readonly obstacles: readonly (Point & { radius: number })[]
+  readonly obstacles: readonly Obstacle[]
   /** Pulls a point back when it has crossed the edge of the place. */
   keepInside(p: Point): void
   readonly hollow: Hollow | null
+}
+
+/** Nobody walks through things: moves a round body out of whatever it touches. */
+export function pushOut(p: Point, radius: number, obstacles: readonly Obstacle[]): void {
+  for (const o of obstacles) {
+    const gap = o.radius + radius, d = distance(p.x, p.z, o.x, o.z)
+    if (d < gap && d > 0.0001) {
+      p.x = o.x + ((p.x - o.x) / d) * gap
+      p.z = o.z + ((p.z - o.z) / d) * gap
+    }
+  }
 }
 
 export type TreeKind = 'broad' | 'tall' | 'palm'

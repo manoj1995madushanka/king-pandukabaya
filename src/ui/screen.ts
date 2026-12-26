@@ -17,6 +17,11 @@ const icons: Record<Marker['kind'], string> = {
   friend: icon('<circle cx="12" cy="7" r="4"/><path d="M5 21q1-9 7-9t7 9z"/>'),
   tree: icon('<path d="M10 21l1-8h2l1 8z"/><path d="M12 3q8 1 7 7t-7 4q-6 2-7-4t7-7z"/>'),
   home: icon('<path d="M3 12l9-8 9 8z"/><path d="M6 12v8h12v-8"/>'),
+  camp: icon('<path d="M12 4q5 5 4 9a4 4 0 0 1-8 0q0-3 2-4 0 2 2 2 1-3 0-7z"/><path d="M5 21l14-3M5 18l14 3"/>'),
+  track: icon('<path d="M11 4q-6 4-4 14h4zM13 4q6 4 4 14h-4z"/>'),
+  deer: icon('<path d="M8 21l1-8q-3-2-2-5l5 1 5-1q1 3-2 5l1 8z"/><path d="M9 8L6 3M15 8l3-5M7.500 5.500L4 6M16.500 5.500L20 6"/>'),
+  sena: icon('<circle cx="12" cy="7" r="4"/><path d="M5 21q1-9 7-9t7 9z"/>'),
+  flute: icon('<path d="M4 17L19 4l2 2L6 19z"/>'),
 }
 
 export class Screen {
