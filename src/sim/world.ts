@@ -20,6 +20,12 @@ export const OPENING: Point = {
   z: TREE.z + Math.sin(TREE.openingAngle) * (TREE.outer + 0.5),
 }
 
+/** Where he comes up after leaving the tree: far enough out to see where he is going. */
+export const EXIT: Point = {
+  x: TREE.x + Math.cos(TREE.openingAngle) * (TREE.outer + 3.4),
+  z: TREE.z + Math.sin(TREE.openingAngle) * (TREE.outer + 3.4),
+}
+
 /** A fallen trunk from the bank to the tree. The men walk along it to look in through the crack. */
 export const LOG = { from: { x: -16.2, z: -10.5 }, to: { x: -10.4, z: -6.75 } }
 

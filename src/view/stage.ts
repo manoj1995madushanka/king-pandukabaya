@@ -78,6 +78,21 @@ export class Stage {
     this.resize()
   }
 
+  /** Prepares every shader up front, so nothing stutters the first time it is seen. */
+  async warmUp(chapter: Chapter) {
+    const hidden: THREE.Object3D[] = []
+    this.scene.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true } })
+    await this.renderer.compileAsync(this.scene, this.view.camera)
+    for (const o of hidden) o.visible = false
+    this.draw(chapter, 0, true, 0)
+  }
+
+  /** Draws fewer pixels. */
+  coarser() {
+    const ratio = this.renderer.getPixelRatio()
+    if (ratio > 0.7) { this.renderer.setPixelRatio(ratio * 0.85); this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false) }
+  }
+
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas
     if (!w || !h) return
@@ -90,7 +105,7 @@ export class Stage {
   get info() { return this.renderer.info.render }
 
   react(event: GameEvent, state: ChapterState) {
-    if (event.type === 'leave' || event.type === 'enter') this.water.ripple(OPENING.x, OPENING.z, 1.3)
+    if (event.type === 'leave') this.water.ripple(state.player.x, state.player.z, 1.3)
     if (event.type === 'retry') this.mood.towards(moodOf[state.scene], 1)
   }
 

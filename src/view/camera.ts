@@ -53,11 +53,16 @@ export class FollowCamera {
     else this.focus.lerp(goal, 1 - Math.exp(-dt * 9))
 
     let far = under ? 3.1 : p.place === 'water' ? 4.3 : 4.5
-    // Come closer when a trunk or the house is in the way.
+    // Come closer when the old tree is in the way, and never look out from inside its trunk.
     const at = (d: number) => new THREE.Vector3(
       this.focus.x - Math.sin(this.yaw) * Math.cos(this.pitch) * d, this.focus.y + Math.sin(this.pitch) * d, this.focus.z - Math.cos(this.yaw) * Math.cos(this.pitch) * d)
-    while (far > 1.5 && distance(at(far).x, at(far).z, TREE.x, TREE.z) < TREE.outer + 0.5) far -= 0.2
+    while (far > 2.2 && distance(at(far).x, at(far).z, TREE.x, TREE.z) < TREE.outer + 0.6) far -= 0.2
     const position = at(far)
+    const fromTree = distance(position.x, position.z, TREE.x, TREE.z), room = TREE.outer + 0.6
+    if (fromTree < room) {
+      position.x = TREE.x + ((position.x - TREE.x) / (fromTree || 1)) * room
+      position.z = TREE.z + ((position.z - TREE.z) / (fromTree || 1)) * room
+    }
     position.y = Math.max(position.y, heightAt(position.x, position.z) + 0.4)
     // Never leave the lens half in the water.
     if (heightAt(position.x, position.z) < WATER_Y) position.y = under ? Math.min(position.y, WATER_Y - 0.22) : Math.max(position.y, WATER_Y + 0.35)

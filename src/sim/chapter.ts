@@ -10,7 +10,7 @@ import type { LineId } from '../text/lines'
 import { approach, clamp, distance, lerp, turnTowards } from './math'
 import { FLOAT_Y, type Input, isUnderWater, type Player, stepPlayer } from './player'
 import {
-  CLOTH_STONE, FRIEND_SPOTS, type FriendName, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, PODS, type Point, pondDistance,
+  CLOTH_STONE, EXIT, FRIEND_SPOTS, type FriendName, heightAt, HOUSE, LIGHT_PATH, LOG, OPENING, PODS, type Point, pondDistance,
   ringPoint, ROAD, START, TREE,
 } from './world'
 
@@ -175,7 +175,10 @@ export class Chapter {
         this.say('captain.count', s.cloth === 'ground' ? 'captain.mismatch' : this.saved === 4 ? 'captain.nobody' : 'captain.match')
         this.say('light.hide')
         break
-      case 'silence': this.say(this.saved === 4 ? 'captain.lie' : 'captain.report', 'aba.quiet'); break
+      case 'silence':
+        // By the time he dares to move, the men are on the road again.
+        s.men.forEach((man, i) => Object.assign(man, alongRoad(0.88 - i * 0.07), { heading: Math.atan2(ROAD[0]!.x - ROAD[2]!.x, ROAD[0]!.z - ROAD[2]!.z) }))
+        this.say(this.saved === 4 ? 'captain.lie' : 'captain.report', 'aba.quiet'); break
       case 'epilogue': break
     }
     if (scene === 'morning' || scene === 'diving' || scene === 'warning' || scene === 'search' || scene === 'silence') this.mark()
@@ -211,7 +214,7 @@ export class Chapter {
         } else this.enter('search')
         break
       case 'leaveTree':
-        Object.assign(s.player, { ...OPENING, y: Math.min(s.player.y, FLOAT_Y - 0.4), place: 'water', heading: Math.PI / 2 - TREE.openingAngle })
+        Object.assign(s.player, { ...EXIT, y: Math.min(s.player.y, FLOAT_Y - 0.4), place: 'water', heading: Math.PI / 2 - TREE.openingAngle })
         this.emit({ type: 'leave' })
         break
     }
