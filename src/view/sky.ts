@@ -7,12 +7,13 @@ export interface Mood {
   top: number; low: number; sun: number; hills: number
   light: number; lightPower: number; shade: number; shadePower: number
   shallow: number; deep: number
-  /** Height of the sun, 0 on the horizon, 1 overhead. */
+  /** Height of the sun: 0 on the horizon, 1 halfway up the sky, and more towards noon. */
   sunHeight: number
 }
 
 export const moods = {
   morning: { top: 0x6fb7b0, low: 0xfbe6b2, sun: 0xfff3c4, hills: 0xb4bf93, light: 0xfff0cd, lightPower: 2.5, shade: 0xbfd0b4, shadePower: 1.25, shallow: 0x7fc4a4, deep: 0x17636a, sunHeight: 0.42 },
+  noon: { top: 0x5fb0c4, low: 0xfdf3cf, sun: 0xfffbe6, hills: 0xc3c99c, light: 0xfffaea, lightPower: 2.9, shade: 0xc9d3bd, shadePower: 1.3, shallow: 0x8fd0b4, deep: 0x1b6f7c, sunHeight: 1.5 },
   alarm: { top: 0x8aa88c, low: 0xf6c877, sun: 0xffdf8f, hills: 0xb0a672, light: 0xffdc9a, lightPower: 2.4, shade: 0xb7ab8a, shadePower: 1.15, shallow: 0x86b488, deep: 0x1c5a58, sunHeight: 0.3 },
   dusk: { top: 0x7a2f2a, low: 0xf09a4e, sun: 0xffc05a, hills: 0x6e3a35, light: 0xffa866, lightPower: 2.1, shade: 0x9a6f72, shadePower: 1.2, shallow: 0xc08a62, deep: 0x40384a, sunHeight: 0.1 },
 } satisfies Record<string, Mood>

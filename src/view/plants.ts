@@ -1,8 +1,9 @@
+/** Trees, rocks and grass, for any world. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { distanceTo, seededRandom } from './util'
-import { CLOTH_STONE, distanceToLine, FRIEND_SPOTS, heightAt, HOUSE, LOG, OPENING, PATH, type Plant, plants, pondDistance, ringPoint, ROAD, rocks, TREE, type TreeKind, VILLAGE } from '../sim/world'
+import type { Plant, Point, Rock, TreeKind, World } from '../sim/world'
 import { canvasTexture, ink, paint, pigment, tint, windy } from './paint'
+import { seededRandom } from './util'
 
 /** A limb that tapers and bends. */
 export function limb(from: THREE.Vector3, to: THREE.Vector3, r1: number, r2: number, bend = 0, sides = 7, rows = 4): THREE.BufferGeometry {
@@ -100,7 +101,7 @@ function leafPattern() {
 }
 
 const place = new THREE.Object3D()
-const setInstance = (mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, scale: number | [number, number, number], turn: number, tilt = 0) => {
+export const setInstance = (mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, scale: number | [number, number, number], turn: number, tilt = 0) => {
   place.position.set(x, y, z)
   place.rotation.set(tilt, turn, 0)
   if (typeof scale === 'number') place.scale.setScalar(scale); else place.scale.set(...scale)
@@ -108,15 +109,14 @@ const setInstance = (mesh: THREE.InstancedMesh, i: number, x: number, y: number,
   mesh.setMatrixAt(i, place.matrix)
 }
 
-/** `rich` adds ink lines and more grass. Turn it off on phones. */
-export function makePlants(rich: boolean): THREE.Group {
-  const all = new THREE.Group(), random = seededRandom(77)
-  const leaves = leafPattern()
+/** The trees and rocks of a world. `rich` adds ink lines. Turn it off on phones. */
+export function makeForest(plants: readonly Plant[], rocks: readonly Rock[], heightAt: World['heightAt'], rich: boolean, random: () => number): THREE.Object3D[] {
+  const all: THREE.Object3D[] = [], leaves = leafPattern()
   const shapes: Record<TreeKind, THREE.BufferGeometry> = { broad: broadTree(random), tall: tallTree(random), palm: palmTree(random) }
   for (const kind of ['broad', 'tall', 'palm'] as const) {
     const here = plants.filter(p => p.kind === kind)
     const material = windy(paint({ vertexColors: true, map: leaves, side: kind === 'palm' ? THREE.DoubleSide : THREE.FrontSide }), 0.0016)
-    all.add(...instanced(shapes[kind], material, rich && kind !== 'palm' ? ink(0.045, 0.0016) : null, here, (mesh, p: Plant, i) =>
+    all.push(...instanced(shapes[kind], material, rich && kind !== 'palm' ? ink(0.045, 0.0016, true) : null, here, (mesh, p: Plant, i) =>
       setInstance(mesh, i, p.x, heightAt(p.x, p.z), p.z, [p.size, p.size * (0.9 + (i % 5) * 0.06), p.size], p.turn)))
   }
 
@@ -128,10 +128,8 @@ export function makePlants(rich: boolean): THREE.Group {
   }
   boulder.deleteAttribute('uv')
   const smoothBoulder = smooth(boulder)
-  all.add(...instanced(tint(smoothBoulder, 0xbba98b, 0x6f6250), paint({ vertexColors: true }), ink(0.04), rocks, (mesh, r, i) =>
+  all.push(...instanced(tint(smoothBoulder, 0xbba98b, 0x6f6250), paint({ vertexColors: true }), ink(0.04), rocks, (mesh, r, i) =>
     setInstance(mesh, i, r.x, heightAt(r.x, r.z) + r.size * 0.15, r.z, r.size, r.turn)))
-
-  all.add(makeGrass(rich ? 7500 : 2600, random), makeReeds(random), ...makeLotus(random))
   return all
 }
 
@@ -150,7 +148,8 @@ export function smooth(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g
 }
 
-function instanced<T>(g: THREE.BufferGeometry, material: THREE.Material, outline: THREE.Material | null, items: readonly T[], put: (mesh: THREE.InstancedMesh, item: T, i: number) => void) {
+/** Draws many of the same thing at once. */
+export function instanced<T>(g: THREE.BufferGeometry, material: THREE.Material, outline: THREE.Material | null, items: readonly T[], put: (mesh: THREE.InstancedMesh, item: T, i: number) => void) {
   const mesh = new THREE.InstancedMesh(g, material, items.length)
   items.forEach((item, i) => put(mesh, item, i))
   const meshes = [mesh]
@@ -163,7 +162,8 @@ function instanced<T>(g: THREE.BufferGeometry, material: THREE.Material, outline
   return meshes
 }
 
-function makeGrass(count: number, random: () => number) {
+/** Tufts of short grass. `pick` proposes a place, and `grows` says whether grass grows there. */
+export function makeGrass(count: number, heightAt: World['heightAt'], random: () => number, pick: () => Point, grows: (x: number, z: number) => boolean): THREE.InstancedMesh {
   const blades: THREE.BufferGeometry[] = []
   for (let i = 0; i < 5; i++) {
     const g = new THREE.PlaneGeometry(0.075, 0.52, 1, 2).translate(0, 0.26, 0)
@@ -176,18 +176,16 @@ function makeGrass(count: number, random: () => number) {
   const mesh = new THREE.InstancedMesh(mergeGeometries(blades), windy(paint({ vertexColors: true, side: THREE.DoubleSide }), 0.13), count)
   let i = 0
   for (let tries = 0; i < count && tries < count * 9; tries++) {
-    const angle = random() * Math.PI * 2, r = 13 + Math.pow(random(), 0.8) * 43, x = Math.cos(angle) * r, z = Math.sin(angle) * r
-    const bare = pondDistance(x, z) < 1.1 || distanceToLine(x, z, PATH) < 1.3 || distanceToLine(x, z, ROAD) < 1.6 ||
-      distanceTo(x, z, HOUSE) < 6.2 || VILLAGE.some(p => distanceTo(x, z, p) < 4.5) || distanceTo(x, z, CLOTH_STONE) < 1.5
-    if (bare || Math.sin(x * 0.45) * Math.cos(z * 0.5) + random() * 1.3 < 0.25) continue
-    setInstance(mesh, i++, x, heightAt(x, z) - 0.02, z, 0.6 + random() * 0.75, random() * 6.3)
+    const { x, z } = pick()
+    if (grows(x, z)) setInstance(mesh, i++, x, heightAt(x, z) - 0.02, z, 0.6 + random() * 0.75, random() * 6.3)
   }
   mesh.count = i
   mesh.frustumCulled = false
   return mesh
 }
 
-function makeReeds(random: () => number) {
+/** Reeds, for the edge of any water. */
+export function makeReeds(spots: readonly THREE.Vector3[], random: () => number): THREE.InstancedMesh {
   const stems: THREE.BufferGeometry[] = []
   for (let i = 0; i < 6; i++) {
     const x = Math.sin(i * 2.4) * 0.2, z = Math.cos(i * 2.4) * 0.2, h = 0.8 + (i % 3) * 0.24
@@ -196,45 +194,8 @@ function makeReeds(random: () => number) {
     if (i % 2 === 0) stems.push(tint(new THREE.CapsuleGeometry(0.024, 0.11, 2, 6).translate(x, h + 0.02, z).rotateY(i), 0x7a4424))
   }
   for (const g of stems) if (!g.index) throw new Error('reed parts must be indexed')
-  const spots: THREE.Vector3[] = []
-  while (spots.length < 105) {
-    const p = ringPoint(random() * Math.PI * 2, 0.93 + random() * 0.11)
-    const open = distanceTo(p.x, p.z, CLOTH_STONE) < 4.2 || FRIEND_SPOTS.some(f => distanceTo(p.x, p.z, f) < 3.4) || distanceTo(p.x, p.z, LOG.from) < 2.4
-    if (!open) spots.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) - 0.05, p.z))
-  }
   const mesh = new THREE.InstancedMesh(mergeGeometries(stems), windy(paint({ vertexColors: true, side: THREE.DoubleSide }), 0.03), spots.length)
   spots.forEach((p, i) => setInstance(mesh, i, p.x, p.y, p.z, 0.8 + random() * 0.5, random() * 6.3))
   mesh.frustumCulled = false
   return mesh
 }
-
-function makeLotus(random: () => number): THREE.Object3D[] {
-  const pad = new THREE.CircleGeometry(0.42, 18, 0.25, Math.PI * 2 - 0.5).rotateX(-Math.PI / 2)
-  tint(pad, 0x5f9150)
-  const petals: THREE.BufferGeometry[] = []
-  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 8; i++) {
-    const g = new THREE.SphereGeometry(0.12, 6, 5).scale(0.62, 1.55, 0.3).translate(0, 0.17, 0)
-    g.rotateX(ring ? 0.42 : 0.95).rotateY((i / 8) * Math.PI * 2 + ring * 0.4)
-    petals.push(tint(g, 0xf3aab4, 0xfbe4d2))
-  }
-  petals.push(tint(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 0.12, 0), pigment.gold))
-  const flower = mergeGeometries(petals)
-
-  const pads: { x: number; z: number; s: number }[] = []
-  while (pads.length < 120) {
-    const cluster = ringPoint(random() * Math.PI * 2, 0.72 + random() * 0.16)
-    for (let i = 0; i < 6; i++) {
-      const x = cluster.x + random() * 3 - 1.5, z = cluster.z + random() * 3 - 1.5, s = 0.65 + random() * 0.7
-      if (heightAt(x, z) > -0.35 || distanceTo(x, z, TREE) < 2.7 || distanceTo(x, z, OPENING) < 2.4 || distanceTo(x, z, CLOTH_STONE) < 4.5) continue
-      if (pads.some(q => distanceTo(x, z, q) < 0.42 * (q.s + s))) continue
-      pads.push({ x, z, s })
-    }
-  }
-  const flowers = pads.filter((_, i) => i % 6 === 0)
-  const padMeshes = instanced(pad, paint({ vertexColors: true, side: THREE.DoubleSide }), null, pads, (m, p, i) => setInstance(m, i, p.x, 0.025, p.z, p.s, i * 1.7))
-  const rims = instanced(new THREE.RingGeometry(0.4, 0.445, 18, 1, 0.25, Math.PI * 2 - 0.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x24452a, side: THREE.DoubleSide }), null, pads, (m, p, i) => setInstance(m, i, p.x, 0.028, p.z, p.s, i * 1.7))
-  const blooms = instanced(flower, paint({ vertexColors: true }), ink(0.012), flowers, (m, p, i) => setInstance(m, i, p.x + 0.35, 0.12, p.z + 0.2, 0.9 + (i % 3) * 0.2, i))
-  for (const m of [...padMeshes, ...rims, ...blooms]) m.renderOrder = 3
-  return [...padMeshes, ...rims, ...blooms]
-}
-

@@ -1,8 +1,10 @@
 import * as THREE from 'three'
-import { CRACK_HEADING } from '../sim/chapter'
-import { isUnderWater, type Player } from '../sim/player'
-import { heightAt, TREE, WATER_Y } from '../sim/world'
+import type { Player } from '../sim/player'
+import { type Hollow, WATER_Y, type World } from '../sim/world'
 import { clamp, distance, lerp, turnTowards } from './util'
+
+/** How to look at the player: the height of his eyes over his feet, and from how far. */
+export interface Shot { eye: number; far: number; under: boolean }
 
 export class FollowCamera {
   readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 620)
@@ -12,12 +14,24 @@ export class FollowCamera {
   private readonly focus = new THREE.Vector3()
   private restSeconds = 9
   private started = false
+  /** How far tree trunks push the camera aside. */
+  private readonly aside = new THREE.Vector2()
+
+  constructor(public world: World) {}
 
   /** Turns the view, in radians. */
   look(dx: number, dy: number) {
     this.yaw -= dx
     this.pitch = clamp(this.pitch + dy, -0.35, 1.1)
     this.restSeconds = 0
+  }
+
+  /** Looks the way he looks, or past what stands behind him. For when he has just appeared somewhere. */
+  face({ x, z, heading, place }: Player) {
+    // The hollow tree turns the view itself.
+    if (place !== 'land') return
+    const free = (yaw: number) => [1.6, 3.2].every(d => this.world.blocksView.every(b => distance(x - Math.sin(yaw) * d, z - Math.cos(yaw) * d, b.x, b.z) > b.radius + 0.5))
+    this.yaw = heading + ([0, -0.35, 0.35, -0.7, 0.7].find(turn => free(heading + turn)) ?? 0)
   }
 
   resize(width: number, height: number) {
@@ -27,19 +41,14 @@ export class FollowCamera {
     this.camera.updateProjectionMatrix()
   }
 
-  /** Looks slowly round the pond, for the title screen. */
-  orbit(seconds: number) {
-    const a = 0.5 + seconds * 0.022
-    this.camera.position.set(Math.cos(a) * 21, 4.6, Math.sin(a) * 17)
-    this.camera.position.y = Math.max(4.6, heightAt(this.camera.position.x, this.camera.position.z) + 2.5)
-    this.camera.lookAt(TREE.x * 0.7, 2.2, TREE.z * 0.7)
-    this.started = false
-  }
+  /** Somebody else has moved the camera. Next time, start afresh behind the player. */
+  letGo() { this.started = false }
 
-  follow(p: Player, dt: number) {
-    if (p.place === 'hollow') return this.insideTree(p, dt)
+  follow(p: Player, { eye, far, under }: Shot, dt: number) {
+    const { hollow, blocksView, heightAt } = this.world
+    if (p.place === 'hollow' && hollow) return this.insideHollow(p, hollow, dt)
     this.restSeconds += dt
-    const speed = Math.hypot(p.vx, p.vz), under = isUnderWater(p)
+    const speed = Math.hypot(p.vx, p.vz)
     // Drift back behind him when the player leaves the camera alone.
     if (this.restSeconds > 1.6 && speed > 0.8) {
       const off = Math.abs(Math.atan2(Math.sin(p.heading - this.yaw), Math.cos(p.heading - this.yaw)))
@@ -47,21 +56,31 @@ export class FollowCamera {
       if (off < 2.3) this.yaw = turnTowards(this.yaw, p.heading, dt * 0.85 * Math.min(1, off))
       this.pitch = lerp(this.pitch, under ? 0.3 : 0.24, dt * 0.6)
     }
-    const eye = p.place === 'water' ? 0.75 : 1.0
     const goal = new THREE.Vector3(p.x, p.y + eye, p.z)
     if (!this.started || this.focus.distanceTo(goal) > 6) { this.focus.copy(goal); this.started = true }
     else this.focus.lerp(goal, 1 - Math.exp(-dt * 9))
 
-    let far = under ? 3.1 : p.place === 'water' ? 4.3 : 4.5
-    // Come closer when the old tree is in the way, and never look out from inside its trunk.
+    // Come closer when something big is in the way, and never look out from inside it.
     const at = (d: number) => new THREE.Vector3(
       this.focus.x - Math.sin(this.yaw) * Math.cos(this.pitch) * d, this.focus.y + Math.sin(this.pitch) * d, this.focus.z - Math.cos(this.yaw) * Math.cos(this.pitch) * d)
-    while (far > 2.2 && distance(at(far).x, at(far).z, TREE.x, TREE.z) < TREE.outer + 0.6) far -= 0.2
+    const big = blocksView.filter(b => b.radius > 1), inside = (p: THREE.Vector3) => big.some(b => distance(p.x, p.z, b.x, b.z) < b.radius + 0.6)
+    while (far > 2.2 && inside(at(far))) far -= 0.2
     const position = at(far)
-    const fromTree = distance(position.x, position.z, TREE.x, TREE.z), room = TREE.outer + 0.6
-    if (fromTree < room) {
-      position.x = TREE.x + ((position.x - TREE.x) / (fromTree || 1)) * room
-      position.z = TREE.z + ((position.z - TREE.z) / (fromTree || 1)) * room
+    // It slips past tree trunks. It does so gently, because they come and go quickly.
+    const push = new THREE.Vector2()
+    for (const b of blocksView) if (b.radius <= 1) {
+      const dx = position.x - b.x, dz = position.z - b.z, away = Math.hypot(dx, dz) || 1, room = b.radius + 0.55
+      if (away < room) push.set((dx / away) * (room - away), (dz / away) * (room - away))
+    }
+    this.aside.lerp(push, 1 - Math.exp(-dt * 10))
+    position.x += this.aside.x
+    position.z += this.aside.y
+    for (const b of big) {
+      const away = distance(position.x, position.z, b.x, b.z), room = b.radius + 0.6
+      if (away < room) {
+        position.x = b.x + ((position.x - b.x) / (away || 1)) * room
+        position.z = b.z + ((position.z - b.z) / (away || 1)) * room
+      }
     }
     position.y = Math.max(position.y, heightAt(position.x, position.z) + 0.4)
     // Never leave the lens half in the water.
@@ -70,13 +89,13 @@ export class FollowCamera {
     this.camera.lookAt(this.focus.x, this.focus.y + (under ? 0 : 0.15), this.focus.z)
   }
 
-  private insideTree(p: Player, dt: number) {
-    const back = 0.62, a = CRACK_HEADING
+  private insideHollow(p: Player, hollow: Hollow, dt: number) {
+    const back = 0.62, a = hollow.facing
     this.restSeconds += dt
     if (this.restSeconds > 1) this.pitch = lerp(this.pitch, 0, dt)
-    this.camera.position.set(TREE.x - Math.sin(a) * back, p.y + 1.12, TREE.z - Math.cos(a) * back)
-    this.camera.lookAt(TREE.x + Math.sin(a), this.camera.position.y + 0.35 - this.pitch * 0.7 + (p.y < -1.1 ? 0.4 : 0), TREE.z + Math.cos(a))
-    this.yaw = Math.PI / 2 - TREE.openingAngle
+    this.camera.position.set(hollow.x - Math.sin(a) * back, p.y + 1.12, hollow.z - Math.cos(a) * back)
+    this.camera.lookAt(hollow.x + Math.sin(a), this.camera.position.y + 0.35 - this.pitch * 0.7 + (p.y < -1.1 ? 0.4 : 0), hollow.z + Math.cos(a))
+    this.yaw = hollow.wayOut
     this.started = false
   }
 }

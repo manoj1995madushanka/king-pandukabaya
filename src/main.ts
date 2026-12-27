@@ -5,15 +5,17 @@ import '@fontsource/abhaya-libre/sinhala-800.css'
 import '@fontsource/yaldevi/latin-500.css'
 import '@fontsource/yaldevi/sinhala-500.css'
 import './style.css'
+import type { Air } from './audio/chapter-sound'
 import { Sound } from './audio/sound'
-import { Chapter, type GameEvent, readSave } from './sim/chapter'
-import { isUnderWater, noInput } from './sim/player'
+import { chapterAfter, type ChapterInfo, chapterInfo, chapters, readSave, resultKey, type StoredResults, suggested } from './chapters'
+import type { GameEvent, Save } from './sim/chapter'
+import { noInput } from './sim/player'
 import type { Language } from './text/lines'
 import { Controls } from './ui/controls'
 import { Screen } from './ui/screen'
 import type { Stage } from './view/stage'
 
-const SAVE = 'pandukabhaya.save', SETTINGS = 'pandukabhaya.settings', RESULT = 'pandukabhaya.chapter1'
+const SAVE = 'pandukabhaya.save', SETTINGS = 'pandukabhaya.settings'
 /** Storage can be switched off in the browser. The game must still work. */
 const store = {
   get(key: string) { try { return localStorage.getItem(key) } catch { return null } },
@@ -34,34 +36,78 @@ function readSettings(): { language: Language; muted: boolean } {
 const settings = readSettings()
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 const sound = new Sound(settings.muted)
-let chapter = new Chapter()
+const rich = !matchMedia('(pointer: coarse)').matches
+const results: StoredResults = id => store.get(resultKey(id))
+const savedGame = () => readSave(store.get(SAVE))
+/** The chapter that is open, and the one whose scenery is on the stage. */
+let info: ChapterInfo = chapterInfo(savedGame()?.chapter ?? suggested(results).id)
+let onStage = info
+let chapter = info.start(null, results)
 let mode: 'title' | 'prologue' | 'play' | 'paused' | 'ending' = 'title'
 let stage: Stage | null = null
 
 const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.language, settings.muted, {
-  begin() { sound.wake(); chapter = new Chapter(); mode = 'prologue'; screen.showPrologue() },
-  resumeSave() { sound.wake(); chapter = new Chapter(readSave(store.get(SAVE))); play() },
+  begin() { sound.wake(); void openChapter(suggested(results)) },
+  resumeSave() { sound.wake(); const save = savedGame(); void openChapter(save ? chapterInfo(save.chapter) : suggested(results), save) },
+  open(id) { sound.wake(); void openChapter(chapterInfo(id)) },
+  toTitle() { sound.wake(); toTitle() },
   prologueDone() { chapter.begin(); play() },
   pause,
   unpause() { sound.wake(); play() },
-  restart() { store.set(SAVE, null); chapter = new Chapter(); screen.hush(); mode = 'prologue'; screen.showPrologue() },
+  restart() { store.set(SAVE, null); screen.hush(); void openChapter(info) },
   language() { settings.language = settings.language === 'si' ? 'en' : 'si'; saveSettings() },
   mute() { sound.wake(); settings.muted = sound.muted = !settings.muted; saveSettings() },
   act() { controls.press() },
-  dive(held) { controls.diveHeld = held },
+  choose(answer) { controls.choose(answer) },
+  down(held) { controls.downHeld = held },
 })
 const controls = new Controls(canvas, {
   pause() { if (mode === 'play') pause(); else if (mode === 'paused') { sound.wake(); play() } },
   touch() { screen.touch = true },
   stick(at) { screen.stickAt(at) },
 })
-screen.touch = matchMedia('(pointer: coarse)').matches
+screen.touch = !rich
 
 function saveSettings() { store.set(SETTINGS, JSON.stringify(settings)); screen.set(settings.language, settings.muted) }
+
+function toTitle() {
+  mode = 'title'; controls.enabled = false; controls.release(); screen.hush()
+  info = onStage
+  chapter = info.start(null, results)
+  screen.showTitle({ chapters: chapters.map(c => ({ id: c.id, title: c.title, finished: results(c.id) !== null })), begin: suggested(results).id, resume: savedGame()?.chapter ?? null })
+}
+
+/** Lets the page show a text before heavy work begins. */
+const breathe = () => new Promise(done => setTimeout(done, 30))
+
+/** Opens a chapter from its first panel, or goes on from a save. Its scenery is fetched when it is first needed. */
+async function openChapter(next: ChapterInfo, save: Save | null = null) {
+  if (next !== onStage) {
+    mode = 'title'
+    screen.showLoading()
+    try {
+      const [scenery] = await Promise.all([next.scenery(rich), breathe()])
+      stage!.change(scenery)
+      onStage = next
+      chapter = next.start(save, results)
+      await stage!.warmUp(chapter.state)
+    } catch (error) {
+      console.error(error)
+      screen.showError('loadFailed')
+      return
+    }
+  }
+  info = next
+  chapter = next.start(save, results)
+  stage!.view.face(chapter.state.player)
+  if (save) play()
+  else { mode = 'prologue'; screen.showOpening(info.pages.opening(chapter.state)) }
+}
+
 function play() { mode = 'play'; controls.enabled = true; screen.showPlay(); (document.activeElement as HTMLElement | null)?.blur() }
 function pause() {
   if (mode !== 'play') return
-  mode = 'paused'; controls.enabled = false; controls.release(); sound.sleep(); screen.showPaused()
+  mode = 'paused'; controls.enabled = false; controls.release(); sound.sleep(); screen.showPaused(info.pages.controls)
 }
 
 function react(event: GameEvent) {
@@ -69,29 +115,23 @@ function react(event: GameEvent) {
   switch (event.type) {
     case 'line': screen.say(event.id); break
     case 'checkpoint': store.set(SAVE, JSON.stringify(chapter.toSave())); break
-    case 'pod': sound.found(); break
-    case 'light': sound.spirit(); break
-    case 'cloth': sound.cloth(); break
-    case 'warned': sound.warned(); break
-    case 'enter': case 'leave': screen.blink(); sound.splash(0.5); break
-    case 'approach': sound.footsteps(); break
-    case 'look': sound.look(); break
+    case 'moment': info.sound.moments[event.name]?.(sound); break
+    case 'blink': screen.blink(); stage!.view.face(chapter.state.player); break
     case 'caught': sound.caught(); break
     case 'retry': screen.hush(); break
     case 'scene':
       screen.hush()
-      if (event.scene === 'lights') sound.spirit()
-      if (event.scene === 'warning') sound.alarm()
+      info.sound.scenes[event.scene]?.(sound)
       if (event.scene === 'epilogue') finish()
   }
 }
 
 function finish() {
   mode = 'ending'; controls.enabled = false; controls.release()
-  const s = chapter.state
-  store.set(RESULT, JSON.stringify({ saved: s.friends.filter(f => f.mood !== 'playing').map(f => f.name), clothKept: s.cloth === 'worn' }))
+  const result = chapter.result!, { pages, id } = info
+  store.set(resultKey(id), JSON.stringify(result))
   store.set(SAVE, null)
-  screen.showEnding(s)
+  screen.showEnding(language => pages.ending(result, language), chapterAfter(id))
 }
 
 let last = 0, titleSeconds = 0, wasUnder = false, slowFrames = 0
@@ -110,38 +150,35 @@ function frame(now: number) {
     if (slowFrames > 45) { stage.coarser(); slowFrames = 0 }
   }
   titleSeconds += dt
-  const s = chapter.state, p = s.player, onTitle = mode === 'title' || mode === 'prologue'
-  stage.draw(chapter, mode === 'paused' ? 0 : dt, onTitle, titleSeconds)
+  const p = chapter.state.player, onTitle = mode === 'title' || mode === 'prologue', playing = mode === 'play'
+  stage.draw(chapter.state, mode === 'paused' ? 0 : dt, onTitle, titleSeconds)
 
-  const under = !onTitle && isUnderWater(p)
-  if (under !== wasUnder) { sound.setUnder(under); if (mode === 'play') sound.splash(under ? 0.7 : 0.45); wasUnder = under }
-  sound.setPlace(onTitle ? 'day' : p.place === 'hollow' || s.scene === 'search' ? 'tree' : s.scene === 'warning' ? 'quiet' : s.scene === 'silence' || s.scene === 'epilogue' ? 'dusk' : 'day')
-  const danger = s.scene === 'warning' ? 0.15 + 0.5 * Math.max(0, 1 - s.countdown / 30) : s.scene === 'search' && s.search.phase !== 'done' ? (s.search.phase === 'look' ? 0.8 : 0.3) : 0
-  sound.update(dt, p.place === 'land' && mode === 'play' ? Math.hypot(p.vx, p.vz) : 0, mode === 'play' ? danger : 0)
-  if (mode === 'play') screen.update(chapter, dt, (x, y, z) => stage!.project(x, y, z))
+  const air: Air = onTitle ? { place: 'day', danger: 0, under: false } : info.sound.air(chapter)
+  if (air.under !== wasUnder) { sound.setUnder(air.under); if (playing) sound.splash(air.under ? 0.7 : 0.45); wasUnder = air.under }
+  sound.update(dt, p.place === 'land' && playing ? Math.hypot(p.vx, p.vz) : 0, playing ? air : { ...air, danger: 0, sources: {} }, { x: p.x, z: p.z, yaw: stage.view.yaw })
+  if (playing) screen.update(chapter, dt, (x, y, z) => stage!.project(x, y, z))
 }
 
 addEventListener('resize', () => stage?.resize())
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 
 async function start() {
-  // Let the loading text appear before the heavy work begins.
-  await new Promise(done => setTimeout(done, 30))
+  await breathe()
   try {
-    const { Stage } = await import('./view/stage')
-    stage = new Stage(canvas, !matchMedia('(pointer: coarse)').matches)
-    await stage.warmUp(chapter)
+    const [{ Stage }, scenery] = await Promise.all([import('./view/stage'), info.scenery(rich)])
+    stage = new Stage(canvas, rich, scenery)
+    await stage.warmUp(chapter.state)
   } catch (error) {
     console.error(error)
-    screen.showError()
+    screen.showError('noWebgl')
     return
   }
-  screen.showTitle(readSave(store.get(SAVE)) !== null)
+  toTitle()
   requestAnimationFrame(now => { last = now; frame(now) })
 }
 void start()
 
 // Lets the automatic play test read the state. Only with ?debug in the address.
 if (new URLSearchParams(location.search).has('debug')) {
-  Object.assign(window, { game: { get chapter() { return chapter }, get stage() { return stage }, noInput } })
+  Object.assign(window, { game: { get chapter() { return chapter }, get stage() { return stage }, sound, noInput } })
 }

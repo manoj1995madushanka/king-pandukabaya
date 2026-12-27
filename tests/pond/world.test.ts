@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { distance } from '../src/sim/math'
-import { distanceToLine, FRIEND_SPOTS, heightAt, OPENING, PATH, plants, PODS, pondDistance, ringPoint, ROAD, rocks, TREE } from '../src/sim/world'
+import { distance, distanceToLine } from '../../src/sim/math'
+import { FRIEND_SPOTS, heightAt, OPENING, PATH, plants, PODS, pondDistance, ringPoint, ROAD, rocks, TREE } from '../../src/sim/pond/world'
 
 describe('the place', () => {
   it('has a pond that gets deeper towards the middle', () => {

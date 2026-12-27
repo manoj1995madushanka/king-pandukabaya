@@ -1,0 +1,30 @@
+import type * as THREE from 'three'
+import type { ChapterState, GameEvent } from '../sim/chapter'
+import type { World } from '../sim/world'
+import type { Shot } from './camera'
+import type { Mood, MoodColours } from './sky'
+
+/** The light and the air, which a chapter may change, for example under water. */
+export interface Atmosphere {
+  readonly mood: MoodColours
+  readonly fog: THREE.Fog
+  readonly sky: THREE.Object3D
+  readonly camera: THREE.PerspectiveCamera
+}
+
+/** What a chapter puts on the stage. It reads the state and decides nothing. */
+export interface Scenery<State extends ChapterState = ChapterState> {
+  readonly group: THREE.Object3D
+  readonly world: World
+  /** The time of day. */
+  mood(state: State): Mood
+  /** How the camera follows the player right now. */
+  shot(state: State): Shot
+  /** A slow look round the place, for the title screen. */
+  orbit(camera: THREE.Camera, seconds: number): void
+  /** Puts everything where it belongs. On the title screen the player is not shown. */
+  update(state: State, dt: number, title: boolean, mood: MoodColours): void
+  /** Called last, when the camera stands and the open air is set. */
+  light(state: State, air: Atmosphere): void
+  react(event: GameEvent, state: State): void
+}

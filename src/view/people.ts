@@ -1,14 +1,19 @@
 /** People, built from simple shapes on a small skeleton. One body and one ink line each, so a crowd stays cheap to draw. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { bind, tube } from './bones'
 import { canvasTexture, INK, ink, paint, pigment, tint } from './paint'
 import { clamp, lerp } from './util'
 
-export type Pose = 'stand' | 'walk' | 'run' | 'swim' | 'dive' | 'float' | 'wave' | 'play' | 'search'
+export type Pose = 'stand' | 'walk' | 'run' | 'swim' | 'dive' | 'float' | 'wave' | 'play' | 'search' | 'limp' | 'low' | 'crouch' | 'sit' | 'flute' | 'point'
+/** What his hands are busy with while he walks or stands. */
+export type Grip = 'staff' | 'pot' | null
 
 export interface Look {
   height: number
   child?: boolean
+  /** A child who is nearly grown. */
+  youth?: boolean
   skin?: number
   cloth: number
   trim: number
@@ -16,12 +21,13 @@ export interface Look {
   greyHair?: boolean
   beard?: boolean
   sword?: boolean
+  stern?: boolean
   /** Colour of the extra cloth over the shoulder. */
   shawl?: number
 }
 
 const BONES = ['hips', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'thighR', 'shinR'] as const
-type BoneName = (typeof BONES)[number]
+export type BoneName = (typeof BONES)[number]
 
 const bodyPaint = paint({ vertexColors: true })
 const bodyInk = ink(0.011)
@@ -36,11 +42,16 @@ export class Person {
   private readonly h: number
   private phase = Math.random() * 6
   private pitch = 0
+  private sunk = 0
+  grip: Grip = null
+  /** Turns the head away from where the body points, in radians. */
+  gaze = 0
 
   constructor(look: Look) {
     const h = (this.h = look.height), child = !!look.child
-    const headR = h * (child ? 0.125 : 0.078), leg = h * (child ? 0.4 : 0.47), torso = h * (child ? 0.3 : 0.31)
-    const shoulder = h * (child ? 0.115 : 0.125), arm = h * (child ? 0.165 : 0.175), thick = h * (child ? 0.034 : 0.033)
+    // A small child has a big head and short legs.
+    const size = (small: number, grown: number) => h * (!child ? grown : look.youth ? (small + grown) / 2 : small)
+    const headR = size(0.125, 0.078), leg = size(0.4, 0.47), torso = size(0.3, 0.31), shoulder = size(0.115, 0.125), arm = size(0.165, 0.175), thick = size(0.034, 0.033)
     const skin = look.skin ?? pigment.skin
 
     const bone = (name: BoneName, x: number, y: number, z = 0, parent?: THREE.Bone) => {
@@ -67,16 +78,6 @@ export class Person {
       g.applyMatrix4(this.bones[at].matrixWorld)
       const dark = new THREE.Color(colour).multiplyScalar(shade).getHex()
       parts.push(bind(tint(g, colour, dark), BONES.indexOf(at)))
-    }
-    const tube = (r1: number, r2: number, length: number) => {
-      const g = new THREE.CapsuleGeometry(1, 1, 4, 9)
-      const p = g.attributes.position!
-      for (let i = 0; i < p.count; i++) {
-        const y = p.getY(i), t = clamp(0.5 - y, 0, 1), r = lerp(r1, r2, t), cap = Math.max(0, Math.abs(y) - 0.5) * Math.sign(y)
-        p.setXYZ(i, p.getX(i) * r, -t * length + cap * r, p.getZ(i) * r)
-      }
-      g.computeVertexNormals()
-      return g
     }
     for (const side of ['L', 'R'] as const) {
       add(`arm${side}`, tube(thick * 1.25, thick, arm), skin)
@@ -142,7 +143,7 @@ export class Person {
 
     face ??= new THREE.MeshBasicMaterial({ map: faceTexture(false), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })
     stern ??= new THREE.MeshBasicMaterial({ map: faceTexture(true), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })
-    const mask = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.02, 14, 10, Math.PI / 2 - 0.95, 1.9, 0.95, 1.35), look.sword ? stern : face)
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.02, 14, 10, Math.PI / 2 - 0.95, 1.9, 0.95, 1.35), look.stern ? stern : face)
     mask.scale.set(0.92, 1.1, 0.96)
     mask.position.y = up
     head.add(mask)
@@ -163,19 +164,24 @@ export class Person {
     this.group.add(this.tilt)
   }
 
+  /** Puts something in his hand, or on any other bone. */
+  hold(thing: THREE.Object3D, on: BoneName = 'foreR') { this.bones[on].add(thing) }
+
   set wearsShawl(on: boolean) { if (this.shawl) this.shawl.visible = on }
 
   /** Moves the body. `speed` is in metres per second. */
   animate(pose: Pose, dt: number, speed = 0, climb = 0) {
-    const b = this.bones, walking = pose === 'walk' || pose === 'run'
+    const b = this.bones, walking = pose === 'walk' || pose === 'run' || pose === 'limp' || pose === 'low'
     const rate = walking ? (speed / this.h) * (pose === 'run' ? 2.9 : 3.5) : pose === 'swim' ? 3.4 + speed : pose === 'dive' ? 5.5 : pose === 'play' ? 5 : 1.7
     this.phase += dt * rate
     const s = Math.sin(this.phase), c = Math.cos(this.phase), blend = 1 - Math.exp(-dt * 12)
     const to = (name: BoneName, x: number, z = 0, y = 0) => {
       const r = b[name].rotation
+      if (name === 'head') y += this.gaze * 0.65
+      if (name === 'chest') y += this.gaze * 0.35
       r.x = lerp(r.x, x, blend); r.y = lerp(r.y, y, blend); r.z = lerp(r.z, z, blend)
     }
-    let pitch = 0, bob = 0
+    let pitch = 0, bob = 0, lean = 0
     switch (pose) {
       case 'walk': case 'run': {
         const stride = pose === 'run' ? 0.95 : 0.55, bend = pose === 'run' ? 1.35 : 0.75
@@ -187,6 +193,48 @@ export class Person {
         bob = Math.abs(c) * this.h * (pose === 'run' ? 0.035 : 0.014)
         break
       }
+      case 'limp': {
+        // The left foot is sore. He hardly puts it down, and drops onto the right one.
+        const sore = Math.max(0, s)
+        to('thighL', -0.3 * s - 0.2); to('thighR', 0.5 * s - 0.05)
+        to('shinL', 0.5 + 0.35 * Math.max(0, c)); to('shinR', Math.max(0, -c) * 0.7 + 0.08)
+        to('armL', 0.15 - 0.2 * s, 0.35); to('armR', -0.35 * s, -0.3)
+        to('foreL', -0.5); to('foreR', -0.4)
+        to('chest', 0.16, -0.12 * sore, 0.06 * s); to('head', -0.06, 0.08 * sore)
+        bob = -sore * this.h * 0.035
+        break
+      }
+      case 'low': case 'crouch': {
+        const step = pose === 'low' ? s * 0.42 : 0, lift = pose === 'low' ? 0.35 : 0
+        lean = 0.62
+        to('thighL', -1.72 - step); to('thighR', -1.72 + step)
+        to('shinL', 1.86 + Math.max(0, c) * lift); to('shinR', 1.86 + Math.max(0, -c) * lift)
+        to('armL', -0.95 + step * 0.9, 0.18); to('armR', -0.95 - step * 0.9, -0.18)
+        to('foreL', -0.55); to('foreR', -0.55)
+        to('chest', 0.3, 0, step * 0.12); to('head', -0.72)
+        bob = -this.h * 0.165 + Math.abs(step) * 0.03
+        break
+      }
+      case 'sit': case 'flute': {
+        to('thighL', -1.42, 0.85); to('thighR', -1.42, -0.85); to('shinL', 2.1, -0.5); to('shinR', 2.1, 0.5)
+        if (pose === 'flute') {
+          // The flute points to his right. His left hand is near the mouth.
+          const finger = 0.05 * Math.sin(this.phase * 3.1)
+          to('armL', -0.95, -0.42, 0.1); to('foreL', -1.75 + finger, -0.55)
+          to('armR', -1.05, -0.5, 0.2); to('foreR', -1.5 - finger, -0.1)
+          to('chest', 0.05 + 0.03 * s, 0.03 * c); to('head', 0.1 + 0.05 * s, 0.05 * c, -0.12)
+        } else {
+          to('armL', -0.55, 0.2); to('armR', -0.55, -0.2); to('foreL', -0.75, -0.3); to('foreR', -0.75, 0.3)
+          to('chest', 0.1 + 0.015 * s); to('head', 0.05, 0, 0.2 * Math.sin(this.phase * 0.3))
+        }
+        bob = -this.h * 0.43
+        break
+      }
+      case 'point':
+        to('armL', 0.03 * s - 0.05, 0.12); to('foreL', -0.15); to('armR', -1.45 + 0.04 * s, -0.1); to('foreR', -0.08)
+        to('thighL', 0, 0.04); to('thighR', 0, -0.04); to('shinL', 0.03); to('shinR', 0.03)
+        to('chest', 0.03, 0, 0.12); to('head', 0.05)
+        break
       case 'swim':
         pitch = 1.12
         to('armL', -1.9 + s * 0.75, 0.5 + 0.45 * c); to('armR', -1.9 + s * 0.75, -0.5 - 0.45 * c)
@@ -225,20 +273,21 @@ export class Person {
         to('chest', 0.015 * s); to('head', looking * 0.16, 0, looking * 0.8 * Math.sin(this.phase * 0.42))
       }
     }
+    if (this.grip) {
+      // Undo what the walk does to the arms.
+      const settle = (name: BoneName, x: number, z = 0) => b[name].rotation.set(x, 0, z)
+      settle('armR', this.grip === 'staff' ? -0.32 : -0.62, this.grip === 'staff' ? -0.16 : 0.1); settle('foreR', this.grip === 'staff' ? -1.25 : -0.95, this.grip === 'staff' ? 0 : 0.35)
+      if (this.grip === 'pot') { settle('armL', -0.62, -0.1); settle('foreL', -0.95, -0.35) }
+    }
+    b.hips.rotation.x = lerp(b.hips.rotation.x, lean, blend)
     b.chest.position.y = this.rest.chest
     b.head.position.y = this.rest.head
     this.pitch = lerp(this.pitch, pitch, 1 - Math.exp(-dt * 6))
     this.tilt.rotation.x = this.pitch
-    this.tilt.position.y = this.h * 0.72 + bob
+    // Getting up and down takes a moment. The small steps of a walk do not.
+    this.sunk = lerp(this.sunk, Math.min(0, bob), blend)
+    this.tilt.position.y = this.h * 0.72 + Math.max(0, bob) + this.sunk
   }
-}
-
-function bind(g: THREE.BufferGeometry, boneIndex: number) {
-  const n = g.attributes.position!.count, index = new Uint16Array(n * 4), weight = new Float32Array(n * 4)
-  for (let i = 0; i < n; i++) { index[i * 4] = boneIndex; weight[i * 4] = 1 }
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4))
-  g.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4))
-  return g
 }
 
 /** Long almond eyes and fine brows, after the temple painters. */

@@ -1,15 +1,21 @@
 /** All sound is made here, from noise and simple tones. Nothing is downloaded. */
-type Place = 'day' | 'dusk' | 'tree' | 'quiet'
+import type { Air } from './chapter-sound'
+import { Instruments } from './instruments'
+import { bark, type Ears, Source, type SourceName } from './sources'
+import { DATTAS_TUNE } from './tunes'
+
+/** `day` and `dusk` have music of their own. `pasture` and `evening` are the same without it. */
+export type Place = 'day' | 'dusk' | 'tree' | 'quiet' | 'pasture' | 'evening'
 
 const FLUTE = [0, 2, 3, 7, 9, 12]
+const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds']
 
 export class Sound {
-  private context: AudioContext | null = null
+  private play: Instruments | null = null
   private world!: GainNode
   private muffle!: BiquadFilterNode
   private master!: GainNode
-  private noise!: AudioBuffer
-  private place: Place = 'quiet'
+  private readonly sources = new Map<SourceName, Source>()
   private nextBird = 0
   private nextNote = 0
   private nextBeat = 0
@@ -21,13 +27,13 @@ export class Sound {
   get muted() { return this.mutedNow }
   set muted(value: boolean) {
     this.mutedNow = value
-    if (this.context) this.master.gain.setTargetAtTime(value ? 0 : 0.85, this.context.currentTime, 0.05)
+    if (this.play) this.master.gain.setTargetAtTime(value ? 0 : 0.85, this.play.context.currentTime, 0.05)
   }
 
   /** Browsers allow sound only after a click or a key press. */
   wake() {
-    if (this.context) return void this.context.resume()
-    const c = (this.context = new AudioContext())
+    if (this.play) return void this.play.context.resume()
+    const c = new AudioContext()
     this.master = c.createGain()
     this.master.gain.value = this.mutedNow ? 0 : 0.85
     this.master.connect(c.destination)
@@ -35,48 +41,36 @@ export class Sound {
     this.muffle.type = 'lowpass'; this.muffle.frequency.value = 18000
     this.world = c.createGain()
     this.world.connect(this.muffle).connect(this.master)
-
-    this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate)
-    const data = this.noise.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    this.play = new Instruments(c)
     // Wind in the leaves, and water against the bank.
-    for (const [frequency, q, gain, sway] of [[520, 0.5, 0.028, 0.11], [260, 0.9, 0.035, 0.23]] as const) {
-      const source = c.createBufferSource(), filter = c.createBiquadFilter(), level = c.createGain(), wave = c.createOscillator(), depth = c.createGain()
-      source.buffer = this.noise; source.loop = true
-      filter.type = 'bandpass'; filter.frequency.value = frequency; filter.Q.value = q
-      level.gain.value = gain; wave.frequency.value = sway; depth.gain.value = gain * 0.55
-      wave.connect(depth).connect(level.gain)
-      source.connect(filter).connect(level).connect(this.world)
-      source.start(); wave.start()
-    }
+    this.play.wind(this.world, 520, 0.5, 0.028, 0.11)
+    this.play.wind(this.world, 260, 0.9, 0.035, 0.23)
   }
 
-  sleep() { void this.context?.suspend() }
-
-  setPlace(place: Place) { this.place = place }
+  sleep() { void this.play?.context.suspend() }
 
   setUnder(under: boolean) {
-    if (!this.context || under === this.under) return
+    if (!this.play || under === this.under) return
     this.under = under
-    this.muffle.frequency.setTargetAtTime(under ? 360 : 18000, this.context.currentTime, under ? 0.05 : 0.09)
+    this.muffle.frequency.setTargetAtTime(under ? 360 : 18000, this.play.context.currentTime, under ? 0.05 : 0.09)
   }
 
-  /** Call every frame. `danger` runs from 0 to 1. */
-  update(dt: number, walking: number, danger: number) {
-    const c = this.context
-    if (!c || c.state !== 'running') return
-    const now = c.currentTime
+  /** Call every frame. `walking` is how fast he walks, in metres a second. */
+  update(dt: number, walking: number, { place, danger, sources, step }: Air, ears: Ears) {
+    const play = this.play
+    if (!play || play.context.state !== 'running') return
+    const now = play.context.currentTime, evening = place === 'dusk' || place === 'evening'
     if (now > this.nextBird) {
-      if (this.place === 'day') this.bird(now)
-      if (this.place === 'dusk') this.cricket(now)
-      this.nextBird = now + (this.place === 'dusk' ? 0.5 + Math.random() * 0.6 : 0.9 + Math.random() * 3.2)
+      if (place === 'day' || place === 'pasture') this.bird(now)
+      if (evening) this.cricket(now)
+      this.nextBird = now + (evening ? 0.5 + Math.random() * 0.6 : 0.9 + Math.random() * 3.2)
     }
-    if (now > this.nextNote && (this.place === 'day' || this.place === 'dusk')) {
-      const root = this.place === 'dusk' ? 293.7 : 392
+    if (now > this.nextNote && (place === 'day' || place === 'dusk')) {
+      const root = place === 'dusk' ? 293.7 : 392
       let at = now
       for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) {
         const length = 0.45 + Math.random() * 0.75
-        this.tone(root * 2 ** (FLUTE[Math.floor(Math.random() * FLUTE.length)]! / 12), at, length, 0.032, 'sine', 5.5)
+        play.tone(this.world, root * 2 ** (FLUTE[Math.floor(Math.random() * FLUTE.length)]! / 12), at, length, 0.032, 'sine', 5.5)
         at += length * 0.92
       }
       this.nextNote = at + 5 + Math.random() * 8
@@ -85,12 +79,25 @@ export class Sound {
       this.drum(0.25 + 0.5 * danger, 74)
       this.nextBeat = now + 1.15 - 0.72 * danger
     }
+    for (const name of SOURCES) {
+      if (sources?.[name] && !this.sources.has(name)) this.sources.set(name, new Source(name, play, this.world))
+      this.sources.get(name)?.update(sources?.[name], ears)
+    }
     this.stepWait -= dt * walking
-    if (walking > 0.4 && this.stepWait < 0) { this.burst(0.05, 700 + Math.random() * 350, 0.06, 1.2); this.stepWait = 0.95 }
+    if (walking > 0.4 && this.stepWait < 0) { this.step(step ?? { on: 'path', level: 1 }); this.stepWait = 0.95 }
   }
 
+  private step({ on, level }: NonNullable<Air['step']>) {
+    if (on === 'grass') { this.burst(0.17, 3100 + Math.random() * 900, 0.075 * level, 0.7); this.burst(0.2, 1500, 0.035 * level, 0.8, 0.06) }
+    else if (on === 'water') this.burst(0.2, 620 + Math.random() * 200, 0.1 * level, 0.8)
+    else this.burst(0.05, 700 + Math.random() * 350, 0.06 * level, 1.2)
+  }
+
+  /** Datta begins his tune again. */
+  fromTheTop() { this.sources.get('flute')?.again() }
+
   splash(strength = 1) { this.burst(0.42 * strength, 900, 0.2 * strength, 0.7); this.burst(0.7 * strength, 330, 0.17 * strength, 0.8, 0.03) }
-  footsteps() { if (this.context) for (let i = 0; i < 5; i++) this.knock(this.context.currentTime + i * 0.46, 0.2 + i * 0.05) }
+  footsteps() { this.now((play, at) => { for (let i = 0; i < 5; i++) play.knock(this.master, at + i * 0.46, 0.2 + i * 0.05) }) }
   cloth() { this.burst(0.2, 2400, 0.05, 0.6) }
   found() { this.chime([0, 7, 12]) }
   warned() { this.chime([7, 12]) }
@@ -99,57 +106,35 @@ export class Sound {
   look() { this.drum(0.95, 52); this.drum(0.7, 52, 0.28) }
   caught() { for (let i = 0; i < 4; i++) this.drum(1, 60 - i * 5, i * 0.13) }
 
-  private chime(steps: number[], gap = 0.09) {
-    const c = this.context
-    if (c) steps.forEach((s, i) => this.tone(523.3 * 2 ** (s / 12), c.currentTime + i * gap, 0.9, 0.05, 'triangle', 0, this.master))
+  /** Strange dogs, far away, all at once. */
+  strangeDogs() { this.now((play, at) => { for (let i = 0; i < 7; i++) bark(play, this.world, at + i * 0.31 + Math.random() * 0.1, 0.16 + 0.05 * (i % 3), i % 2 ? 1 : 0.86) }) }
+  growl() { this.now((play, at) => play.call(this.world, at, 1.1, 0.24, [70, 84, 64], 420, 27)) }
+  /** Kalu is a small dog, and a friendly one. */
+  kalu() { this.now((play, at) => { bark(play, this.world, at + 0.3, 0.26, 0.52); bark(play, this.world, at + 0.62, 0.3, 0.5) }) }
+  whine() { this.now((play, at) => play.call(this.world, at + 1.6, 0.8, 0.05, [760, 1010, 820, 690], 2200)) }
+  /** Something heavy and quick runs off through the grass. */
+  hooves() {
+    this.burst(0.6, 2600, 0.12, 0.6)
+    this.now((play, at) => { for (let i = 0; i < 9; i++) play.knock(this.world, at + 0.05 + i * 0.15 + (i % 2) * 0.05, 0.3 * 0.86 ** i) })
+  }
+  thorn() { this.chime([13, 12], 0.05) }
+  /** A man turns his head. */
+  noticed() { this.drum(0.42, 66); this.drum(0.32, 58, 0.2) }
+  /** The first notes of Datta's tune, played by somebody who is still learning it. */
+  firstNotes() {
+    this.now((play, start) => {
+      let at = start + 0.9
+      for (const [step, beats] of DATTAS_TUNE.notes.slice(0, 4)) { play.held(this.world, DATTAS_TUNE.root * 2 ** (step! / 12), at, beats * 0.62, 0.05, 'sine'); at += beats * 0.68 }
+    })
   }
 
-  private tone(frequency: number, at: number, length: number, level: number, type: OscillatorType, vibrato = 0, to: AudioNode = this.world) {
-    const c = this.context!, o = c.createOscillator(), g = c.createGain()
-    o.type = type; o.frequency.value = frequency
-    if (vibrato) { const v = c.createOscillator(), d = c.createGain(); v.frequency.value = vibrato; d.gain.value = frequency * 0.007; v.connect(d).connect(o.frequency); v.start(at); v.stop(at + length + 0.1) }
-    g.gain.setValueAtTime(0, at)
-    g.gain.linearRampToValueAtTime(level, at + Math.min(0.09, length * 0.3))
-    g.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    o.connect(g).connect(to)
-    o.start(at); o.stop(at + length + 0.05)
-  }
-
-  private drum(level: number, pitch: number, wait = 0) {
-    const c = this.context
-    if (!c) return
-    const at = c.currentTime + wait, o = c.createOscillator(), g = c.createGain()
-    o.frequency.setValueAtTime(pitch * 2.1, at)
-    o.frequency.exponentialRampToValueAtTime(pitch, at + 0.07)
-    g.gain.setValueAtTime(level * 0.5, at)
-    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.42)
-    o.connect(g).connect(this.master)
-    o.start(at); o.stop(at + 0.45)
-    this.burst(0.035, 1500, 0.05 * level, 0.8, wait)
-  }
-
-  private knock(at: number, level: number) {
-    const c = this.context!, o = c.createOscillator(), g = c.createGain()
-    o.type = 'triangle'
-    o.frequency.setValueAtTime(190, at); o.frequency.exponentialRampToValueAtTime(82, at + 0.06)
-    g.gain.setValueAtTime(level, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.14)
-    o.connect(g).connect(this.master)
-    o.start(at); o.stop(at + 0.16)
-  }
-
-  private burst(length: number, frequency: number, level: number, q: number, wait = 0) {
-    const c = this.context
-    if (!c) return
-    const at = c.currentTime + wait, source = c.createBufferSource(), filter = c.createBiquadFilter(), g = c.createGain()
-    source.buffer = this.noise
-    filter.type = 'bandpass'; filter.frequency.setValueAtTime(frequency * 1.5, at); filter.frequency.exponentialRampToValueAtTime(frequency * 0.6, at + length); filter.Q.value = q
-    g.gain.setValueAtTime(level * 2, at); g.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    source.connect(filter).connect(g).connect(this.world)
-    source.start(at, Math.random()); source.stop(at + length + 0.02)
-  }
+  private now(sounds: (play: Instruments, at: number) => void) { if (this.play) sounds(this.play, this.play.context.currentTime) }
+  private chime(steps: number[], gap = 0.09) { this.now((play, at) => steps.forEach((s, i) => play.tone(this.master, 523.3 * 2 ** (s / 12), at + i * gap, 0.9, 0.05, 'triangle'))) }
+  private drum(level: number, pitch: number, wait = 0) { this.now((play, at) => play.drum(this.master, this.world, at + wait, level, pitch)) }
+  private burst(length: number, frequency: number, level: number, q: number, wait = 0) { this.now((play, at) => play.burst(this.world, at + wait, length, frequency, level, q)) }
 
   private bird(now: number) {
-    const base = 1700 + Math.random() * 1700, notes = 2 + Math.floor(Math.random() * 4), c = this.context!
+    const base = 1700 + Math.random() * 1700, notes = 2 + Math.floor(Math.random() * 4), c = this.play!.context
     for (let i = 0; i < notes; i++) {
       const at = now + i * (0.11 + Math.random() * 0.07), o = c.createOscillator(), g = c.createGain(), side = c.createStereoPanner()
       o.frequency.setValueAtTime(base, at); o.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * 0.35), at + 0.05); o.frequency.exponentialRampToValueAtTime(base * 0.9, at + 0.1)
@@ -160,5 +145,5 @@ export class Sound {
     }
   }
 
-  private cricket(now: number) { for (let i = 0; i < 3; i++) this.tone(4300, now + i * 0.055, 0.045, 0.011, 'square') }
+  private cricket(now: number) { for (let i = 0; i < 3; i++) this.play!.tone(this.world, 4300, now + i * 0.055, 0.045, 0.011, 'square') }
 }

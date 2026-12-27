@@ -51,6 +51,7 @@ src/
 | Run | Shift | Push the stick fully |
 | Dive. On land, from Chapter 2: stay low | Hold Space or C | Hold the same button |
 | Act | E | Act button |
+| Answer, in Chapter 2 | 1 or 2, or click | Touch the answer |
 | Pause | Esc or P | Pause button |
 
 ## 5. Chapter 1: The Pond
@@ -74,7 +75,7 @@ The first thing we build, and the test of whether the game is worth continuing. 
 
 **Breath.** Lasts 14 seconds under water. Refills in about 3 seconds at the surface or inside the hollow tree. At zero the boy is forced up.
 
-**Time to warn.** 50 seconds from Sena's shout until the men arrive. A perfect run needs about 28 of them.
+**Time to warn.** 40 seconds from Sena's shout until the men arrive. A perfect run needs about 28 of them. It was 50 until 2026-12-27; that was too long to feel urgent.
 
 **Warning friends.** Stand near a friend and press Act. He takes his cloth and runs. Four friends, spread around the pond. A careful player can warn all four; a first-time player will probably save two or three.
 
@@ -129,7 +130,7 @@ Each step is finished when its checks pass. Every step is a separate commit.
 
 ## 6. Chapter 2: The Herdsmen
 
-Aba is twelve. First he hunts a deer, and then the same rules are used to hunt him. A perfect run takes about 5 minutes plus the opening panels; we expect a first play to take 10 to 12.
+Aba is twelve. First he hunts a deer, and then the same rules are used to hunt him. A perfect run takes a little over 3 minutes plus the opening panels (measured with the bot, which never stops to look or listen); we expect a first play to take 8 to 12.
 
 What is chronicle and what is invented is in [STORY.md](STORY.md).
 
@@ -168,7 +169,7 @@ These were settled before writing. Change them here first, then in the code.
 
 ### Rules
 
-The rescue and the way home were tried in a rough model while this was written (results below). All other numbers are starting values. The play test may change any of them.
+The rescue and the way home are measured with simulated players (results below). All other numbers are starting values. The play test may change any of them.
 
 **Staying low.** Hold the Dive button on land. Aba bends down and moves slowly.
 
@@ -185,13 +186,13 @@ These are his speeds in scenes 7 and 8, with a sore foot. Before the thorn he is
 
 **Men.** A man sees a cone of 100 degrees and hears at half the distance in the table. While he searches, he looks slowly from side to side. When he hears something he turns, waits 0.8 seconds, walks to the place at 1.8 m/s, and goes back to his line 5 seconds after he heard it.
 
-**Dogs.** Every dog is on a rope with a man. It hears at the full distance. It also smells Aba within 5 m in any direction, even in grass, or within 8 m if the red cloth was left behind in Chapter 1. It growls and lifts its head as a clear sign. There is no wind in the rules.
+**Dogs.** Every dog is on a rope with a man. It hears at the full distance. It also smells Aba within 5 m in any direction, even in grass, or within 8 m if the red cloth was left behind in Chapter 1. It growls and lifts its head as a clear sign. Tall grass hides the dogs, so a red mark also appears over the man who holds the rope. The same mark appears over a man who has heard something. There is no wind in the rules.
 
 **The "seen" meter.** The same one as in Chapter 1. It fills in 1.5 seconds when a man sees Aba, in 4 seconds when a dog only smells him, and empties in 2.5 seconds. When it is full, he is caught.
 
 **Tracks.** Stand within 1.5 m of a track and press Act to read it. Each deer track is at most 9 m from the one before. When one is read, Aba says what it tells him, and the next one is outlined in gold.
 
-**The deer.** It eats for 4 seconds, then lifts its head for 2. It hears like a dog, and it sees only when its head is up. Get within 5 m and it runs to Sona. If its alarm meter fills first, it runs to its next resting place, up to two times, with three more tracks to read. The third time it runs to Sona anyway. This scene cannot be failed.
+**The deer.** It eats for 4 seconds, then lifts its head for 2. It hears like a dog, and it sees only when its head is up. Get within 3.5 m and it runs to Sona. Its alarm meter fills in 0.8 seconds, so that nobody reaches it by running or walking straight at it. If the meter fills first, it runs to its next resting place, up to two times, with three more tracks to read. The third time it runs to Sona anyway. This scene cannot be failed.
 
 **Signs.** There are four. The first three lie on the path of scene 5 or up to 8 m from it. They get no marker and no goal, and the game does not say that one was missed.
 
@@ -217,6 +218,8 @@ All three ways of telling him break the promise, and cost the same in Chapter 3.
 
 **Reaching Sena.** Get within 2.4 m and press Act. A thin line of smoke from the fire pot, and a marker, show where he is. The bar from Chapter 1's warning shows how much time is left.
 
+**The flute.** Datta plays one tune, over and over. It can be heard in the whole pasture, softly from the house and clearly near the camp, and it comes from the side where he sits. A sign under the pause button shows the same thing for people who play without sound. Scene 8 starts the tune again from its first note, so that it always stops at the same place, in the middle of a note. After that there are no drums and no dogs for 6 seconds.
+
 **Running out of time.** This is not being caught. Sena walks into the camp, scene 8 begins, and he is lost for good.
 
 **The way home.** The three men come back from the camp behind Aba at 1.4 m/s, search as far as the village fence, and leave. A fourth stands at the ford with a dog. A fifth, without a dog, walks up and down the gap between two patches of tall grass; the best way past is to wait until he turns his back. If Sena is there, he follows 1.5 m behind and copies how Aba moves. The two are heard from 2 m further away, and either one can be seen.
@@ -235,32 +238,35 @@ About 130 m long and 60 m wide, with the house at one end and the camp at the ot
 | Ford, where the path crosses a stream less than 0.5 m deep | (-24, 1) |
 | Split rock, inside tall grass | (8, 20) |
 | Camp | (58, 6), ring 18 m |
+| Shelter and fireplace | (64, 1.5) and (60, 10). Nobody can walk through them |
+| Bushes that hide the ashes | (-40.4, 7.2), one round clump, so that nobody gets stuck between them |
 | Path | (-56, 8), (-30, 2), (0, -4), (30, 2), (58, 6) |
 | Edges | A river at z = 30, a stony ridge at z = -26 |
+| Sena with 2 signs | Starts at (4, 15), north of the split rock, so that he does not walk through it |
 | Tall grass: centre, then half its length and width | (-30, 18) 18 x 9; (2, 20) 16 x 10; (30, 22) 16 x 10; (-24, -14) 16 x 8; (10, -16) 18 x 9 |
 | Line of men | At z = -14, -2 and 10. Scene 7: starts at x = -14, going east. Scene 8: starts at x = 26, going west, and leaves at the village fence, x = -34 |
 | Man in the gap, scene 8 | Walks between z = 10 and z = 30 at x = -13, 1.2 m/s |
 
-### What the rough model showed
+### What the simulated players showed
 
-It sent simulated players along fixed routes and changed only their speed, never their route. A real player chooses better routes, so the order matters more than the exact numbers. The bot in Step 2 replaces this.
+They follow fixed routes through the real place, and change only their speed, never their route. A real player chooses better routes, so the order matters more than the exact numbers. The rough model from before the build gave almost the same numbers.
 
 Scene 7, share of 48 routes on which Sena was reached:
 
 | Player | Hide it | 0 or 1 sign | 2 signs | 3 or 4 signs |
 |---|---|---|---|---|
-| Near-perfect: runs when far from the men, low when close | 27% | 42% | 44% | 46% |
-| Careful: never runs | 0% | 0% | 48% | 69% |
-| Careful, red cloth left behind | 0% | 0% | 33% | 38% |
+| Near-perfect: runs when far from the men, low when close | 27% | 46% | 46% | 50% |
+| Careful: never runs | 0% | 0% | 46% | 63% |
+| Careful, red cloth left behind | 0% | 0% | 33% | 42% |
 
 Scene 8, share of 64 routes that got home:
 
 | Player | Alone | With Sena |
 |---|---|---|
 | Always runs | 0% | 0% |
-| Always walks | 9% | 0% |
-| Careful: walks, and goes low near the men | 61% | 41% |
-| The same, and waits in the grass until the man in the gap turns | 84% | 84% |
+| Always walks | 9% | 2% |
+| Careful: walks, and goes low near the men | 70% | 42% |
+| The same, and waits in the grass until the man in the gap turns | 84% | 77% |
 
 ### From Chapter 1
 
@@ -341,57 +347,57 @@ interface Chapter {
 
 Each step is finished when its checks pass. Every step is a separate commit.
 
-**Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code.
+**Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code. Decided on 2026-12-27: we go on without this test, and it stays open. The warning is shortened from 50 to 40 seconds, because 50 is too long.
 - [ ] A real person has played Chapter 1 from start to end without help, on a real phone if possible
-- [ ] What they got stuck on is fixed, and the 50 seconds for the warning are kept or changed because of what happened
+- [ ] What they got stuck on is fixed, and the 40 seconds for the warning are kept or changed because of what happened
 
 **Step 1. Room for a second chapter**
-- [ ] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
-- [ ] A test reads a version 1 save and continues in the right scene of Chapter 1
-- [ ] A test fails if a file in `sim/` imports anything but types from another folder
-- [ ] Chapter 1 looks and plays the same in a real browser, with no errors in the console
+- [x] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
+- [x] A test reads a version 1 save and continues in the right scene of Chapter 1
+- [x] A test fails if a file in `sim/` imports anything but types from another folder
+- [x] Chapter 1 looks and plays the same in a real browser, with no errors in the console
 
 **Step 2. Rules (`sim/herdsmen/`)**
-- [ ] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes
-- [ ] A test plays the whole chapter: finds all signs, tells Sena, brings him home, and never runs in scenes 7 and 8
-- [ ] A test proves that Sena can still be saved after the lie, by a near-perfect run
-- [ ] A test proves that the careful player who saves him after the full truth loses him after the lie, and that the chapter still goes on to its end
-- [ ] A test proves that the four answers give 32, 50, 65 and 90 seconds
-- [ ] A test proves that standing in the open in scene 8 gets you caught, that the scene restarts, and that Sena's fate stays the same
-- [ ] A test proves that running all the way home gets you caught
-- [ ] A test proves that a dog notices from 8 m with the cloth left behind, and from 5 m without
-- [ ] A test proves that with no friend saved, the full truth needs all three signs on the path
-- [ ] A test proves that the deer scene ends even when every approach fails
-- [ ] A test starts without a Chapter 1 result, and with a damaged one, and gets the fixed result
-- [ ] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
+- [x] The place, tall grass, staying low, noise, men, dogs, the deer, tracks, and all ten scenes
+- [x] A test plays the whole chapter: finds all signs, tells Sena, brings him home, and never runs in scenes 7 and 8
+- [x] A test proves that Sena can still be saved after the lie, by a near-perfect run
+- [x] A test proves that the careful player who saves him after the full truth loses him after the lie, and that the chapter still goes on to its end
+- [x] A test proves that the four answers give 32, 50, 65 and 90 seconds
+- [x] A test proves that standing in the open in scene 8 gets you caught, that the scene restarts, and that Sena's fate stays the same
+- [x] A test proves that running all the way home gets you caught
+- [x] A test proves that a dog notices from 8 m with the cloth left behind, and from 5 m without
+- [x] A test proves that with no friend saved, the full truth needs all three signs on the path
+- [x] A test proves that the deer scene ends even when every approach fails
+- [x] A test starts without a Chapter 1 result, and with a damaged one, and gets the fixed result
+- [x] The men never walk through deep water or obstacles, and the chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/herdsmen/`)**
-- [ ] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style
-- [ ] Inside tall grass and outside it look clearly different, and the player can see the men from inside while low
-- [ ] Morning, noon, alarm and dusk
+- [x] Pasture, path, ford, river, ridge, tall grass, split rock, camp and house, in the painted style
+- [x] Inside tall grass and outside it look clearly different, and the player can see the men from inside while low
+- [x] Morning, noon, alarm and dusk
 
 **Step 4. People and animals**
-- [ ] Aba and Sena at twelve, the friends who came home, the foster-father, the three herdsmen, and the men
-- [ ] Cattle, Kalu, the men's dogs and the deer, all animated
-- [ ] Staying low, limping, playing the flute, and a dog that growls and lifts its head
-- [ ] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
+- [x] Aba and Sena at twelve, the friends who came home, the foster-father, the three herdsmen, and the men
+- [x] Cattle, Kalu, the men's dogs and the deer, all animated
+- [x] Staying low, limping, playing the flute, and a dog that growls and lifts its head
+- [x] Nobody is drawn at the camp after the flute stops, except Aba and his foster-father at dusk
 
 **Step 5. Story on screen (`ui/`, `text/`)**
-- [ ] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
-- [ ] A thin ink ring on the ground shows how far Aba can be heard when a man is near
-- [ ] The choice of chapters, and the way from Chapter 1 into Chapter 2
-- [ ] Every line in Sinhala and English
+- [x] Opening panels with both versions, the choice for keyboard, mouse and touch, markers, meters, and an epilogue for all four outcomes
+- [x] A thin ink ring on the ground shows how far Aba can be heard when a man is near
+- [x] The choice of chapters, and the way from Chapter 1 into Chapter 2
+- [x] Every line in Sinhala and English
 
 **Step 6. Sound and saving**
-- [ ] The flute plays from the camp, quieter with distance, and stops in the middle of its tune
-- [ ] A small sign on screen shows that the flute is playing, so the moment also works with the sound off
-- [ ] Cow bells, Kalu, strange dogs, grass, and Sena's song
-- [ ] Continue from the last checkpoint in either chapter, and the result is saved
+- [x] The flute plays from the camp, quieter with distance, and stops in the middle of its tune
+- [x] A small sign on screen shows that the flute is playing, so the moment also works with the sound off
+- [x] Cow bells, Kalu, strange dogs, grass, and Sena's song
+- [x] Continue from the last checkpoint in either chapter, and the result is saved
 
 **Step 7. Play test**
-- [ ] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console
-- [ ] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass
-- [ ] The first download stays under 1 MB, and Chapter 2's scenery is not part of it
+- [x] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console (a script pressed the keys; 194 to 264 seconds each)
+- [x] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass (measured: 60 while playing; a frame takes at most 4.7 ms, at 1536 x 960)
+- [x] The first download stays under 1 MB, and Chapter 2's scenery is not part of it (measured: 462 KB, and 14 KB more when Chapter 2 is opened)
 - [ ] Real people play it without help. After the full truth most of them save Sena; after the lie almost nobody does. If not, change the seconds first
 - [ ] None of them feels tricked when Sena is lost. Ask them
 - [ ] Tried on a real phone. If holding the button to stay low gets tiring, one press switches it on and off instead
