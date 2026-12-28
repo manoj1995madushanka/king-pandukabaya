@@ -5,12 +5,15 @@ import { lines, speakers } from '../text/lines'
 import { type TextId, ui } from '../text/ui'
 import type { Ending, Panel } from './chapter-pages'
 import { petalBand } from './paintings'
+import { Subtitles } from './subtitles'
 
 type Project = (x: number, y: number, z: number) => { x: number; y: number; z: number }
 export interface Actions {
   begin(): void; resumeSave(): void; open(chapter: ChapterId): void; toTitle(): void
   prologueDone(): void; unpause(): void; pause(): void; restart(): void; language(): void; mute(): void
   act(): void; choose(answer: 0 | 1): void; down(held: boolean): void
+  /** Reads texts aloud, in place of what is being read. Returns for how many seconds, or 0 if nothing is heard. */
+  read(...texts: string[]): number
 }
 export interface TitlePage {
   chapters: readonly { id: ChapterId; title: TextId; finished: boolean }[]
@@ -37,10 +40,8 @@ const icons: Record<Marker['kind'], string> = {
 export class Screen {
   private readonly parts: Record<string, HTMLElement> = {}
   private readonly markers: HTMLElement[] = []
-  private readonly queue: LineId[] = []
-  private saying: LineId | null = null
-  private sayLeft = 0
-  private saidFor = 0
+  private readonly subtitles = new Subtitles(id => this.actions.read(lines[id][this.language]))
+  private written: LineId | null = null
   private panel = 0
   private view: 'loading' | 'title' | 'prologue' | 'play' | 'paused' | 'ending' | 'error' = 'loading'
   private titlePage: TitlePage = { chapters: [], begin: 'pond', resume: null }
@@ -94,26 +95,33 @@ export class Screen {
 
   showTitle(page: TitlePage) { this.titlePage = page; this.go('title') }
   showLoading() { this.go('loading') }
-  showOpening(panels: readonly Panel[]) { this.opening = panels; this.panel = 0; this.go('prologue') }
+  showOpening(panels: readonly Panel[]) { this.opening = panels; this.panel = 0; this.go('prologue'); this.readPage() }
   showPlay() { this.go('play') }
   /** `controls` are the hints worth reading again in this chapter. */
   showPaused(controls: readonly TextId[]) { this.controls = controls; this.go('paused') }
   showError(error: 'noWebgl' | 'loadFailed') { this.error = error; this.go('error') }
   /** `following` is the next chapter, if there is one. */
-  showEnding(ending: (language: Language) => Ending, following: { id: ChapterId; title: TextId } | null) { this.ending = ending; this.following = following; this.go('ending') }
+  showEnding(ending: (language: Language) => Ending, following: { id: ChapterId; title: TextId } | null) { this.ending = ending; this.following = following; this.go('ending'); this.readPage() }
 
   set(language: Language, muted: boolean) {
     this.language = language
     this.muted = muted
     this.draw()
-    if (this.saying) this.writeLine(this.saying)
+    this.readPage()
+    if (this.subtitles.now) this.writeLine(this.subtitles.now)
   }
 
   private go(view: Screen['view']) { this.view = view; this.draw() }
 
   private turnPage() {
     if (++this.panel >= this.opening.length) this.actions.prologueDone()
-    else this.draw()
+    else { this.draw(); this.readPage() }
+  }
+
+  /** Reads the story on this page aloud, from its beginning. */
+  private readPage() {
+    if (this.view === 'prologue') this.actions.read(this.opening[this.panel]!.text[this.language])
+    if (this.view === 'ending') this.actions.read(...this.ending!(this.language).lines)
   }
 
   private draw() {
@@ -156,13 +164,8 @@ export class Screen {
 
   // Moments ------------------------------------------------------------------
 
-  say(id: LineId) {
-    // Something new has happened: do not let an old line hold it up.
-    if (this.saying && this.saidFor > 0.8) this.sayLeft = Math.min(this.sayLeft, 0.9)
-    this.queue.push(id)
-    while (this.queue.length > 3) this.queue.shift()
-  }
-  hush() { this.queue.length = 0; this.sayLeft = 0; this.saying = null; this.parts.line!.hidden = true }
+  say(id: LineId) { this.subtitles.say(id) }
+  hush() { this.subtitles.hush(); this.actions.read(); this.writeLine(null) }
 
   /** A short dark blink that hides a jump of the camera. */
   blink() { const el = this.parts.blink!; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
@@ -175,22 +178,19 @@ export class Screen {
     this.parts.knob!.style.transform = `translate(${at.dx * 40}px, ${at.dy * 40}px)`
   }
 
-  private writeLine(id: LineId) {
-    const line = lines[id], el = this.parts.line!
-    el.hidden = false
+  private writeLine(id: LineId | null) {
+    const el = this.parts.line!
+    this.written = id
+    el.hidden = !id
+    if (!id) return
+    const line = lines[id]
     el.dataset.speaker = line.speaker
     el.innerHTML = `<b>${speakers[line.speaker][this.language]}</b> ${line[this.language]}`
   }
 
   update({ hud, state }: Chapter, dt: number, project: Project) {
-    this.sayLeft -= dt
-    this.saidFor += dt
-    if (this.sayLeft <= 0) {
-      const next = this.queue.shift() ?? null
-      this.saying = next
-      this.saidFor = 0
-      if (next) { this.writeLine(next); this.sayLeft = 1.5 + lines[next].en.length * 0.052 } else this.parts.line!.hidden = true
-    }
+    this.subtitles.update(dt)
+    if (this.subtitles.now !== this.written) this.writeLine(this.subtitles.now)
     const set = (part: string, text: string) => { const el = this.parts[part]!; if (el.textContent !== text) el.textContent = text }
     const { count, clock, noticed, flute } = hud
     set('goal', hud.goal ? this.t(hud.goal) : '')

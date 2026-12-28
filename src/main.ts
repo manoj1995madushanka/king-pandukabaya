@@ -54,12 +54,13 @@ const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.
   prologueDone() { chapter.begin(); play() },
   pause,
   unpause() { sound.wake(); play() },
-  restart() { store.set(SAVE, null); screen.hush(); void openChapter(info) },
-  language() { settings.language = settings.language === 'si' ? 'en' : 'si'; saveSettings() },
+  restart() { sound.wake(); store.set(SAVE, null); screen.hush(); void openChapter(info) },
+  language() { sound.voice.stop(); settings.language = settings.language === 'si' ? 'en' : 'si'; saveSettings() },
   mute() { sound.wake(); settings.muted = sound.muted = !settings.muted; saveSettings() },
   act() { controls.press() },
   choose(answer) { controls.choose(answer) },
   down(held) { controls.downHeld = held },
+  read(...texts) { return sound.voice.read(...(settings.muted ? [] : texts)) },
 })
 const controls = new Controls(canvas, {
   pause() { if (mode === 'play') pause(); else if (mode === 'paused') { sound.wake(); play() } },
@@ -82,6 +83,7 @@ const breathe = () => new Promise(done => setTimeout(done, 30))
 
 /** Opens a chapter from its first panel, or goes on from a save. Its scenery is fetched when it is first needed. */
 async function openChapter(next: ChapterInfo, save: Save | null = null) {
+  sound.voice.stop()
   if (next !== onStage) {
     mode = 'title'
     screen.showLoading()
@@ -100,8 +102,10 @@ async function openChapter(next: ChapterInfo, save: Save | null = null) {
   info = next
   chapter = next.start(save, results)
   stage!.view.face(chapter.state.player)
+  const opening = save ? [] : info.pages.opening(chapter.state)
+  if (!settings.muted) void sound.voice.prepare([...opening.map(panel => panel.text), ...info.lines].map(text => text[settings.language]))
   if (save) play()
-  else { mode = 'prologue'; screen.showOpening(info.pages.opening(chapter.state)) }
+  else { mode = 'prologue'; screen.showOpening(opening) }
 }
 
 function play() { mode = 'play'; controls.enabled = true; screen.showPlay(); (document.activeElement as HTMLElement | null)?.blur() }
@@ -164,6 +168,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 async function start() {
   await breathe()
+  sound.voice.load().catch(error => console.error(error))
   try {
     const [{ Stage }, scenery] = await Promise.all([import('./view/stage'), info.scenery(rich)])
     stage = new Stage(canvas, rich, scenery)

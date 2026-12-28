@@ -1,4 +1,6 @@
 /** Everything people say. Sinhala first, then English. A native speaker must review the Sinhala. */
+import type { ChapterId } from '../sim/chapter'
+
 export type Language = 'si' | 'en'
 export type Speaker = 'father' | 'aba' | 'sena' | 'sumana' | 'deva' | 'vela' | 'nanda' | 'captain' | 'light' | 'datta' | 'sona' | 'mitta'
 export interface Line { speaker: Speaker; si: string; en: string }
@@ -20,7 +22,7 @@ export const speakers: Record<Speaker, Record<Language, string>> = {
 
 const line = (speaker: Speaker, si: string, en: string): Line => ({ speaker, si, en })
 
-export const lines = {
+const pond = {
   'father.goodbye': line('father', 'ගිහින් නාගෙන එන්න, අබා. හැබැයි ඉර බහින්න කලින් ගෙදර එන්න ඕන.', 'Go and swim, Aba. But be home before the sun goes down.'),
   'aba.pond': line('aba', 'සුමනලා දැනටමත් පොකුණේ ඇති.', 'Sumana and the others must be at the pond already.'),
   'sumana.cloth': line('sumana', 'අබා! නුඹේ සළුව ගල උඩින් තියන්න. නැත්නම් තෙමෙයි.', 'Aba! Put your cloth on the stone, or it will get wet.'),
@@ -49,9 +51,9 @@ export const lines = {
   'light.hide': line('light', 'හෙවණැල්ල එළිය වැහුවම වතුරට කිමිදෙන්න. හුස්ම ගන්න එපා.', 'When a shadow covers the light, go under. Do not breathe.'),
   'light.again': line('light', 'ආයෙත් උත්සාහ කරන්න, දරුවෝ. අපි නුඹ ළඟ ඉන්නවා.', 'Try again, child. We are beside you.'),
   'aba.quiet': line('aba', 'හරිම නිහඬයි.', 'It is so quiet.'),
+} satisfies Record<string, Line>
 
-  // Chapter 2 ---------------------------------------------------------------
-
+const herdsmen = {
   'father.promise': line('father', 'අබා, පොරොන්දු වෙන්න. නුඹව හොයනවා කියලා කාටවත් කියන්න එපා. සේනටවත්.', 'Promise me, Aba. Tell nobody that you are hunted. Not even Sena.'),
   'aba.promise': line('aba', 'පොරොන්දුයි, තාත්තේ. කාටවත් කියන්නේ නෑ.', 'I promise, Father. I will tell nobody.'),
   'father.field': line('father', 'හොඳයි. මම කුඹුරට යනවා. නුඹ හරක් ටික කඳවුරට එක්කගෙන යන්න.', 'Good. I am going to the rice field. You take the cattle to the camp.'),
@@ -102,10 +104,10 @@ export const lines = {
   'captain.dog': line('captain', 'බල්ලට මොකක්හරි ගඳක් ඇවිත්.', 'The dog smells something.'),
   'sena.sore': line('sena', 'අබා? නුඹේ කකුල් රිදෙනවා කියලා නේද කිව්වේ?', 'Aba? You said your feet were sore!'),
   'sena.came': line('sena', 'අබා! නුඹ ආවා!', 'Aba! You came!'),
-  'aba.follow': line('aba', 'ෂ්... මගේ පිටිපස්සෙන් එන්න.', 'Hush... Stay behind me.'),
   'aba.late': line('aba', 'සේන... මම පරක්කු වුණා.', 'Sena... I was too late.'),
 
   'aba.stopped': line('aba', 'බටනලාව නැවතුණා.', 'The flute has stopped.'),
+  'aba.follow': line('aba', 'ෂ්... මගේ පිටිපස්සෙන් එන්න.', 'Hush... Stay behind me.'),
   'light.back': line('light', 'උන් ආපහු එනවා. පහත් වෙලා ගෙදර යන්න.', 'They are coming back. Stay low, and go home.'),
   'light.gap': line('light', 'තණකොළ අතර එකෙක් ඇවිදිනවා. පිටුපස හැරෙනකම් ඉන්න.', 'A man walks between the patches of grass. Wait until he turns his back.'),
 
@@ -115,5 +117,9 @@ export const lines = {
   'father.leave': line('father', 'සේන අද රෑම යන්න ඕන. සේන මළා කියලා උන් හිතන්න ඕන.', 'Sena must leave tonight. They must believe that he is dead.'),
   'father.knows': line('father', 'කියන්න ඕන නෑ, පුතේ. සේන ගැන මම දන්නවා.', 'You do not have to say it, son. I know about Sena.'),
 } satisfies Record<string, Line>
+
+export const lines = { ...pond, ...herdsmen }
+/** The lines that were written for each chapter. */
+export const chapterLines: Record<ChapterId, readonly Line[]> = { pond: Object.values(pond), herdsmen: Object.values(herdsmen) }
 
 export type LineId = keyof typeof lines
