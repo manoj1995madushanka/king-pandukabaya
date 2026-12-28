@@ -3,23 +3,24 @@ import * as THREE from 'three'
 import type { GameEvent } from '../../sim/chapter'
 import { isGone } from '../../sim/herdsmen/men'
 import { friendWhoWaits, type HerdsmenScene, type HerdsmenState, trackToRead } from '../../sim/herdsmen/rules'
-import { CAMP, DATTA, FRIEND_SPOT, heightAt, herdsmenWorld, inTallGrass, RING, SONA } from '../../sim/herdsmen/world'
+import { CAMP, DATTA, DEER_TRAILS, FRIEND_SPOT, heightAt, herdsmenWorld, inTallGrass, RING, SONA, SPLIT_ROCK, TALL_GRASS } from '../../sim/herdsmen/world'
 import { type Point, pushOut } from '../../sim/world'
 import type { Shot } from '../camera'
 import { Cast } from '../cast'
+import { inHand, makeBow, makeFlute, makeSpear, makeStaff } from '../gear'
+import { Hounds } from '../hounds'
 import { atTwelve, captain, children, father, man } from '../looks'
+import { NoiseRing, Tracks } from '../marks'
 import type { Look, Pose } from '../people'
+import { Smoke } from '../props'
 import type { Atmosphere, Scenery } from '../scenery'
 import { type Mood, type MoodColours, moods } from '../sky'
-import { distance } from '../util'
-import { Cattle, DeerOnStage, Hounds } from './animals'
-import { GrassFrame, TallGrass } from './grass'
+import { GrassFrame, type Meadow, TallGrass } from '../tall-grass'
+import { distance, distanceTo } from '../util'
+import { Cattle, DeerOnStage } from './animals'
 import { makePastureGround } from './ground'
 import { makePlants } from './plants'
-import {
-  DeerTracks, inHand, makeBow, makeFireplace, makeFirePot, makeFlute, makeFluteOnGround, makeGarland, makeShelter, makeSigns, makeSpear, makeSplitRock, makeStaff,
-  makeStaffsOnGround, makeVillage, makeWater, NoiseRing, Smoke,
-} from './props'
+import { deerPrints, makeFireplace, makeFirePot, makeFluteOnGround, makeGarland, makeShelter, makeSigns, makeSplitRock, makeStaffsOnGround, makeVillage, makeWater } from './props'
 
 const looks = {
   aba: atTwelve(children.aba), sena: atTwelve(children.sena), father,
@@ -35,6 +36,14 @@ const looks = {
 const DATTA_SITS = { ...DATTA, heading: -1.9, moving: false }, MITTA = { x: 60.6, z: 6.6, heading: -1.4, moving: false }
 const FRIENDS: readonly Point[] = [{ x: -48.6, z: 2.6 }, { x: -47.4, z: 1.4 }, { x: -49.8, z: 0.8 }, { x: -46.6, z: 0.2 }]
 
+/** Trodden down where the deer walked and rested, and between the halves of the rock. */
+const meadow: Meadow = {
+  world: herdsmenWorld, patches: TALL_GRASS,
+  isTrodden: (x, z) =>
+    DEER_TRAILS.some(t => distanceTo(x, z, t.rest) < 1.5 || t.tracks.some(p => distanceTo(x, z, p) < 0.95)) ||
+    SPLIT_ROCK.halves.some(h => distanceTo(x, z, h) < h.radius + 0.1) || (Math.abs(x - SPLIT_ROCK.x) < 1.6 && Math.abs(z - SPLIT_ROCK.z) < 0.8),
+}
+
 const moodOf: Record<HerdsmenScene, Mood> = {
   prologue: moods.morning, herd: moods.morning, tracks: moods.morning, deer: moods.morning, fire: moods.noon, choice: moods.noon,
   flute: moods.alarm, wayHome: moods.alarm, cattle: moods.dusk, epilogue: moods.dusk,
@@ -46,10 +55,10 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
   private readonly water = makeWater()
   private readonly grass: TallGrass
   private readonly frame = new GrassFrame()
-  private readonly tracks = new DeerTracks()
+  private readonly tracks = new Tracks(heightAt, DEER_TRAILS.map(t => ({ tracks: t.tracks, end: t.rest })), deerPrints(), 1.35)
   private readonly fire = makeFireplace()
   private readonly smoke = new Smoke(5)
-  private readonly ring = new NoiseRing()
+  private readonly ring = new NoiseRing(heightAt)
   private readonly staffs = makeStaffsOnGround()
   private readonly fluteOnGround = makeFluteOnGround()
   private readonly cast = new Cast(looks, heightAt)
@@ -60,7 +69,7 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
   private readonly potSmoke = new Smoke(2.6, 8)
   private readonly ownFlute = makeFlute()
   private readonly cattle = new Cattle()
-  private readonly hounds = new Hounds()
+  private readonly hounds = new Hounds(heightAt, 3, 5)
   private readonly deer = new DeerOnStage()
   private rippleWait = 0
   private hidden = 0
@@ -68,7 +77,7 @@ export class HerdsmenScenery implements Scenery<HerdsmenState> {
   private movers: (Point & { moving: boolean })[] = []
 
   constructor(rich: boolean) {
-    this.grass = new TallGrass(rich ? 4.2 : 2)
+    this.grass = new TallGrass(meadow, rich ? 4.2 : 2)
     this.smoke.group.position.copy(this.fire.group.position)
     this.watchPosts = Array.from({ length: rich ? 11 : 7 }, (_, i) => {
       const a = (i / (rich ? 11 : 7)) * Math.PI * 2 + 0.3, spot = { x: CAMP.x + Math.cos(a) * (RING + 0.6), z: CAMP.z + Math.sin(a) * (RING + 0.6) }

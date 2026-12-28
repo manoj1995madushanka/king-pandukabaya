@@ -1,5 +1,6 @@
 /** Colours and materials of the painted world. Earth pigments, as on a temple wall, with ink outlines. */
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export const INK = 0x2a120d
 export const pigment = {
@@ -92,3 +93,20 @@ export function canvasTexture(width: number, height: number, draw: (g: CanvasRen
 }
 
 export const css = (hex: number, alpha = 1) => `rgba(${hex >> 16},${(hex >> 8) & 255},${hex & 255},${alpha})`
+
+/** Many things that never move, drawn as few: whatever is painted in the same way becomes one mesh. */
+export function merged(...things: THREE.Object3D[]): THREE.Group {
+  const all = new THREE.Group(), alike = new Map<string, { material: THREE.Material; shapes: THREE.BufferGeometry[] }>()
+  for (const thing of things) {
+    thing.updateMatrixWorld(true)
+    thing.traverse(o => {
+      if (!(o instanceof THREE.Mesh)) return
+      const material = o.material as THREE.MeshToonMaterial, shape = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld)
+      const key = [material.type, material.customProgramCacheKey(), material.color.getHex(), material.map?.uuid, material.side, Object.keys(shape.attributes).sort(), !!shape.index].join()
+      if (!alike.has(key)) alike.set(key, { material, shapes: [] })
+      alike.get(key)!.shapes.push(shape)
+    })
+  }
+  for (const { material, shapes } of alike.values()) all.add(new THREE.Mesh(mergeGeometries(shapes), material))
+  return all
+}

@@ -40,7 +40,7 @@ export type Village = 'tank' | 'forest' | 'rice'
 export const VILLAGES: readonly Village[] = ['tank', 'forest', 'rice']
 /** Whoever speaks for the village waits here. */
 export const SPEAKERS: Record<Village, Point> = { tank: { x: -18, z: -20 }, forest: { x: 47, z: -25 }, rice: { x: 15, z: 27 } }
-export const HOUSES: readonly (Point & { village: Village | null; turn: number })[] = [
+export const HOUSES: readonly (Point & { village: Village; turn: number })[] = [
   { village: 'tank', x: -28, z: -15, turn: 0.5 }, { village: 'tank', x: -8, z: -14, turn: -0.4 }, { village: 'tank', x: -36, z: -20, turn: 1.2 },
   { village: 'forest', x: 38, z: -18, turn: 0.7 }, { village: 'forest', x: 55, z: -15, turn: -0.3 }, { village: 'forest', x: 34, z: -30, turn: 1.4 },
   { village: 'rice', x: 8, z: 36, turn: 2.6 }, { village: 'rice', x: 42, z: 38, turn: 3.7 }, { village: 'rice', x: 20, z: 44, turn: 3.1 },
@@ -94,7 +94,7 @@ export function heightAt(x: number, z: number): number {
   if (d < 1) return -TANK.depth * smoothstep(1, 0.72, d)
   const rolling = 0.72 + 0.2 * Math.sin(x * 0.09 + 0.7) * Math.cos(z * 0.12) + 0.12 * Math.sin(x * 0.21 - z * 0.17)
   const hills = 11 * smoothstep(-70, -104, z) + 9 * smoothstep(57, 92, z) + 8 * smoothstep(-100, -138, x)
-  const mountain = 9 * smoothstep(101, 128, x) + 46 * smoothstep(122, 205, x)
+  const mountain = 9 * smoothstep(101, 128, x) + 52 * smoothstep(122, 205, x) * lerp(0.12, 1, smoothstep(105, 18, Math.abs(z - 4)))
   const bank = BANK.height * Math.exp(-(((z - BANK.z) / 1.9) ** 2)) * smoothstep(BANK.from - 5, BANK.from, x) * smoothstep(BANK.to + 5, BANK.to, x)
   // The fields lie flat, a little lower than the land round them.
   const flat = smoothstep(3, 0, Math.max(Math.abs(x - FIELDS.x) - FIELDS.halfX, Math.abs(z - FIELDS.z) - FIELDS.halfZ))

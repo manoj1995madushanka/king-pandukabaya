@@ -657,9 +657,9 @@ Each step is finished when its checks pass. Every step is a separate commit. As 
 - [x] The chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/teacher/`)**
-- [ ] The yard, the road, three villages that look different from far away, the tank, dry fields, forest, and the foot of the mountain
-- [ ] Water runs into the dry fields when the stones are out
-- [ ] The sun really sinks during scene 5. Then dusk with torches, and night with fires
+- [x] The yard, the road, three villages that look different from far away, the tank, dry fields, forest, and the foot of the mountain
+- [x] Water runs into the dry fields when the stones are out
+- [x] The sun really sinks during scene 5. Then dusk with torches, and night with fires
 
 **Step 4. People**
 - [ ] Aba at sixteen, Pandula, Canda, Uttara, Gutta, Chuti, Bharana, and the men with swords and spears

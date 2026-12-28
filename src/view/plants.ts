@@ -110,14 +110,14 @@ export const setInstance = (mesh: THREE.InstancedMesh, i: number, x: number, y: 
 }
 
 /** The trees and rocks of a world. `rich` adds ink lines. Turn it off on phones. */
-export function makeForest(plants: readonly Plant[], rocks: readonly Rock[], heightAt: World['heightAt'], rich: boolean, random: () => number): THREE.Object3D[] {
+export function makeForest(plants: readonly Plant[], rocks: readonly Rock[], heightAt: World['heightAt'], rich: boolean, random: () => number, zone?: number): THREE.Object3D[] {
   const all: THREE.Object3D[] = [], leaves = leafPattern()
   const shapes: Record<TreeKind, THREE.BufferGeometry> = { broad: broadTree(random), tall: tallTree(random), palm: palmTree(random) }
   for (const kind of ['broad', 'tall', 'palm'] as const) {
     const here = plants.filter(p => p.kind === kind)
     const material = windy(paint({ vertexColors: true, map: leaves, side: kind === 'palm' ? THREE.DoubleSide : THREE.FrontSide }), 0.0016)
     all.push(...instanced(shapes[kind], material, rich && kind !== 'palm' ? ink(0.045, 0.0016, true) : null, here, (mesh, p: Plant, i) =>
-      setInstance(mesh, i, p.x, heightAt(p.x, p.z), p.z, [p.size, p.size * (0.9 + (i % 5) * 0.06), p.size], p.turn)))
+      setInstance(mesh, i, p.x, heightAt(p.x, p.z), p.z, [p.size, p.size * (0.9 + (i % 5) * 0.06), p.size], p.turn), zone))
   }
 
   const boulder = new THREE.IcosahedronGeometry(1, 2)
@@ -129,7 +129,7 @@ export function makeForest(plants: readonly Plant[], rocks: readonly Rock[], hei
   boulder.deleteAttribute('uv')
   const smoothBoulder = smooth(boulder)
   all.push(...instanced(tint(smoothBoulder, 0xbba98b, 0x6f6250), paint({ vertexColors: true }), ink(0.04), rocks, (mesh, r, i) =>
-    setInstance(mesh, i, r.x, heightAt(r.x, r.z) + r.size * 0.15, r.z, r.size, r.turn)))
+    setInstance(mesh, i, r.x, heightAt(r.x, r.z) + r.size * 0.15, r.z, r.size, r.turn), zone))
   return all
 }
 
@@ -148,8 +148,13 @@ export function smooth(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g
 }
 
-/** Draws many of the same thing at once. */
-export function instanced<T>(g: THREE.BufferGeometry, material: THREE.Material, outline: THREE.Material | null, items: readonly T[], put: (mesh: THREE.InstancedMesh, item: T, i: number) => void) {
+/** Draws many of the same thing at once. With `zone`, things in the same strip of so many metres belong together, and strips that nobody sees are not drawn. */
+export function instanced<T extends object>(g: THREE.BufferGeometry, material: THREE.Material, outline: THREE.Material | null, items: readonly T[], put: (mesh: THREE.InstancedMesh, item: T, i: number) => void, zone?: number): THREE.InstancedMesh[] {
+  if (zone) {
+    const strips = new Map<number, T[]>()
+    for (const item of items) { const at = Math.floor((item as T & Point).x / zone); strips.set(at, [...(strips.get(at) ?? []), item]) }
+    return [...strips.values()].flatMap(strip => instanced(g, material, outline, strip, put)).map(mesh => { mesh.frustumCulled = true; mesh.computeBoundingSphere(); return mesh })
+  }
   const mesh = new THREE.InstancedMesh(g, material, items.length)
   items.forEach((item, i) => put(mesh, item, i))
   const meshes = [mesh]

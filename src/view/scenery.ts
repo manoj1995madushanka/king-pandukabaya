@@ -9,6 +9,8 @@ export interface Atmosphere {
   readonly mood: MoodColours
   readonly fog: THREE.Fog
   readonly sky: THREE.Object3D
+  /** The light of the sun, or of whatever shines instead of it. */
+  readonly sun: THREE.DirectionalLight
   readonly camera: THREE.PerspectiveCamera
 }
 
@@ -16,6 +18,8 @@ export interface Atmosphere {
 export interface Scenery<State extends ChapterState = ChapterState> {
   readonly group: THREE.Object3D
   readonly world: World
+  /** In this chapter a blink stands for hours or months. The light changes behind it, all at once. */
+  readonly longBlinks?: boolean
   /** The time of day. */
   mood(state: State): Mood
   /** How the camera follows the player right now. */

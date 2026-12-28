@@ -1,21 +1,15 @@
-/** Grass as high as a man: a place to hide, for the boy and for the deer. */
+/** Grass as high as a man: a place to hide. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { DEER_TRAILS, heightAt, inTallGrass, SPLIT_ROCK, TALL_GRASS } from '../../sim/herdsmen/world'
-import type { Point } from '../../sim/world'
-import { clock, paint, tint } from '../paint'
-import { setInstance } from '../plants'
-import type { MoodColours } from '../sky'
-import { distanceTo, seededRandom } from '../util'
+import type { Point, World } from '../sim/world'
+import { clock, paint, tint } from './paint'
+import { setInstance } from './plants'
+import type { MoodColours } from './sky'
+import { distanceTo, seededRandom } from './util'
 
 const HEIGHT = 1.36, CELL = 8
 /** How many people and animals can push the grass aside at the same time. */
 const BENDS = 8
-
-/** Trodden down where the deer walked and rested, and between the halves of the rock. */
-const isTrodden = (x: number, z: number) =>
-  DEER_TRAILS.some(t => distanceTo(x, z, t.rest) < 1.5 || t.tracks.some(p => distanceTo(x, z, p) < 0.95)) ||
-  SPLIT_ROCK.halves.some(h => distanceTo(x, z, h) < h.radius + 0.1) || (Math.abs(x - SPLIT_ROCK.x) < 1.6 && Math.abs(z - SPLIT_ROCK.z) < 0.8)
 
 function blade(long: number, wide: number, lean: number): THREE.BufferGeometry {
   const g = new THREE.PlaneGeometry(wide, long, 1, 4).translate(0, long / 2, 0), p = g.attributes.position!
@@ -62,7 +56,7 @@ const windAndPeople = /* glsl */ `
     lean += vec2(sin(uTime * 19.0 + root.y * 5.0), cos(uTime * 17.0 + root.x * 5.0)) * 0.05 * uBends[i].w * smoothstep(1.7, 0.5, far);
     low = max(low, near * 0.45);
   }
-  // Grass between the eye and the boy makes way.
+  // Grass between the eye and Aba makes way.
   vec2 ray = uAba - uEye;
   float along = clamp(dot(root - uEye, ray) / max(dot(ray, ray), 0.01), 0.0, 1.0);
   low = max(low, max(0.78 * smoothstep(1.25, 0.4, distance(root, uEye + ray * along)), smoothstep(1.4, 0.7, away)));
@@ -70,6 +64,14 @@ const windAndPeople = /* glsl */ `
   mvPosition.y -= transformed.y * (low + 0.3 * dot(lean, lean) * up);
   mvPosition = modelViewMatrix * mvPosition;
   gl_Position = projectionMatrix * mvPosition;`
+
+/** Patches of grass. `a` and `b` are half their length and width. */
+export interface Meadow {
+  world: Pick<World, 'heightAt' | 'inTallGrass'>
+  patches: readonly (Point & { a: number; b: number })[]
+  /** Where nothing grows, because somebody has walked or rested there. */
+  isTrodden(x: number, z: number): boolean
+}
 
 interface Cell { mesh: THREE.InstancedMesh; centre: Point; full: number }
 
@@ -83,7 +85,7 @@ export class TallGrass {
   }
 
   /** `perMetre` is the number of tufts on a square metre. */
-  constructor(perMetre: number) {
+  constructor({ world: { heightAt, inTallGrass }, patches, isTrodden }: Meadow, perMetre: number) {
     const random = seededRandom(404), shape = tuft(random), material = paint({ vertexColors: true, side: THREE.DoubleSide })
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms)
@@ -92,11 +94,11 @@ export class TallGrass {
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
     }
     const spots = new Map<string, { x: number; z: number; colour: THREE.Color }[]>()
-    TALL_GRASS.forEach((g, own) => {
+    patches.forEach((g, own) => {
       for (let i = Math.round(4 * g.a * g.b * perMetre); i > 0; i--) {
         const x = g.x + (random() * 2 - 1) * g.a, z = g.z + (random() * 2 - 1) * g.b
         // Where two patches meet, the grass belongs to the first.
-        if (!inTallGrass(x, z) || isTrodden(x, z) || TALL_GRASS.slice(0, own).some(o => ((x - o.x) / o.a) ** 2 + ((z - o.z) / o.b) ** 2 < 1)) continue
+        if (!inTallGrass(x, z) || isTrodden(x, z) || patches.slice(0, own).some(o => ((x - o.x) / o.a) ** 2 + ((z - o.z) / o.b) ** 2 < 1)) continue
         const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`, tone = Math.sin(x * 0.4) * Math.cos(z * 0.5 + 1) + random() - 0.5
         if (!spots.has(key)) spots.set(key, [])
         spots.get(key)!.push({ x, z, colour: new THREE.Color(1, 1, 1).lerp(new THREE.Color(tone > 0 ? 0xffd9a0 : 0xb8d08c), Math.min(1, Math.abs(tone) * 0.7)) })
@@ -113,7 +115,7 @@ export class TallGrass {
     }
   }
 
-  /** `movers` push the grass aside. The first one is the boy. */
+  /** `movers` push the grass aside. The first one is Aba. */
   update(eye: THREE.Vector3, movers: readonly (Point & { moving: boolean })[]) {
     this.uniforms.uEye.value.set(eye.x, eye.z)
     this.uniforms.uBends.value.forEach((bend, i) => {
