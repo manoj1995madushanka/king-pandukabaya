@@ -27,7 +27,8 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 | **Sena** | The foster-father's own son; not named in the chronicle | His name and character. In the game he can live |
 | **Datta, Sona and Mitta** | The herdsmen; not named or described in the chronicle | Their names and characters. Old Datta is Cittaraja's brother. He knows that his brother was killed for keeping a secret, but not that the secret was Aba |
 | **Pandula** | A rich brahmin who teaches him and pays for his first soldiers | |
-| **Canda** | Pandula's son, later the royal chaplain | |
+| **Canda** | Pandula's son, later the royal chaplain | He fights beside Aba at the mountain |
+| **Uttara, Gutta, Chuti and Bharana** | | The people of the three villages in Chapter 3: she who keeps the tank, a hunter, his small daughter, and a farmer |
 | **Suvannapali** | Daughter of his uncle Girikandasiva; leaves turn to gold at her touch | She chooses to join him. The chronicle only says he "took" her |
 | **Cetiya** | A yakkhini who takes the form of a white mare with red feet | |
 | **Abhaya** | Eldest uncle and king; he protected Citta and is spared | |
@@ -61,9 +62,17 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 
 ### 3. The Teacher (age 16)
 
-**Chronicle.** His mother sends money and a message: get him to safety. He goes to Pandula, who recognises him, teaches him, and gives him money to enrol 500 men. Another 700 join near Mount Kasa.
+**Chronicle.** When he is sixteen, the uncles find out about him again. His mother sends a thousand pieces of money and a message: get him to safety. His foster-father sends him to Pandula, with the money and a slave. Pandula asks whether he is Pandukabhaya, and says that he will be king for seventy years. He and his son Canda teach him, and he gives him a hundred thousand pieces of money for soldiers. When 500 men have joined, Pandula tells him to marry the woman in whose hands leaves turn to gold, and to make Canda his chaplain. The prince sets out and makes his name known. Another 700 men join near Mount Kasa.
 
-**Game.** Combat training and recruiting. Who follows you depends on how you treat the villages.
+**Game.** You say your name for the first time. You learn sword and bow. Then you have one afternoon to help three villages before the hunters come. Who stands beside you at the mountain depends on whom you helped.
+
+**Changed.** The chronicle has no fight in this part. The slave is left out.
+
+**Kept.** Pandula's question, the advice about the golden leaves, the money, the 500 and the 700, and that he makes his name known.
+
+**Invented.** The three villages, their people and what they need. The hunters on the road, and the fight at the foot of the mountain. That the captain is the first of his enemies to hear the name. The friend from the pond at the fire, and Datta's tune, played to its end.
+
+**Shown.** A man who is beaten gives up and runs away. The 1,200 men are camp fires on a dark mountain.
 
 ### 4. The Golden Leaves
 
