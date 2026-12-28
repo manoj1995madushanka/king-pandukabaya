@@ -12,7 +12,7 @@ import { approach } from './math'
 import type { Input, Player } from './player'
 import type { Point } from './world'
 
-export type ChapterId = 'pond' | 'herdsmen'
+export type ChapterId = 'pond' | 'herdsmen' | 'teacher'
 
 /** A chapter opens with painted panels and closes with an epilogue. Nothing moves in either. */
 export type SharedScene = 'prologue' | 'epilogue'
@@ -37,7 +37,10 @@ export type GameEvent =
   /** `blink` hides a jump of the camera. */
   | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' }
 
-export interface Marker extends Point { y: number; kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' }
+export interface Marker extends Point {
+  y: number
+  kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' | 'pot' | 'tank' | 'forest' | 'rice' | 'stone' | 'child' | 'mountain'
+}
 
 /** Everything shown over the picture, in ids and numbers. The screen finds the words. */
 export interface Hud {
@@ -124,7 +127,7 @@ export abstract class BaseChapter<State extends ChapterState, Moment extends str
     if (s.scene === 'prologue' || s.scene === 'epilogue') return
     if (s.caught) {
       s.caught += dt
-      if (s.caught > CAUGHT_SECONDS) this.retry()
+      if (s.caught > CAUGHT_SECONDS) this.recover()
       return
     }
     s.time += dt
@@ -151,11 +154,17 @@ export abstract class BaseChapter<State extends ChapterState, Moment extends str
   protected watch(visible: boolean, secondsToCatch: number, dt: number) {
     const s = this.state
     s.seen = approach(s.seen, visible ? 1 : 0, dt / (visible ? secondsToCatch : HIDE_SECONDS))
-    if (s.seen >= 1) {
-      s.caught = dt
-      this.emit({ type: 'caught' })
-    }
+    if (s.seen >= 1) this.goDark(dt)
   }
+
+  /** The picture goes dark. */
+  protected goDark(dt: number) {
+    this.state.caught = dt
+    this.emit({ type: 'caught' })
+  }
+
+  /** What follows after the picture has gone dark. */
+  protected recover() { this.retry() }
 
   private retry() {
     const retries = this.state.retries + 1

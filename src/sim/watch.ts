@@ -1,5 +1,5 @@
 /** People who search, and their dogs: what they hear, see and smell. Where they walk is up to each chapter. */
-import { distance, turnTowards } from './math'
+import { angleBetween, distance, turnTowards } from './math'
 import type { Walker } from './walker'
 import { type Point, pushOut, type World } from './world'
 
@@ -13,7 +13,7 @@ const HALF_CONE = (50 * Math.PI) / 180
 const TWO_ARE_LOUDER = 2
 const TURN = 3, CHECK_SPEED = 1.8, CHECK_SECONDS = 5, PAUSE_SECONDS = 0.8
 
-/** The one who hides, with anybody who follows him. */
+/** The one who hides, with anybody who follows him. Nobody at all while he is out of the world, for example under water. */
 export interface Hunted { gait: Gait; low: boolean; at: readonly Point[] }
 
 export const noiseOf = ({ gait, at }: Hunted) => (gait === 'still' ? 0 : HEARD[gait] + (at.length > 1 ? TWO_ARE_LOUDER : 0))
@@ -22,8 +22,7 @@ export const noiseOf = ({ gait, at }: Hunted) => (gait === 'still' ? 0 : HEARD[g
 export function canSee(world: World, from: Point, gaze: number, p: Point, low: boolean): boolean {
   const reach = SEEN[world.inTallGrass(p.x, p.z) ? 'grass' : 'open'][low ? 'low' : 'tall']
   if (distance(from.x, from.z, p.x, p.z) >= reach) return false
-  const off = Math.atan2(p.x - from.x, p.z - from.z) - gaze
-  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < HALF_CONE
+  return angleBetween(Math.atan2(p.x - from.x, p.z - from.z), gaze) < HALF_CONE
 }
 
 export interface Watcher extends Walker {
@@ -55,10 +54,10 @@ export interface Noticed<Man extends Watcher> { seen: boolean; smelled: boolean;
 /** One moment of the search. `smellReach` is how far away the dogs smell him. */
 export function stepWatch<Man extends Watcher>(men: readonly Man[], orders: Orders<Man>, hunted: Hunted, smellReach: number, world: World, dt: number): Noticed<Man> {
   const noticed: Noticed<Man> = { seen: false, smelled: false, heardBy: [], growling: [] }
-  const noise = noiseOf(hunted), him = hunted.at[0]!
+  const noise = noiseOf(hunted), him = hunted.at[0]
   for (const m of men) {
     // A dog hears twice as well as a man.
-    if (distance(m.x, m.z, him.x, him.z) < noise * (m.dog ? 1 : 0.5)) {
+    if (him && distance(m.x, m.z, him.x, him.z) < noise * (m.dog ? 1 : 0.5)) {
       if (!m.heard) { m.left = CHECK_SECONDS; noticed.heardBy.push(m) }
       m.heard = { x: him.x, z: him.z }
     }

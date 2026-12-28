@@ -3,6 +3,7 @@ import type { ChapterId } from '../sim/chapter'
 
 export type Language = 'si' | 'en'
 export type Speaker = 'father' | 'aba' | 'sena' | 'sumana' | 'deva' | 'vela' | 'nanda' | 'captain' | 'light' | 'datta' | 'sona' | 'mitta'
+  | 'pandula' | 'canda' | 'uttara' | 'gutta' | 'chuti' | 'bharana' | 'man'
 export interface Line { speaker: Speaker; si: string; en: string }
 
 export const speakers: Record<Speaker, Record<Language, string>> = {
@@ -18,6 +19,13 @@ export const speakers: Record<Speaker, Record<Language, string>> = {
   datta: { si: 'දත්ත', en: 'Datta' },
   sona: { si: 'සෝන', en: 'Sona' },
   mitta: { si: 'මිත්ත', en: 'Mitta' },
+  pandula: { si: 'පණ්ඩුල', en: 'Pandula' },
+  canda: { si: 'චන්ද', en: 'Canda' },
+  uttara: { si: 'උත්තරා', en: 'Uttara' },
+  gutta: { si: 'ගුත්ත', en: 'Gutta' },
+  chuti: { si: 'චූටි', en: 'Chuti' },
+  bharana: { si: 'භරණ', en: 'Bharana' },
+  man: { si: 'මිනිහෙක්', en: 'A man' },
 }
 
 const line = (speaker: Speaker, si: string, en: string): Line => ({ speaker, si, en })
@@ -118,8 +126,75 @@ const herdsmen = {
   'father.knows': line('father', 'කියන්න ඕන නෑ, පුතේ. සේන ගැන මම දන්නවා.', 'You do not have to say it, son. I know about Sena.'),
 } satisfies Record<string, Line>
 
-export const lines = { ...pond, ...herdsmen }
+/** Whoever is asked first says it. */
+const HERE = ['අපි එනවා කිව්වනේ.', 'We said that we would come.'] as const
+const AT_FIRE = ['නුඹව තනියම යවයි කියලා හිතුවද, අබා?', 'Did you think we would let you go alone, Aba?'] as const
+
+const teacher = {
+  'pandula.come': line('pandula', 'එන්න, පුතේ. මගේ ළඟට එන්න.', 'Come in, son. Come closer.'),
+  'pandula.ask': line('pandula', 'නුඹේ මූණ මට හුරුයි. නුඹ පණ්ඩුකාභයද, පුතේ?', 'I know that face. Are you Pandukabhaya, my son?'),
+  'aba.name': line('aba', 'ඔව්. මම පණ්ඩුකාභය.', 'Yes. I am Pandukabhaya.'),
+  'pandula.king': line('pandula', 'එහෙනම් නුඹ දවසක රජ වෙනවා. ඒත් ඉස්සෙල්ලා ඉගෙන ගන්න ඕන.', 'Then one day you will be king. But first you have to learn.'),
+
+  'canda.guard': line('canda', 'මම චන්ද, එයාගේ පුතා. මම ලීය උස්සනකොට පහර වළක්වන්න.', 'I am Canda, his son. When I lift my stick, guard yourself.'),
+  'canda.answer': line('canda', 'හොඳයි! පහර වැළැක්කුවම මම ටිකකට අසරණයි. එතකොට ගහන්න!', 'Good! When you have stopped my blow, I am open for a moment. Strike then!'),
+  'canda.early': line('canda', 'ඉක්මන් වැඩියි! ඉස්සෙල්ලා මගේ පහර වළක්වන්න.', 'Too early! Stop my blow first.'),
+  'canda.bout': line('canda', 'දැන් ඇත්තටම. එන්න!', 'Now in earnest. Come on!'),
+  'canda.won': line('canda', 'ඇති, ඇති! නුඹ ඉක්මනට ඉගෙන ගන්නවා.', 'Enough, enough! You learn fast.'),
+  'canda.lost': line('canda', 'නැගිටින්න, අබා. මේක පුරුදු වෙන්න මට අවුරුදු ගාණක් ගියා.', 'Get up, Aba. It took me years to learn this.'),
+
+  'pandula.bow': line('pandula', 'දැන් දුන්න. ඇදලා තියාගෙන කළගෙඩිය දිහා බලන්න. ඊට පස්සේ අතාරින්න.', 'Now the bow. Draw it, look at the pot, and let go.'),
+  'pandula.swing': line('pandula', 'යුද්ධෙදි කවුරුත් එක තැන ඉන්නේ නෑ. අර පැද්දෙන එකට විදින්න.', 'In a war nobody stands still. Try the one that swings.'),
+  'pandula.arrow': line('pandula', 'ඊතලෙන් රිදවන්න ඕන නෑ. අඩි ළඟට විදින්න. ඊළඟ එක එන්නේ කොහෙටද කියලා එතකොට තේරෙනවා.', 'An arrow does not have to hurt. Let it land before his feet. Then he knows where the next one can go.'),
+
+  'pandula.money': line('pandula', 'මේ සල්ලි මිනිස්සු පන්සීයකට ඇති. ඔවුන් කාස කන්ද ළඟ නුඹ එනකම් ඉන්නවා.', 'This money is enough for five hundred men. They will wait for you at Mount Kasa.'),
+  'pandula.leaves': line('pandula', 'දවසක කෙල්ලෙක්ගේ අතේ කොළ රත්තරන් වෙයි. ඇයව බිසව කරගන්න. චන්දව පුරෝහිත කරගන්න.', 'One day leaves will turn to gold in a young woman\'s hands. Make her your queen, and Canda your chaplain.'),
+  'canda.ahead': line('canda', 'මම ඉස්සර වෙලා යනවා. ඉර බහින්න කලින් කන්දට එන්න, අබා!', 'I will go ahead. Be at the mountain before the sun goes down, Aba!'),
+
+  'uttara.need': line('uttara', 'කොල්ලෙක් ගැන අපි කිව්වේ නෑ කියලා, කුමාරවරුන්ගේ මිනිස්සු අපේ වැව වැහුවා.', 'We would not tell the princes\' men about a boy. So they closed our tank.'),
+  'uttara.stones': line('uttara', 'වතුර යට ගල් හතරක් තියෙනවා. ඒවා ගත්තොත් කුඹුරු බේරෙනවා.', 'Four stones lie under the water. Without them, our fields will live.'),
+  'uttara.thanks': line('uttara', 'වතුර එනවා! අද රෑ අපි නුඹ ළඟ ඉන්නවා.', 'The water is coming! Tonight we will stand beside you.'),
+  'uttara.here': line('uttara', ...HERE),
+  'gutta.need': line('gutta', 'මිනිස්සු ආවම මගේ පොඩි දුව කැලේට දිව්වා. චූටි තවම ආවේ නෑ!', 'When the men came, my little girl ran into the forest. Chuti has not come back!'),
+  'gutta.tracks': line('gutta', 'ඇය ගියේ අතනින්. නුඹට සලකුණු කියවන්න පුළුවන්ද?', 'She went in over there. Can you read tracks?'),
+  'aba.small1': line('aba', 'පුංචි අඩි සලකුණු. ඇය දුවලා.', 'Small feet. She was running.'),
+  'aba.small3': line('aba', 'මෙතන නැවතිලා, ආපහු හැරිලා බලලා.', 'Here she stopped and looked back.'),
+  'aba.small5': line('aba', 'ලොකු අඩි සලකුණුත් තියෙනවා. මිනිස්සු මෙතන ඇවිදිනවා.', 'Big footprints too. The men walk here.'),
+  'aba.small6': line('aba', 'මේවා හරිම අලුත්. ඇය ළඟම ඇති.', 'These are fresh. She must be very close.'),
+  'chuti.who': line('chuti', 'නුඹත් අර මිනිස්සුන්ගේ කෙනෙක්ද?', 'Are you one of those men?'),
+  'aba.chuti': line('aba', 'නෑ, චූටි. තාත්තා තමයි මාව එව්වේ. මගේ පිටිපස්සෙන් එන්න.', 'No, Chuti. Your father sent me. Stay behind me.'),
+  'chuti.father': line('chuti', 'තාත්තේ!', 'Father!'),
+  'gutta.thanks': line('gutta', 'මගේ දුව! අද රෑ මගේ දුන්නත් නුඹ එක්ක ඉන්නවා.', 'My girl! Tonight my bow is with you.'),
+  'gutta.here': line('gutta', ...HERE),
+  'bharana.need': line('bharana', 'උන් අපේ වී ඔක්කොම ගෙනියනවා. අපේ ළමයි මොනවද කන්නේ?', 'They are taking all our rice. What will our children eat?'),
+  'bharana.thanks': line('bharana', 'අපේ වී බේරුණා! මම ගොවියෙක් විතරයි. ඒත් මගේ අත් හයියයි.', 'Our rice is safe! I am only a farmer, but my arms are strong.'),
+  'bharana.here': line('bharana', ...HERE),
+
+  'man.there': line('man', 'අර බලපල්ලා! කඩුවක් තියෙන කොල්ලෙක්!', 'Look there! A boy with a sword!'),
+  'man.heard': line('man', 'මොකක්ද ඒ සද්දේ?', 'What was that noise?'),
+  'man.run': line('man', 'දුවපල්ලා! මේකා පොඩි එකෙක් නෙමෙයි!', 'Run! This is no child!'),
+  'man.gone': line('man', 'කොහෙද ඒකා ගියේ?', 'Where did he go?'),
+  'aba.wakes': line('aba', 'මම තාම මෙතන. ඒත් ඉර පහත් වෙලා.', 'I am still here. But the sun has moved.'),
+  'aba.sunset': line('aba', 'ඉර බහින්න ළඟයි. මම කන්දට යන්න ඕන.', 'The sun is going down. I have to get to the mountain.'),
+
+  'canda.behind': line('canda', 'අබා! උන් නුඹේ පස්සෙන් ඇවිත්!', 'Aba! They have followed you!'),
+  'canda.alone': line('canda', 'අපි දෙන්නා විතරයි. මගේ ළඟ ඉන්න.', 'There are only the two of us. Stay close to me.'),
+  'captain.boy': line('captain', 'අන්න ඒකා! අල්ලපල්ලා!', 'There he is! Take him!'),
+  'captain.house': line('captain', 'අපි එනවා කියලා ඒ ගෙදර කවුරුහරි දැනගෙන හිටියා. ඒ උඹ!', 'Somebody in that house knew that we were coming. It was you!'),
+  'captain.you': line('captain', 'මගේ කඩුව... කවුද උඹ?', 'My sword... Who are you?'),
+  'aba.all': line('aba', 'මම පණ්ඩුකාභය, චිත්තාගේ පුතා. ගිහින් කුමාරවරුන්ට කියන්න.', 'I am Pandukabhaya, the son of Citta. Go and tell the princes.'),
+  'captain.pond': line('captain', 'පොකුණේ හිටපු කොල්ලා... අවුරුදු නවයක්.', 'The boy from the pond... Nine years.'),
+
+  'sumana.fire': line('sumana', ...AT_FIRE),
+  'deva.fire': line('deva', ...AT_FIRE),
+  'vela.fire': line('vela', ...AT_FIRE),
+  'nanda.fire': line('nanda', 'පොකුණේ දවස මට තවම අමතක වෙලා නෑ, අබා.', 'I still have not forgotten the pond, Aba.'),
+  'canda.fires': line('canda', 'පන්සීයක් ආවේ තාත්තාගේ සල්ලි වලට. තව හත්සීයක් ආවේ නුඹේ නම ඇහිලා.', 'Five hundred came for my father\'s money. Seven hundred more came when they heard your name.'),
+  'aba.tune': line('aba', 'දත්ත සීයාගේ බටනලාව. මේ පාර මම ඉවර වෙනකම්ම වයනවා.', 'Old Datta\'s flute. This time I will play it to the end.'),
+} satisfies Record<string, Line>
+
+export const lines = { ...pond, ...herdsmen, ...teacher }
 /** The lines that were written for each chapter. */
-export const chapterLines: Record<ChapterId, readonly Line[]> = { pond: Object.values(pond), herdsmen: Object.values(herdsmen) }
+export const chapterLines: Record<ChapterId, readonly Line[]> = { pond: Object.values(pond), herdsmen: Object.values(herdsmen), teacher: Object.values(teacher) }
 
 export type LineId = keyof typeof lines

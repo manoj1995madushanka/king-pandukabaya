@@ -37,6 +37,19 @@ export type PondMoment = 'pod' | 'light' | 'cloth' | 'warned' | 'enter' | 'leave
 /** Which friends escaped, and whether the men found his cloth. */
 export interface PondResult { saved: FriendName[]; clothKept: boolean }
 
+/** Later chapters use this when nobody has played this one here. */
+const NO_POND: PondResult = { saved: ['sumana', 'vela'], clothKept: true }
+
+/** Reads how this chapter ended. Nothing stored, or damaged data, gives a fixed result. */
+export function readPondResult(json: string | null): PondResult {
+  try {
+    const { saved, clothKept } = JSON.parse(json ?? '') as PondResult
+    const known = FRIEND_SPOTS.map(f => f.name)
+    if (Array.isArray(saved) && saved.every(name => known.includes(name)) && typeof clothKept === 'boolean') return { saved: known.filter(name => saved.includes(name)), clothKept }
+  } catch { /* use the fixed result */ }
+  return structuredClone(NO_POND)
+}
+
 export interface PondState extends ChapterState {
   scene: PondScene
   cloth: 'worn' | 'ground'

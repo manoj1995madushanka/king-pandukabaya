@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { chapterAfter, chapterInfo, chapters, suggested } from '../src/chapters'
+import type { ChapterId } from '../src/sim/chapter'
 import { HerdsmenChapter, type HerdsmenState } from '../src/sim/herdsmen/rules'
 
-const stored = (results: Partial<Record<'pond' | 'herdsmen', string>>) => (id: 'pond' | 'herdsmen') => results[id] ?? null
+const stored = (results: Partial<Record<ChapterId, string>>) => (id: ChapterId) => results[id] ?? null
 const POND = '{"saved":["deva"],"clothKept":false}'
 
 describe('the list of chapters', () => {

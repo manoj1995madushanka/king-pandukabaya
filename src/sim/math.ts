@@ -30,9 +30,18 @@ export const turnTowards = (from: number, to: number, step: number) => {
 }
 
 /** Small repeatable random number generator, so the forest is the same every time. */
-export const seededRandom = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0
+export const seededRandom = (seed: number) => {
+  const state = { seed }
+  return () => roll(state)
+}
+
+/** The next random number from 0 to 1, for something that keeps its own seed and can be saved. */
+export function roll(state: { seed: number }): number {
+  const seed = (state.seed = (state.seed + 0x6d2b79f5) | 0)
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
+
+/** How far apart two directions are, from 0 to π. */
+export const angleBetween = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
