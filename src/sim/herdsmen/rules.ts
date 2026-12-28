@@ -35,6 +35,8 @@ const DEER_ALARM_SECONDS = 0.8, DEER_CALM_SECONDS = 2.5
 /** After this long without progress, a marker shows the way. */
 const HELP_AFTER = 12
 const FLUTE_STOPS_AFTER = 3
+/** Then nobody speaks for a moment, so that the player hears it. */
+const SILENCE = 1.5
 /** How long the screen says that it has stopped. */
 const FLUTE_SIGN_STAYS = 6
 /** Long enough to read what he answers. */
@@ -373,7 +375,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
         s.sena.with = 'aba'
         this.happen('sena')
         this.enter('wayHome')
-        this.say(s.told === 'feet' ? 'sena.sore' : 'sena.came', 'aba.follow')
+        this.say(s.told === 'feet' ? 'sena.sore' : 'sena.came')
         break
       case 'flute':
         s.ownFlute = true
@@ -477,12 +479,12 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
   }
 
   private stepWayHome(dt: number) {
-    const s = this.state, before = s.time - dt
-    if (before < FLUTE_STOPS_AFTER && s.time >= FLUTE_STOPS_AFTER) {
+    const s = this.state, now = (moment: number) => s.time - dt < moment && s.time >= moment
+    if (now(FLUTE_STOPS_AFTER)) {
       s.flute = false
       this.happen('fluteStops')
-      this.say('aba.stopped', 'light.back')
     }
+    if (now(FLUTE_STOPS_AFTER + SILENCE)) this.say('aba.stopped', ...(s.sena.with === 'aba' ? ['aba.follow' as const] : []), 'light.back')
     if (s.sena.with === 'aba') this.follow(s.sena, 1.5, dt)
     const gap = s.men.find(m => m.duty.kind === 'gap')!
     if (distance(gap.x, gap.z, s.player.x, s.player.z) < 17) this.sayOnce('light.gap')

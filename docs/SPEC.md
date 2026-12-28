@@ -25,7 +25,8 @@ The story is in [STORY.md](STORY.md).
 | Tests | Vitest | Runs the game rules without a browser |
 | Physics | Our own: ground height plus simple round obstacles | The game needs walking and swimming, not tumbling crates |
 | Models | Built in code | No licence questions, tiny download, one consistent style |
-| Sound | Made in code with Web Audio | Same reasons; recorded voices can come later |
+| Sound | Made in code with Web Audio | Same reasons |
+| Voice | Sinhala texts are read by a computer voice, recorded beforehand on our own computer | Nobody has to act yet, and no service or account is needed. See "The voice" below |
 | Saving | Browser local storage | No server, no accounts |
 
 ### How the code is split
@@ -39,6 +40,16 @@ src/
   text/     Every line, in Sinhala and English.
   main.ts   Connects the parts.
 ```
+
+### The voice
+
+One woman's voice reads every Sinhala text of the story: the opening panels, what people say, and the endings. Aba's answers to Sena are not read, because the player has just read them on the button. Menus, goals and hints are not read. English has no voice yet.
+
+- `npm run voice` records whatever is new or has changed, and a test fails when that was forgotten. A recording belongs to the exact text it says, so a changed text is silent instead of wrong.
+- The voice is Sanuki, made by Dialog Axiata and the University of Moratuwa. `tools/voice/record.py` can also use Nipunika.
+- A line stays on screen until the voice has finished. When something new happens, the voice gets at most 2.2 more seconds.
+- Recordings are fetched while the opening panels are shown. They are not part of the first download (0.7 MB for Chapter 1 and 1.1 MB for Chapter 2), and nothing is fetched while the sound is off.
+- To use a real person later, put their recording in place of the file with the same name in `src/audio/voice/si/`, and its length in `si.json`.
 
 **The rule that matters most:** `sim/` never imports from the other folders. The sim takes player input and a time step and returns the new state. A test can then play a whole chapter in milliseconds.
 
@@ -218,7 +229,7 @@ All three ways of telling him break the promise, and cost the same in Chapter 3.
 
 **Reaching Sena.** Get within 2.4 m and press Act. A thin line of smoke from the fire pot, and a marker, show where he is. The bar from Chapter 1's warning shows how much time is left.
 
-**The flute.** Datta plays one tune, over and over. It can be heard in the whole pasture, softly from the house and clearly near the camp, and it comes from the side where he sits. A sign under the pause button shows the same thing for people who play without sound. Scene 8 starts the tune again from its first note, so that it always stops at the same place, in the middle of a note. After that there are no drums and no dogs for 6 seconds.
+**The flute.** Datta plays one tune, over and over. It can be heard in the whole pasture, softly from the house and clearly near the camp, and it comes from the side where he sits. A sign under the pause button shows the same thing for people who play without sound. Scene 8 starts the tune again from its first note, so that it always stops at the same place, in the middle of a note. After that there are no drums and no dogs for 6 seconds, and nobody speaks for the first second and a half.
 
 **Running out of time.** This is not being caught. Sena walks into the camp, scene 8 begins, and he is lost for good.
 
@@ -421,7 +432,7 @@ What Chapter 2 already promises for chapters 3, 6 and 7 is in section 6, under "
 
 ## 8. Out of scope for now
 
-Multiplayer, accounts, payments, a phone app, recorded voices, and realistic graphics.
+Multiplayer, accounts, payments, a phone app, voice actors, and realistic graphics.
 
 ## 9. Risks
 
@@ -432,4 +443,5 @@ Multiplayer, accounts, payments, a phone app, recorded voices, and realistic gra
 | Losing Sena feels like a trick | The signs are there to be seen, the game never says the path is safe, and we ask the play testers |
 | Models made in code can look crude | Lean on colour, outline and light; replace single models later if needed |
 | The Sinhala may sound unnatural | A native speaker reviews `src/text/` before release |
+| The computer voice has little feeling, and one voice speaks for everybody | The subtitles always name who speaks. Recordings by real people can replace it one line at a time |
 | Slow phones | Fewer trees, thinner tall grass and no shadows on small screens. The rules for grass stay the same |

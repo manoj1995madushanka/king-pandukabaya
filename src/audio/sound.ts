@@ -1,8 +1,9 @@
-/** All sound is made here, from noise and simple tones. Nothing is downloaded. */
+/** All sound is made here, from noise and simple tones. Only the voice is recorded. */
 import type { Air } from './chapter-sound'
 import { Instruments } from './instruments'
 import { bark, type Ears, Source, type SourceName } from './sources'
 import { DATTAS_TUNE } from './tunes'
+import { Voice } from './voice'
 
 /** `day` and `dusk` have music of their own. `pasture` and `evening` are the same without it. */
 export type Place = 'day' | 'dusk' | 'tree' | 'quiet' | 'pasture' | 'evening'
@@ -11,6 +12,7 @@ const FLUTE = [0, 2, 3, 7, 9, 12]
 const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds']
 
 export class Sound {
+  readonly voice = new Voice()
   private play: Instruments | null = null
   private world!: GainNode
   private muffle!: BiquadFilterNode
@@ -42,6 +44,7 @@ export class Sound {
     this.world = c.createGain()
     this.world.connect(this.muffle).connect(this.master)
     this.play = new Instruments(c)
+    this.voice.connect(this.master)
     // Wind in the leaves, and water against the bank.
     this.play.wind(this.world, 520, 0.5, 0.028, 0.11)
     this.play.wind(this.world, 260, 0.9, 0.035, 0.23)

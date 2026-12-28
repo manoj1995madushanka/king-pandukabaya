@@ -5,6 +5,7 @@ import { pondSound } from './audio/pond'
 import type { Chapter, ChapterId, Save } from './sim/chapter'
 import { HerdsmenChapter, isHerdsmenState, readPondResult } from './sim/herdsmen/rules'
 import { isPondState, PondChapter } from './sim/pond/rules'
+import { chapterLines, type Line } from './text/lines'
 import type { TextId } from './text/ui'
 import type { ChapterPages } from './ui/chapter-pages'
 import { herdsmenPages } from './ui/herdsmen'
@@ -23,6 +24,8 @@ export interface ChapterInfo {
   accepts(state: unknown): boolean
   pages: ChapterPages
   sound: ChapterSound
+  /** What its people say. */
+  lines: readonly Line[]
   /** Loaded only when the chapter is opened. `rich` is for machines that can draw more. */
   scenery(rich: boolean): Promise<Scenery>
 }
@@ -30,11 +33,11 @@ export interface ChapterInfo {
 export const chapters: readonly ChapterInfo[] = [
   {
     id: 'pond', title: 'chapter', start: save => new PondChapter(save), accepts: isPondState,
-    pages: pondPages, sound: pondSound, scenery: async rich => new (await import('./view/pond/scenery')).PondScenery(rich),
+    pages: pondPages, sound: pondSound, lines: chapterLines.pond, scenery: async rich => new (await import('./view/pond/scenery')).PondScenery(rich),
   },
   {
     id: 'herdsmen', title: 'chapter2', start: (save, results) => new HerdsmenChapter(save, readPondResult(results('pond'))), accepts: isHerdsmenState,
-    pages: herdsmenPages, sound: herdsmenSound, scenery: async rich => new (await import('./view/herdsmen/scenery')).HerdsmenScenery(rich),
+    pages: herdsmenPages, sound: herdsmenSound, lines: chapterLines.herdsmen, scenery: async rich => new (await import('./view/herdsmen/scenery')).HerdsmenScenery(rich),
   },
 ]
 

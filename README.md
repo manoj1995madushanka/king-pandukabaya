@@ -32,9 +32,12 @@ npm install
 npm run dev      # then open the address it prints
 npm test         # plays both chapters without a browser
 npm run build    # makes the finished game in dist/
+npm run voice    # records new or changed Sinhala texts (needs uv and ffmpeg)
 ```
 
 Walk with W A S D, look by dragging the mouse, run with Shift, act with E. Hold Space to dive, or to stay low in the grass. When somebody asks you something, answer with 1 or 2. It also works with touch.
+
+The story is read aloud in Sinhala. In English it is only written.
 
 Chapter 2 remembers how Chapter 1 ended, but either one can be started from the title page.
 
@@ -48,4 +51,5 @@ Chapter 2 remembers how Chapter 1 ended, but either one can be started from the 
 - Story: the *Mahavamsa*, chapters 9 and 10
 - Fonts: [Abhaya Libre](https://github.com/mooniak/abhaya-libre-font) and [Yaldevi](https://github.com/mooniak/yaldevi-font) by Mooniak, SIL Open Font License
 - 3D: [Three.js](https://threejs.org), MIT License
-- All models, paintings and sounds are made by the code in this repository
+- Voice: made with [SinhalaVITS-TTS-F2](https://huggingface.co/dialoglk/SinhalaVITS-TTS-F2) by Dialog Axiata PLC and the Dialog - University of Moratuwa Research Lab, voice of Sanuki Bentharage, Mozilla Public License 2.0
+- All models, paintings and other sounds are made by the code in this repository
