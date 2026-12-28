@@ -1,5 +1,5 @@
 /** Chapter 1: The Pond. All of its rules, with no graphics. */
-import { BaseChapter, type ChapterState, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
+import { BaseChapter, type ChapterState, emptyHud, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
 import { clamp, distance, lerp } from '../math'
 import { type Body, type Input, isUnderWater, stepPlayer } from '../player'
 import { walk, type Walker } from '../walker'
@@ -104,9 +104,8 @@ export class PondChapter extends BaseChapter<PondState, PondMoment> {
   get hud(): Hud {
     const s = this.state, p = s.player, { goal = null, count = null, hint = null } = this.goal
     return {
-      goal, count, hint, prompt: this.prompt,
-      down: p.place === 'land' ? null : 'diveLabel', choice: null,
-      flute: null,
+      ...emptyHud, goal, count, hint, prompt: this.prompt,
+      down: p.place === 'land' ? null : 'diveLabel',
       breath: p.place !== 'land' && (p.breath < 0.995 || isUnderWater(p, BOY)) ? p.breath : null,
       clock: s.scene === 'warning' && s.countdown > 0 ? { text: 'coming', left: s.countdown / WARNING_SECONDS, low: s.countdown < 17 } : null,
       noticed: s.seen > 0.02 && !s.caught ? { text: 'seen', level: s.seen } : null,

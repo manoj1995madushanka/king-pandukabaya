@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readSave } from '../../src/chapters'
 import type { GameEvent } from '../../src/sim/chapter'
+import { noInput } from '../../src/sim/player'
 import { PondChapter } from '../../src/sim/pond/rules'
 import { heightAt } from '../../src/sim/pond/world'
 import { Bot, DT } from './bot'
@@ -114,7 +115,7 @@ describe('Chapter 1', () => {
       const chapter = new PondChapter()
       chapter.begin()
       const from = { ...chapter.state.player }
-      for (let t = 0; t < 2; t += dt) chapter.step({ moveX: -0.6, moveZ: -0.2, run: true, down: false, act: false }, dt)
+      for (let t = 0; t < 2; t += dt) chapter.step({ ...noInput(), moveX: -0.6, moveZ: -0.2, run: true }, dt)
       expect(Math.hypot(chapter.state.player.x - from.x, chapter.state.player.z - from.z)).toBeCloseTo(5.9, 0)
     }
     expect(DT).toBeLessThan(0.02)

@@ -3,8 +3,8 @@ import type { Player } from '../sim/player'
 import { type Hollow, WATER_Y, type World } from '../sim/world'
 import { clamp, distance, lerp, turnTowards } from './util'
 
-/** How to look at the player: the height of his eyes over his feet, and from how far. */
-export interface Shot { eye: number; far: number; under: boolean }
+/** How to look at the player: the height of his eyes over his feet, from how far, and how far past his right side. */
+export interface Shot { eye: number; far: number; under: boolean; side?: number }
 
 export class FollowCamera {
   readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 620)
@@ -44,7 +44,7 @@ export class FollowCamera {
   /** Somebody else has moved the camera. Next time, start afresh behind the player. */
   letGo() { this.started = false }
 
-  follow(p: Player, { eye, far, under }: Shot, dt: number) {
+  follow(p: Player, { eye, far, under, side = 0 }: Shot, dt: number) {
     const { hollow, blocksView, heightAt } = this.world
     if (p.place === 'hollow' && hollow) return this.insideHollow(p, hollow, dt)
     this.restSeconds += dt
@@ -56,7 +56,7 @@ export class FollowCamera {
       if (off < 2.3) this.yaw = turnTowards(this.yaw, p.heading, dt * 0.85 * Math.min(1, off))
       this.pitch = lerp(this.pitch, under ? 0.3 : 0.24, dt * 0.6)
     }
-    const goal = new THREE.Vector3(p.x, p.y + eye, p.z)
+    const goal = new THREE.Vector3(p.x - Math.cos(this.yaw) * side, p.y + eye, p.z + Math.sin(this.yaw) * side)
     if (!this.started || this.focus.distanceTo(goal) > 6) { this.focus.copy(goal); this.started = true }
     else this.focus.lerp(goal, 1 - Math.exp(-dt * 9))
 

@@ -95,7 +95,7 @@ export class Controls {
     const input: Input = {
       moveX: Math.sin(yaw) * ahead - Math.cos(yaw) * side,
       moveZ: Math.cos(yaw) * ahead + Math.sin(yaw) * side,
-      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, choose: this.chosen,
+      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, hold: held('KeyE'), aim: yaw, choose: this.chosen,
     }
     this.actPressed = false
     this.chosen = undefined

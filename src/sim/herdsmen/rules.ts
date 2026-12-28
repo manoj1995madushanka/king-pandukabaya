@@ -1,13 +1,14 @@
 /** Chapter 2: The Herdsmen. All of its rules, with no graphics. */
 import type { LineId } from '../../text/lines'
-import { BaseChapter, type ChapterState, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
+import { BaseChapter, type ChapterState, emptyHud, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
 import { approach, clamp, distance, turnTowards } from '../math'
 import { type Body, type Input, noInput, stepPlayer } from '../player'
 import type { PondResult } from '../pond/rules'
 import { FRIEND_SPOTS, type FriendName } from '../pond/world'
 import { walk, type Walker } from '../walker'
+import { canSee, type Gait, type Hunted, noiseOf } from '../watch'
 import type { Point } from '../world'
-import { canSee, type Gait, type Hunted, type Man, menComingBack, menGoingOut, noiseOf, stepMen } from './men'
+import { type Man, menComingBack, menGoingOut, stepMen } from './men'
 import { alongPath, CAMP, DATTA, DEER_TRAILS, FLUTE, FORD, FRIEND_SPOT, heightAt, herdsmenWorld, HOUSE, PATH_LENGTH, pathProgress, RING, SENA_WALKS, SIGNS, SONA, SPLIT_ROCK } from './world'
 
 export type HerdsmenScene = SharedScene | 'herd' | 'tracks' | 'deer' | 'fire' | 'choice' | 'flute' | 'wayHome' | 'cattle'
@@ -169,7 +170,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
   get hud(): Hud {
     const s = this.state, left = this.secondsLeft, { goal = null, count = null, hint = null } = this.goal
     return {
-      goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel', breath: null,
+      ...emptyHud, goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel',
       choice: this.asking ? ['aba.feet', `aba.${this.truth}`] : null,
       clock: left > 0 ? { text: 'senaTime', left: left / SENA_TIMES[s.told!].ring, low: left < 12 } : null,
       flute: this.flute, noticed: this.noticed, danger: Math.max(s.seen, s.men.some(m => m.heard) ? 0.2 : 0),
@@ -426,7 +427,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     const d = distance(deer.x, deer.z, p.x, p.z)
     if (d < NEAR_DEER) { this.chaseToSona(); return }
     // It hears like a dog, and it sees only while its head is up.
-    const notices = d < s.noise || (deer.mode === 'look' && canSee(deer, deer.heading, p, s.low))
+    const notices = d < s.noise || (deer.mode === 'look' && canSee(herdsmenWorld, deer, deer.heading, p, s.low))
     deer.alarm = approach(deer.alarm, notices ? 1 : 0, dt / (notices ? DEER_ALARM_SECONDS : DEER_CALM_SECONDS))
     if (deer.alarm < 1) return
     if (deer.rest + 1 >= DEER_TRAILS.length) { this.chaseToSona(); return }

@@ -24,6 +24,8 @@ export interface World {
   /** Pulls a point back when it has crossed the edge of the place. */
   keepInside(p: Point): void
   readonly hollow: Hollow | null
+  /** Whether this point is among grass as high as a man. */
+  inTallGrass(x: number, z: number): boolean
   /** The camera must not look out from inside these. */
   readonly blocksView: readonly Obstacle[]
 }

@@ -629,9 +629,9 @@ The chapter decides who is there, where they stand and what follows. The fight k
 Each step is finished when its checks pass. Every step is a separate commit. As before, building does not wait for the open play tests of Chapters 1 and 2.
 
 **Step 1. Room for fights**
-- [ ] `watch.ts` is taken out of Chapter 2. All tests still pass; only names and imports in them may change
-- [ ] Chapter 2 looks and plays the same in a real browser, with no errors in the console
-- [ ] `Input`, `Hud` and `Shot` have their new parts, and Chapters 1 and 2 do not use them
+- [x] `watch.ts` is taken out of Chapter 2. All tests still pass; only names and imports in them may change
+- [x] Chapter 2 looks and plays the same in a real browser, with no errors in the console (the old and the new build got the same recorded inputs, in both chapters: every compared state and picture is identical)
+- [x] `Input`, `Hud` and `Shot` have their new parts, and Chapters 1 and 2 do not use them
 
 **Step 2. Rules (`sim/fight.ts`, `sim/teacher/`)**
 - [ ] Fights: a test for every row in the tables above

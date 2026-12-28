@@ -49,7 +49,8 @@ export interface Hud {
   prompt: { text: TextId; who?: Speaker } | null
   /** Answers to pick from. Nothing else happens until one is picked. */
   choice: readonly [LineId, LineId] | null
-  /** The name of the Down button on touch screens, when it is of use. */
+  /** The names of the Act and Down buttons on touch screens, when they are of use. Act needs one only when there is no prompt. */
+  act: TextId | null
   down: TextId | null
   /** From 0 to 1. Null when it does not matter. */
   breath: number | null
@@ -57,12 +58,24 @@ export interface Hud {
   clock: { text: TextId; left: number; low: boolean } | null
   /** The flute that he hears, from 0 to 1. Zero: it has just stopped. Null: there is none. */
   flute: { level: number } | null
+  /** How firmly he still stands in a fight, from 0 to 1. Null when he is not in one. */
+  footing: number | null
+  /** How far the bow is drawn, from 0 to 1. Null when he is not aiming. */
+  bow: number | null
   /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
   noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */
   danger: number
+  /** What is written over the dark picture when he has been caught. */
+  caught: TextId
   /** Where to go. */
   markers: Marker[]
+}
+
+/** Nothing over the picture. A chapter adds what it needs. */
+export const emptyHud: Readonly<Hud> = {
+  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null,
+  noticed: null, danger: 0, caught: 'caught', markers: [],
 }
 
 export interface Save { version: 2; chapter: ChapterId; state: ChapterState }

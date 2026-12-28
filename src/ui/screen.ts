@@ -158,7 +158,6 @@ export class Screen {
     }
     page.querySelector<HTMLElement>('button.main')?.focus({ preventScroll: true })
     this.parts.breathText!.textContent = this.t('breath')
-    this.parts.caughtText!.textContent = this.t('caught')
     this.parts.pauseButton!.setAttribute('aria-label', this.t('pauseLabel'))
   }
 
@@ -210,6 +209,7 @@ export class Screen {
     if (noticed) set('seenText', this.t(noticed.text))
     this.parts.danger!.style.opacity = String(hud.danger)
     this.parts.caught!.classList.toggle('on', state.caught > 0)
+    set('caughtText', this.t(hud.caught))
 
     this.showPrompt(hud.prompt)
     this.showChoice(hud.choice)
