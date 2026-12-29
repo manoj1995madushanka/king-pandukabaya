@@ -662,9 +662,9 @@ Each step is finished when its checks pass. Every step is a separate commit. As 
 - [x] The sun really sinks during scene 5. Then dusk with torches, and night with fires
 
 **Step 4. People**
-- [ ] Aba at sixteen, Pandula, Canda, Uttara, Gutta, Chuti, Bharana, and the men with swords and spears
-- [ ] Every blow can be seen coming. It is clear at a glance who attacks next, who is open, and who has given up
-- [ ] Nobody is ever shown being hurt
+- [x] Aba at sixteen, Pandula, Canda, Uttara, Gutta, Chuti, Bharana, and the men with swords and spears
+- [x] Every blow can be seen coming. It is clear at a glance who attacks next, who is open, and who has given up
+- [x] Nobody is ever shown being hurt
 
 **Step 5. Story on screen (`ui/`, `text/`)**
 - [ ] Opening panels in all versions, footing, the sun, the bow's ring, buttons that say what they do now, and all endings

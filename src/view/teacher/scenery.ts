@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { DRAW, isOn } from '../../sim/fight'
 import { isUnderWater } from '../../sim/player'
-import { dayOf, GROWN, type TeacherScene, type TeacherState, trackToRead } from '../../sim/teacher/rules'
+import { dayOf, GROWN, type TeacherMoment, type TeacherScene, type TeacherState, trackToRead } from '../../sim/teacher/rules'
 import { CHUTI, FIRES, heightAt, inTallGrass, TALL_GRASS, teacherWorld, TRACKS } from '../../sim/teacher/world'
 import type { GameEvent } from '../../sim/chapter'
 import type { Point } from '../../sim/world'
@@ -14,6 +14,7 @@ import { between, type Mood, type MoodColours, moods } from '../sky'
 import { GrassFrame, TallGrass } from '../tall-grass'
 import { distance, distanceTo, lerp, smoothstep } from '../util'
 import { makeRoadGround } from './ground'
+import { People } from './people'
 import { makePlants } from './plants'
 import { CampFires, FarFires, FarMountain, Fields, makeTankWater, makeYard, Pots, RiceVillage, smallPrints, Torches, Villages } from './props'
 
@@ -42,7 +43,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
   private readonly lens: Required<Shot> = { eye: 1.4, far: 4.9, side: 0, under: false }
   private readonly fireColour = new THREE.Color(0xffa04e)
   private readonly underColour = new THREE.Color(0x2a6f68)
-  private movers: (Point & { moving: boolean })[] = []
+  private readonly people = new People()
   private hidden = 0
   private dt = 0
   private rippleWait = 0
@@ -54,7 +55,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
     this.grass = new TallGrass({ world: teacherWorld, patches: TALL_GRASS, isTrodden: (x, z) => TRACKS.some(t => distanceTo(x, z, t) < 0.8) || distanceTo(x, z, CHUTI) < 1.2 }, rich ? 3.6 : 1.7)
     this.group.add(
       makeRoadGround(rich), makePlants(rich), makeYard(), this.mountain.mesh, this.grass.group, this.frame.group, this.pots.group, this.villages.group, this.rice.group,
-      this.tracks.group, this.fields.group, this.water.mesh, this.farFires.mesh, this.torches.group, this.campFires.group, this.ring.mesh)
+      this.tracks.group, this.fields.group, this.water.mesh, this.farFires.mesh, this.torches.group, this.campFires.group, this.people.group, this.ring.mesh)
   }
 
   mood(s: TeacherState) {
@@ -72,7 +73,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
     // Past his shoulder, so that he does not stand in front of what he aims at.
     if (fight.stance === 'draw') return shot(1.6, lerp(3.2, 2.5, Math.min(1, fight.time / DRAW)), 0.62)
     if (s.tune !== null) return shot(0.95, 5.2)
-    if (isOn(fight)) return shot(1.55, 5.9)
+    if (isOn(fight)) return shot(1.75, 5.5, 0.8)
     return s.low ? shot(1.25, 4) : shot(1.5, 5)
   }
 
@@ -84,7 +85,9 @@ export class TeacherScenery implements Scenery<TeacherState> {
 
   react(event: GameEvent, s: TeacherState) {
     if (event.type === 'scene' || event.type === 'retry' || event.type === 'blink') this.jump = true
-    if (event.type === 'moment' && event.name === 'stone') this.water.ripple(s.player.x, s.player.z, 1.4)
+    if (event.type !== 'moment') return
+    this.people.react(event.name as TeacherMoment, s)
+    if (event.name === 'stone') this.water.ripple(s.player.x, s.player.z, 1.4)
   }
 
   update(s: TeacherState, dt: number, title: boolean, mood: MoodColours) {
@@ -106,7 +109,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
 
     const men = s.fight.men.filter(m => m.mode !== 'gone' && distance(m.x, m.z, p.x, p.z) < 26)
     this.ring.update(p, s.noise, !title && s.scene === 'road' && men.some(m => m.mode === 'calm'), men.some(m => m.heard && m.mode === 'calm'), dt)
-    this.movers = title ? [] : [{ x: p.x, z: p.z, moving }, ...(s.chuti.with === 'aba' ? [s.chuti] : []), ...men]
+    this.people.update(s, dt, title)
     this.hidden = !title && s.low && inTallGrass(p.x, p.z) ? 1 : 0
 
     this.rippleWait -= dt
@@ -127,18 +130,18 @@ export class TeacherScenery implements Scenery<TeacherState> {
     this.mountain.light(mood, fog)
     this.water.light(mood, fog)
     this.fields.water.light(mood, fog)
-    this.grass.update(camera.position, this.movers)
+    this.grass.update(camera.position, this.people.movers)
     this.frame.update(camera, this.hidden, mood, this.dt)
   }
 
   /** Beside a camp fire, the light on people comes from there and not from the moon. */
   private warm(p: Point, sun: THREE.DirectionalLight) {
-    const fire = FIRES.reduce((a, b) => (distanceTo(p.x, p.z, a) < distanceTo(p.x, p.z, b) ? a : b)), near = smoothstep(11, 4, distanceTo(p.x, p.z, fire))
+    const fire = FIRES.reduce((a, b) => (distanceTo(p.x, p.z, a) < distanceTo(p.x, p.z, b) ? a : b)), near = 0.8 * smoothstep(11, 4, distanceTo(p.x, p.z, fire))
     if (near <= 0) return
     const from = new THREE.Vector3(fire.x - p.x, 0, fire.z - p.z)
     from.setLength(Math.max(0.001, 26 * Math.min(1, from.length()))).setY(17)
     sun.color.lerp(this.fireColour, near)
-    sun.intensity = lerp(sun.intensity, 2.1 + 0.12 * Math.sin(clock.value * 11), near)
+    sun.intensity = lerp(sun.intensity, 1.9 + 0.12 * Math.sin(clock.value * 11), near)
     sun.position.sub(sun.target.position).lerp(from, near).add(sun.target.position)
   }
 }

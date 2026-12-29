@@ -45,3 +45,64 @@ export function makeFlute(): THREE.Group {
   for (let i = 0; i < 5; i++) parts.push(tint(new THREE.SphereGeometry(0.007, 5, 4).translate(-0.02 + i * 0.045 - 0.12, 0.016, 0), INK))
   return inked(mergeGeometries(parts), painted(), 0.007)
 }
+
+// Weapons. They are modelled from the hand along z, for `Person.arm`.
+
+/** A straight blade that is widest before its point. A wooden one is for learning. */
+export function makeSword(wooden = false): THREE.Group {
+  const long = wooden ? 0.82 : 0.8, blade = new THREE.BoxGeometry(wooden ? 0.03 : 0.016, 0.06, long, 1, 1, 10).translate(0, 0, long / 2 + 0.08), p = blade.attributes.position!
+  for (let i = 0; i < p.count; i++) {
+    const t = (p.getZ(i) - 0.08) / long, wide = t > 0.82 ? 1.25 * (1 - (t - 0.82) / 0.18) + 0.02 : 0.8 + 0.45 * Math.sin((t / 0.82) * Math.PI * 0.5) ** 2
+    p.setY(i, p.getY(i) * wide)
+  }
+  const parts = [
+    tint(blade, wooden ? 0xdcb478 : 0xefeadb, wooden ? 0xa47844 : 0xa7a598),
+    tint(new THREE.CylinderGeometry(0.019, 0.019, 0.17, 7).rotateX(Math.PI / 2), wooden ? 0x9a6a3c : 0x6b2418),
+    tint(new THREE.BoxGeometry(0.05, 0.15, 0.03).translate(0, 0, 0.09), wooden ? 0xb98a55 : pigment.gold), tint(new THREE.SphereGeometry(0.03, 7, 6).translate(0, 0, -0.09), wooden ? 0xb98a55 : pigment.gold),
+  ]
+  return inked(mergeGeometries(parts.map(g => { g.deleteAttribute('uv'); return g })), painted(), 0.009)
+}
+
+/** A spear or a staff, held at the height of his hip. */
+export function inFist(pole: THREE.Object3D, height: number): THREE.Object3D {
+  const holder = new THREE.Group()
+  pole.rotation.x = Math.PI / 2
+  pole.position.z = -height * 0.56
+  holder.add(pole)
+  return holder
+}
+
+/** An arrow along z, with its point at 0. */
+export function makeArrow(): THREE.Group {
+  const feathers = [0, 1, 2].map(i => tint(new THREE.PlaneGeometry(0.05, 0.16).rotateX(Math.PI / 2).translate(0.026, 0, -0.72).rotateZ(i * 2.1), 0xf3e2b8, 0xc23b22))
+  return inked(mergeGeometries([tint(limb(v(0, 0, -0.82), v(0, 0, -0.08), 0.009, 0.009, 0, 5, 1), 0xd2a868), tint(new THREE.ConeGeometry(0.022, 0.1, 5).rotateX(Math.PI / 2).translate(0, 0, -0.05), 0x5f5a52), ...feathers]), paint({ vertexColors: true, side: THREE.DoubleSide }), 0.006)
+}
+
+/** A bow in his left hand. The string and the arrow follow his right hand. */
+export class DrawnBow {
+  readonly group = new THREE.Group()
+  private readonly string: THREE.Mesh[]
+  private readonly arrow = makeArrow()
+
+  constructor(hand: number) {
+    // The arm points forward, so that forward is -y here, and up is z.
+    const curve = new THREE.CatmullRomCurve3([-0.66, -0.5, -0.25, 0, 0.25, 0.5, 0.66].map(z => v(0, 0.24 * (z / 0.66) ** 2 - 0.05 * Math.abs(z / 0.66) ** 6, z)))
+    this.group.add(inked(tint(new THREE.TubeGeometry(curve, 20, 0.017, 6), 0x8a5230, 0x5b3220), painted(), 0.008))
+    this.string = [0, 1].map(() => new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 1, 4).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xf6ead0 })))
+    this.arrow.rotation.x = Math.PI / 2
+    this.group.add(...this.string, this.arrow)
+    this.group.position.y = -hand
+  }
+
+  /** From 0 to 1. */
+  update(pull: number) {
+    const back = 0.19 + 0.38 * pull
+    this.string.forEach((s, i) => {
+      const tip = v(0, 0.19, i ? -0.66 : 0.66), to = v(0, back, 0).sub(tip)
+      s.position.copy(tip)
+      s.scale.y = to.length()
+      s.quaternion.setFromUnitVectors(v(0, 1, 0), to.normalize())
+    })
+    this.arrow.position.y = back - 0.82
+  }
+}

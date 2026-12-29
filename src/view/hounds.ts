@@ -19,7 +19,8 @@ export class Hounds {
     this.group.add(...this.dogs.flatMap(d => [d.animal.group, d.rope]), ...this.marks)
   }
 
-  update<Man extends Watcher>(men: readonly Man[], gone: (m: Man) => boolean, aba: Point, dt: number) {
+  /** While his man fights, a dog stays behind him. It never bites. */
+  update<Man extends Watcher>(men: readonly Man[], gone: (m: Man) => boolean, aba: Point, dt: number, fights: (m: Man) => boolean = () => false) {
     const { heightAt } = this
     this.marks.forEach((mark, i) => {
       const m = men[i]
@@ -33,7 +34,7 @@ export class Hounds {
       const m = leading[i], visible = !!m && !gone(m)
       animal.group.visible = rope.visible = visible
       if (!visible) return
-      const upset = m.growls || !!m.heard, ahead = 1.25, side = 0.55
+      const behind = fights(m), upset = behind || m.growls || !!m.heard, ahead = behind ? -1 : 1.25, side = behind ? 1 : 0.55
       const x = m.x + Math.sin(m.heading) * ahead + Math.cos(m.heading) * side, z = m.z + Math.cos(m.heading) * ahead - Math.sin(m.heading) * side, y = heightAt(x, z)
       animal.place({ x, z, heading: upset ? Math.atan2(aba.x - x, aba.z - z) : m.heading }, Math.max(y, -0.4), dt, upset ? 'growl' : 'stand')
       const hand = new THREE.Vector3(m.x + Math.sin(m.heading) * 0.2 + Math.cos(m.heading) * 0.3, heightAt(m.x, m.z) + 0.85, m.z + Math.cos(m.heading) * 0.2 - Math.sin(m.heading) * 0.3)

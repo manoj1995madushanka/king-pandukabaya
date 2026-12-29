@@ -20,3 +20,10 @@ export const father: Look = { height: 1.68, cloth: 0xefe0bd, trim: 0x9a5a2c, hai
 /** The men of the princes, and the one who leads them. */
 export const man: Look = { height: 1.74, cloth: 0x35324f, trim: 0xa8321f, hair: 'knot', beard: true, stern: true, skin: 0x7c4829 }
 export const captain: Look = { height: 1.8, cloth: 0x6d1b16, trim: pigment.gold, hair: 'knot', beard: true, stern: true, shawl: 0x2c2a44, skin: 0x74412a }
+
+/** The same one nine years after the pond: nearly a man. */
+export const atSixteen = (look: Look): Look => ({ height: look.height * 1.46, cloth: look.cloth, trim: look.trim, hair: look.hair, skin: look.skin })
+/** The men of the princes are not all alike. */
+export const men: readonly Look[] = [
+  man, { ...man, height: 1.69, hair: 'short', skin: 0x8c5633, beard: false }, { ...man, height: 1.8, hair: 'long', skin: 0x6b3b22 }, { ...man, height: 1.72, hair: 'short', cloth: 0x3d3a58, skin: 0x94603c },
+]

@@ -20,6 +20,21 @@ export function makeAlarmMark(): THREE.Sprite {
   return mark
 }
 
+/** Three gold leaves that turn over the head of somebody who cannot defend himself right now. */
+export function makeOpenMark(): THREE.Sprite {
+  const map = canvasTexture(128, 128, g => {
+    g.translate(64, 64); g.lineJoin = 'round'
+    for (let i = 0; i < 3; i++) {
+      g.rotate((Math.PI * 2) / 3)
+      g.beginPath(); g.moveTo(0, -16); g.quadraticCurveTo(30, -26, 20, -56); g.quadraticCurveTo(-12, -46, 0, -16); g.closePath()
+      g.strokeStyle = css(INK); g.lineWidth = 9; g.stroke(); g.fillStyle = css(pigment.gold); g.fill()
+    }
+  })
+  const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false }))
+  mark.renderOrder = 6
+  return mark
+}
+
 /** Something flat on the ground that follows its hills. */
 export function onGround(heightAt: World['heightAt'], { x, z }: Point, size: number, turn: number, material: THREE.Material): THREE.Mesh {
   const g = new THREE.PlaneGeometry(size, size, 8, 8).rotateX(-Math.PI / 2).rotateY(turn), p = g.attributes.position!
