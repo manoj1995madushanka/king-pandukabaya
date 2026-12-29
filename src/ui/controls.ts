@@ -11,9 +11,12 @@ export class Controls {
   private lookX = 0
   private lookY = 0
   private stick: { id: number; x: number; y: number; dx: number; dy: number } | null = null
-  private drag: { id: number; x: number; y: number } | null = null
-  /** Held by the Down button on touch screens. */
+  private drag: { id: number; x: number; y: number; since: number; far: number } | null = null
+  /** Held by the Down and Act buttons on touch screens. */
   downHeld = false
+  actHeld = false
+  /** Whether a click with the mouse is Act too. */
+  clickActs = false
   enabled = false
 
   constructor(surface: HTMLElement, private readonly on: { pause(): void; touch(): void; stick(at: { x: number; y: number; dx: number; dy: number } | null): void }) {
@@ -39,7 +42,7 @@ export class Controls {
           return on.stick(this.stick)
         }
       }
-      this.drag ??= { id: e.pointerId, x: e.clientX, y: e.clientY }
+      this.drag ??= { id: e.pointerId, x: e.clientX, y: e.clientY, since: e.timeStamp, far: 0 }
     })
     surface.addEventListener('pointermove', e => {
       if (this.stick?.id === e.pointerId) {
@@ -47,14 +50,17 @@ export class Controls {
         this.stick.dx = dx * scale; this.stick.dy = dy * scale
         on.stick(this.stick)
       } else if (this.drag?.id === e.pointerId) {
-        const speed = e.pointerType === 'touch' ? 0.0062 : 0.0045
-        this.lookX += (e.clientX - this.drag.x) * speed; this.lookY += (e.clientY - this.drag.y) * speed
-        this.drag.x = e.clientX; this.drag.y = e.clientY
+        const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y
+        this.turn(dx, dy, e.pointerType === 'touch')
+        this.drag.x = e.clientX; this.drag.y = e.clientY; this.drag.far += Math.hypot(dx, dy)
       }
     })
     const end = (e: PointerEvent) => {
       if (this.stick?.id === e.pointerId) { this.stick = null; on.stick(null) }
-      if (this.drag?.id === e.pointerId) this.drag = null
+      if (this.drag?.id !== e.pointerId) return
+      const { since, far } = this.drag
+      this.drag = null
+      if (this.clickActs && e.type === 'pointerup' && e.pointerType === 'mouse' && far < 6 && e.timeStamp - since < 250) this.press()
     }
     surface.addEventListener('pointerup', end)
     surface.addEventListener('pointercancel', end)
@@ -63,12 +69,18 @@ export class Controls {
 
   press() { if (this.enabled) this.actPressed = true }
 
+  /** Turns the view by so many pixels of a finger or of the mouse. */
+  turn(dx: number, dy: number, touch: boolean) {
+    const speed = touch ? 0.0062 : 0.0045
+    this.lookX += dx * speed; this.lookY += dy * speed
+  }
+
   /** Picks one of two answers. */
   choose(answer: 0 | 1) { if (this.enabled) this.chosen = answer }
 
   release() {
     this.keys.clear()
-    this.actPressed = this.downHeld = false
+    this.actPressed = this.downHeld = this.actHeld = false
     this.chosen = undefined
     this.stick = this.drag = null
     this.on.stick(null)
@@ -80,8 +92,8 @@ export class Controls {
     return look
   }
 
-  /** `yaw` is the direction the camera faces, so that "up" always means "away from me". */
-  read(yaw: number): Input {
+  /** `yaw` is the direction the camera faces, so that "up" always means "away from me". `aim` is where an arrow should go. */
+  read(yaw: number, aim: number): Input {
     const held = (...codes: string[]) => codes.some(code => this.keys.has(code))
     let side = Number(held('KeyD', 'ArrowRight')) - Number(held('KeyA', 'ArrowLeft'))
     let ahead = Number(held('KeyW', 'ArrowUp')) - Number(held('KeyS', 'ArrowDown'))
@@ -95,7 +107,7 @@ export class Controls {
     const input: Input = {
       moveX: Math.sin(yaw) * ahead - Math.cos(yaw) * side,
       moveZ: Math.cos(yaw) * ahead + Math.sin(yaw) * side,
-      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, hold: held('KeyE'), aim: yaw, choose: this.chosen,
+      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, hold: this.actHeld || held('KeyE'), aim, choose: this.chosen,
     }
     this.actPressed = false
     this.chosen = undefined

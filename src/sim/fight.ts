@@ -224,7 +224,7 @@ function decide(t: Turn, input: Input) {
   if (f.stance === 'knocked') { if (f.time < KNOCKED) return; stand(f, 'free') }
   if (f.stance === 'draw') {
     if (input.hold) return
-    if (f.time >= DRAW) shoot(t, input.aim)
+    if (f.time >= DRAW) shoot(t)
     stand(f, 'free')
     return
   }
@@ -287,8 +287,9 @@ function land(t: Turn, m: Fighter | null) {
   }
 }
 
-function shoot(t: Turn, aim: number) {
-  const { fight: f, aba, world } = t
+/** Where an arrow would go if Aba let go now: to a man, to a pot, or just away. */
+export function aimedAt(f: Fight, aba: Player, world: World): Pick<Arrow, 'to' | 'man' | 'pot'> {
+  const aim = aba.heading
   let man: number | null = null, pot: number | null = null, to: Point | null = null, least = Infinity
   const consider = (p: Point, take: () => void) => {
     const d = distance(aba.x, aba.z, p.x, p.z), off = angleBetween(aim, towards(aba, p))
@@ -300,8 +301,12 @@ function shoot(t: Turn, aim: number) {
   }
   f.pots.forEach((p, i) => { if (!p.broken) consider(p, () => { pot = i }) })
   f.men.forEach((m, i) => { if (m.mode === 'calm' || isFighting(m)) consider(m, () => { man = i }) })
-  to ??= { x: aba.x + Math.sin(aim) * 24, z: aba.z + Math.cos(aim) * 24 }
-  f.arrows.push({ x: aba.x, z: aba.z, to, time: 0, long: distance(aba.x, aba.z, to.x, to.z) / ARROW_SPEED, man, pot })
+  return { to: to ?? { x: aba.x + Math.sin(aim) * 24, z: aba.z + Math.cos(aim) * 24 }, man, pot }
+}
+
+function shoot(t: Turn) {
+  const { fight: f, aba, world } = t, aimed = aimedAt(f, aba, world), { to } = aimed
+  f.arrows.push({ x: aba.x, z: aba.z, ...aimed, time: 0, long: distance(aba.x, aba.z, to.x, to.z) / ARROW_SPEED })
   if (f.arrows.length > 12) f.arrows.shift()
   t.happen('shot')
 }

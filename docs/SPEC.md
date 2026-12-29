@@ -667,10 +667,10 @@ Each step is finished when its checks pass. Every step is a separate commit. As 
 - [x] Nobody is ever shown being hurt
 
 **Step 5. Story on screen (`ui/`, `text/`)**
-- [ ] Opening panels in all versions, footing, the sun, the bow's ring, buttons that say what they do now, and all endings
-- [ ] Clicking to strike and dragging to look do not get in each other's way. The same for fingers
-- [ ] Chapter 2 leads into Chapter 3
-- [ ] Every line in Sinhala and English
+- [x] Opening panels in all versions, footing, the sun, the bow's ring, buttons that say what they do now, and all endings
+- [x] Clicking to strike and dragging to look do not get in each other's way. The same for fingers (tried with real mouse and touch events in a browser)
+- [x] Chapter 2 leads into Chapter 3
+- [x] Every line in Sinhala and English
 
 **Step 6. Sound, voice and saving**
 - [ ] Wood and iron, the bowstring, water in the fields, the horn at sunset, fires

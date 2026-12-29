@@ -14,6 +14,7 @@ export class FollowCamera {
   private readonly focus = new THREE.Vector3()
   private restSeconds = 9
   private started = false
+  private side = 0
   /** How far tree trunks push the camera aside. */
   private readonly aside = new THREE.Vector2()
 
@@ -25,6 +26,9 @@ export class FollowCamera {
     this.pitch = clamp(this.pitch + dy, -0.35, 1.1)
     this.restSeconds = 0
   }
+
+  /** Which way to shoot from beside him, so that the arrow comes to the middle of the picture. */
+  get aim() { return this.yaw - Math.atan2(this.side, 12) }
 
   /** Looks the way he looks, or past what stands behind him. For when he has just appeared somewhere. */
   face({ x, z, heading, place }: Player) {
@@ -47,6 +51,7 @@ export class FollowCamera {
   follow(p: Player, { eye, far, under, side = 0 }: Shot, dt: number) {
     const { hollow, blocksView, heightAt } = this.world
     if (p.place === 'hollow' && hollow) return this.insideHollow(p, hollow, dt)
+    this.side = side
     this.restSeconds += dt
     const speed = Math.hypot(p.vx, p.vz)
     // Drift back behind him when the player leaves the camera alone.

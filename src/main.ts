@@ -60,6 +60,8 @@ const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.
   act() { controls.press() },
   choose(answer) { controls.choose(answer) },
   down(held) { controls.downHeld = held },
+  hold(held) { controls.actHeld = held },
+  turn(dx, dy) { controls.turn(dx, dy, true) },
   read(...texts) { return sound.voice.read(...(settings.muted ? [] : texts)) },
 })
 const controls = new Controls(canvas, {
@@ -147,7 +149,8 @@ function frame(now: number) {
   if (mode === 'play') {
     const look = controls.takeLook()
     if (look.x || look.y) stage.view.look(look.x, look.y)
-    chapter.step(controls.read(stage.view.yaw), dt)
+    controls.clickActs = chapter.hud.act === 'strikeLabel'
+    chapter.step(controls.read(stage.view.yaw, stage.view.aim), dt)
     for (const event of chapter.takeEvents()) react(event)
     // A steady run of slow frames means the picture is too fine for this machine.
     slowFrames = passed > 0.03 && passed < 0.5 ? slowFrames + 1 : Math.max(0, slowFrames - 2)

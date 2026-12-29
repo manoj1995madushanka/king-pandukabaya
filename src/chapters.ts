@@ -2,14 +2,17 @@
 import type { ChapterSound } from './audio/chapter-sound'
 import { herdsmenSound } from './audio/herdsmen'
 import { pondSound } from './audio/pond'
+import { teacherSound } from './audio/teacher'
 import type { Chapter, ChapterId, Save } from './sim/chapter'
 import { HerdsmenChapter, isHerdsmenState } from './sim/herdsmen/rules'
 import { isPondState, PondChapter, readPondResult } from './sim/pond/rules'
+import { isTeacherState, readPast, TeacherChapter } from './sim/teacher/rules'
 import { chapterLines, type Line } from './text/lines'
 import type { TextId } from './text/ui'
 import type { ChapterPages } from './ui/chapter-pages'
 import { herdsmenPages } from './ui/herdsmen'
 import { pondPages } from './ui/pond'
+import { teacherPages } from './ui/teacher'
 import type { Scenery } from './view/scenery'
 
 /** How a chapter ended, as it is stored. Null when it has not been finished here. */
@@ -38,6 +41,10 @@ export const chapters: readonly ChapterInfo[] = [
   {
     id: 'herdsmen', title: 'chapter2', start: (save, results) => new HerdsmenChapter(save, readPondResult(results('pond'))), accepts: isHerdsmenState,
     pages: herdsmenPages, sound: herdsmenSound, lines: chapterLines.herdsmen, scenery: async rich => new (await import('./view/herdsmen/scenery')).HerdsmenScenery(rich),
+  },
+  {
+    id: 'teacher', title: 'chapter3', start: (save, results) => new TeacherChapter(save, readPast(results('pond'), results('herdsmen'))), accepts: isTeacherState,
+    pages: teacherPages, sound: teacherSound, lines: chapterLines.teacher, scenery: async rich => new (await import('./view/teacher/scenery')).TeacherScenery(rich),
   },
 ]
 

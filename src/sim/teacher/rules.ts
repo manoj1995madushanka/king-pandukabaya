@@ -1,7 +1,7 @@
 /** Chapter 3: The Teacher. All of its rules, with no graphics. */
 import type { LineId } from '../../text/lines'
 import { BaseChapter, type ChapterState, emptyHud, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
-import { DRAW, type Fight, type FightMoment, FOOTING, isFighting, isOn, NEAR, newFight, rouse, scatter, steady, stepFight } from '../fight'
+import { aimedAt, DRAW, type Fight, type FightMoment, FOOTING, isFighting, isOn, NEAR, newFight, rouse, scatter, steady, stepFight } from '../fight'
 import type { HerdsmenResult } from '../herdsmen/rules'
 import { approach, clamp, distance } from '../math'
 import { type Body, type Input, isUnderWater, noInput } from '../player'
@@ -150,17 +150,23 @@ export class TeacherChapter extends BaseChapter<TeacherState, TeacherMoment> {
     const close = fight.men.some(m => (isFighting(m) || m.mode === 'calm') && distance(m.x, m.z, p.x, p.z) < NEAR)
     return {
       ...emptyHud, goal, count, hint, prompt: this.prompt,
-      act: armed && !wet && !s.caught ? (fight.sword && (close || !fight.bow) ? 'strikeLabel' : 'bowLabel') : null,
+      act: armed && !wet && !s.caught ? (fight.stance !== 'draw' && fight.sword && (close || !fight.bow) ? 'strikeLabel' : 'bowLabel') : null,
       down: wet ? 'diveLabel' : on && fight.sword ? 'guardLabel' : s.scene === 'road' ? 'lowLabel' : null,
       breath: wet && (p.breath < 0.995 || isUnderWater(p, GROWN)) ? p.breath : null,
       clock: s.scene === 'road' ? { text: 'sunset', left: s.day / long, low: s.day < 45 } : null,
       footing: on || fight.footing < FOOTING ? fight.footing / FOOTING : null,
-      bow: fight.stance === 'draw' ? Math.min(1, fight.time / DRAW) : null,
+      bow: fight.stance === 'draw' ? this.aim : null,
       noticed: s.seen > 0.02 && !s.caught ? { text: this.noticedBy, level: s.seen } : null,
       danger: s.scene === 'sword' ? 0 : Math.max(s.seen * 0.7, on ? 0.12 + 0.6 * (1 - fight.footing / FOOTING) : 0),
       caught: 'knockedDown',
-      markers: s.caught ? [] : this.markers,
+      // The signs over the pots must not hide them while he aims.
+      markers: s.caught || (s.scene === 'bow' && fight.stance === 'draw') ? [] : this.markers,
     }
+  }
+
+  private get aim(): Hud['bow'] {
+    const { fight, player } = this.state, { to: { x, z }, man, pot } = aimedAt(fight, player, teacherWorld)
+    return { drawn: Math.min(1, fight.time / DRAW), at: { x, y: heightAt(x, z) + (pot === null ? 1.1 : 1.35), z }, meets: man !== null || pot !== null }
   }
 
   private get goal(): Partial<Pick<Hud, 'goal' | 'count' | 'hint'>> {

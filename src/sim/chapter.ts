@@ -63,8 +63,8 @@ export interface Hud {
   flute: { level: number } | null
   /** How firmly he still stands in a fight, from 0 to 1. Null when he is not in one. */
   footing: number | null
-  /** How far the bow is drawn, from 0 to 1. Null when he is not aiming. */
-  bow: number | null
+  /** How far the bow is drawn, from 0 to 1, and what the arrow would fly to. Null when he is not aiming. */
+  bow: { drawn: number; at: { x: number; y: number; z: number }; meets: boolean } | null
   /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
   noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */

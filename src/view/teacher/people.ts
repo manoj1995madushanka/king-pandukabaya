@@ -20,7 +20,7 @@ const looks = {
   sumana: atSixteen(children.sumana), deva: atSixteen(children.deva), vela: atSixteen(children.vela), nanda: atSixteen(children.nanda),
   pandula: { height: 1.66, cloth: 0xf4ecd6, trim: 0xb98a2f, hair: 'long', greyHair: true, beard: true, skin: 0x8a5a38, shawl: 0xe6c36a },
   canda: { height: 1.76, cloth: 0x4c7f86, trim: 0xf0dcae, hair: 'knot', skin: 0x87522f, shawl: 0xf0dcae },
-  uttara: { height: 1.72, cloth: 0x2f8f83, trim: 0xf0dcae, hair: 'short', beard: true, skin: 0x6f3f24 },
+  uttara: { height: 1.63, robe: true, cloth: 0x2f8f83, trim: 0xf0dcae, hair: 'knot', skin: 0x6f3f24 },
   gutta: { height: 1.75, cloth: 0x4f6b34, trim: 0xd9a24a, hair: 'long', beard: true, skin: 0x7a4527 },
   bharana: { height: 1.7, cloth: 0xd9942e, trim: 0xf3e2b8, hair: 'short', skin: 0x653722 },
   chuti: { height: 1.0, child: true, cloth: 0xe28a5a, trim: 0xf3e2b8, hair: 'long', skin: 0x7a4527 },

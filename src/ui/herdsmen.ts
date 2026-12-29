@@ -12,6 +12,6 @@ export const herdsmenPages: ChapterPages<HerdsmenState, HerdsmenResult> = {
   },
   ending({ sena, told }, language) {
     const kept = told === 'feet', fate = sena === 'home' ? (kept ? 'endHomeHidden' : 'endHomeTold') : kept ? 'endLostHidden' : 'endLostTold'
-    return { painting: cattleHome(sena === 'home'), lines: (['endHerdsmen', fate, kept ? 'endPromiseKept' : 'endPromiseBroken'] as const).map(id => ui[id][language]), next: 'endNext' }
+    return { painting: cattleHome(sena === 'home'), lines: (['endHerdsmen', fate, kept ? 'endPromiseKept' : 'endPromiseBroken'] as const).map(id => ui[id][language]) }
   },
 }

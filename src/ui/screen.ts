@@ -12,6 +12,8 @@ export interface Actions {
   begin(): void; resumeSave(): void; open(chapter: ChapterId): void; toTitle(): void
   prologueDone(): void; unpause(): void; pause(): void; restart(): void; language(): void; mute(): void
   act(): void; choose(answer: 0 | 1): void; down(held: boolean): void
+  /** Act is held down, or let go. While it is held, the thumb turns the view. */
+  hold(held: boolean): void; turn(dx: number, dy: number): void
   /** Reads texts aloud, in place of what is being read. Returns for how many seconds, or 0 if nothing is heard. */
   read(...texts: string[]): number
 }
@@ -64,16 +66,18 @@ export class Screen {
     root.innerHTML = `
       <div class="hud" data-part="hud" hidden>
         <div data-part="markers"></div>
+        <div class="aim" data-part="aim" hidden><i></i></div>
         <div class="goal"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
         <button class="corner" data-do="pause" data-part="pauseButton">II</button>
         <div class="tune" data-part="tune" hidden><span data-part="tuneText"></span>${icon('<path d="M2.500 19.500L14 9l1.800 1.900L4 21.500z"/><path d="M16 6.500a4 4 0 0 1 2.500 3"/><path d="M17.500 3.700a7 7 0 0 1 4 5"/><path d="M4 4l16 16"/>')}</div>
         <div class="coming" data-part="coming" hidden><span data-part="comingText"></span><i><b data-part="comingBar"></b></i></div>
         <div class="seen" data-part="seen" hidden>${icon('<path d="M2 12q10-9 20 0q-10 9-20 0z"/><circle cx="12" cy="12" r="3.400"/>')}<span data-part="seenText"></span></div>
         <div class="breath" data-part="breath" hidden><span data-part="breathText"></span><i><b data-part="breathBar"></b></i></div>
+        <div class="footing" data-part="footing" hidden><span data-part="footingText"></span><i><b data-part="footingBar"></b></i></div>
         <button class="prompt" data-do="act" data-part="prompt" hidden></button>
         <div class="choice" data-part="choice" role="group" hidden></div>
         <div class="stick" data-part="stick" hidden><b data-part="knob"></b></div>
-        <button class="down" data-part="down" hidden></button>
+        <div class="thumb"><button class="strike" data-part="act" hidden></button><button data-part="down" hidden></button></div>
       </div>
       <p class="line" data-part="line" aria-live="polite" hidden></p>
       <div class="danger" data-part="danger"></div>
@@ -88,9 +92,18 @@ export class Screen {
       else if (what === 'choose') actions.choose(answer === '0' ? 0 : 1)
       else if (what) (actions as unknown as Record<string, () => void>)[what]?.()
     })
-    const down = this.parts.down!
-    down.addEventListener('pointerdown', e => { e.preventDefault(); down.setPointerCapture(e.pointerId); actions.down(true) })
-    for (const type of ['pointerup', 'pointercancel'] as const) down.addEventListener(type, () => actions.down(false))
+    const { down, act } = this.parts as { down: HTMLElement; act: HTMLElement }, thumb = { x: 0, y: 0 }
+    const holds = (button: HTMLElement, held: (now: boolean, e: PointerEvent) => void) => {
+      button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); held(true, e) })
+      for (const type of ['pointerup', 'pointercancel'] as const) button.addEventListener(type, e => held(false, e))
+    }
+    holds(down, held => actions.down(held))
+    holds(act, (held, e) => { Object.assign(thumb, { x: e.clientX, y: e.clientY }); if (held) actions.act(); actions.hold(held) })
+    act.addEventListener('pointermove', e => {
+      if (!act.hasPointerCapture(e.pointerId)) return
+      actions.turn(e.clientX - thumb.x, e.clientY - thumb.y)
+      Object.assign(thumb, { x: e.clientX, y: e.clientY })
+    })
     this.draw()
   }
 
@@ -165,6 +178,7 @@ export class Screen {
     }
     page.querySelector<HTMLElement>('button.main')?.focus({ preventScroll: true })
     this.parts.breathText!.textContent = this.t('breath')
+    this.parts.footingText!.textContent = this.t('footing')
     this.parts.pauseButton!.setAttribute('aria-label', this.t('pauseLabel'))
   }
 
@@ -205,6 +219,9 @@ export class Screen {
 
     this.parts.breath!.hidden = hud.breath === null
     if (hud.breath !== null) this.showBar('breath', hud.breath, hud.breath < 0.3)
+    // It has the place of the prompt. When there is something to do, the fight is over.
+    this.parts.footing!.hidden = hud.footing === null || !!hud.prompt
+    if (hud.footing !== null) this.showBar('footing', hud.footing, hud.footing <= 0.5)
     this.parts.coming!.hidden = !clock
     if (clock) { set('comingText', this.t(clock.text)); this.showBar('coming', clock.left, clock.low) }
     this.parts.tune!.hidden = !flute
@@ -222,12 +239,34 @@ export class Screen {
     this.showChoice(hud.choice)
     this.parts.down!.hidden = !this.touch || !hud.down
     if (hud.down) set('down', this.t(hud.down))
+    this.showAct(hud.prompt ? null : hud.act)
+    this.showAim(hud.bow, project)
     this.placeMarkers(hud.markers, state.player, project)
   }
 
-  private showBar(part: 'breath' | 'coming', full: number, low: boolean) {
+  private showBar(part: 'breath' | 'coming' | 'footing', full: number, low: boolean) {
     this.parts[`${part}Bar`]!.style.transform = `scaleX(${full.toFixed(3)})`
     this.parts[part]!.classList.toggle('low', low)
+  }
+
+  private showAct(text: TextId | null) {
+    const act = this.parts.act!, hidden = !this.touch || !text
+    // A button that is not there any more cannot be let go.
+    if (hidden && !act.hidden) this.actions.hold(false)
+    act.hidden = hidden
+    if (text) act.textContent = this.t(text)
+  }
+
+  /** The ring lies on what the arrow will meet, and closes while he draws the bow. */
+  private showAim(bow: Hud['bow'], project: Project) {
+    const aim = this.parts.aim!
+    aim.hidden = !bow
+    if (!bow) return
+    const { x, y } = project(bow.at.x, bow.at.y, bow.at.z)
+    aim.style.transform = `translate(${(x * innerWidth).toFixed(1)}px, ${(y * innerHeight).toFixed(1)}px)`
+    aim.style.setProperty('--wide', `${(110 - 76 * bow.drawn).toFixed(1)}px`)
+    aim.classList.toggle('full', bow.drawn === 1)
+    aim.classList.toggle('meets', bow.meets)
   }
 
   private showPrompt(action: Hud['prompt']) {
