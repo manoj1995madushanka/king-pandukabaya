@@ -30,6 +30,23 @@ export class Instruments {
     o.start(at); o.stop(at + length + 0.05)
   }
 
+  /** Something is struck: at its loudest at once, and then it fades. */
+  ping(to: AudioNode, frequency: number, at: number, length: number, level: number, type: OscillatorType) {
+    const c = this.context, o = c.createOscillator(), g = c.createGain()
+    o.type = type; o.frequency.value = frequency
+    g.gain.setValueAtTime(0, at)
+    g.gain.linearRampToValueAtTime(level, at + 0.003)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length)
+    o.connect(g).connect(to)
+    o.start(at); o.stop(at + length + 0.02)
+  }
+
+  /** Iron: tones that do not belong together. The low ones ring longest. */
+  ring(to: AudioNode, at: number, length: number, level: number, pitch: number) {
+    for (const [i, part] of [1, 2.32, 3.87, 5.71].entries()) this.ping(to, pitch * part, at, length / (1 + i * 0.7), level / (1 + i), 'sine')
+    this.burst(to, at, 0.03, 4200, level * 0.7, 0.7)
+  }
+
   /** A note that is held, and does not fade until its end. */
   held(to: AudioNode, frequency: number, at: number, length: number, level: number, type: OscillatorType) {
     const c = this.context, o = c.createOscillator(), g = c.createGain(), v = c.createOscillator(), d = c.createGain()

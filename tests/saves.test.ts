@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { chapterInfo, readSave, resultKey } from '../src/chapters'
 import { HerdsmenChapter, type HerdsmenState } from '../src/sim/herdsmen/rules'
 import { PondChapter } from '../src/sim/pond/rules'
+import { TeacherChapter, type TeacherState } from '../src/sim/teacher/rules'
 import { Bot as HerdsmenBot } from './herdsmen/bot'
 import { Bot } from './pond/bot'
 import VERSION_1 from './pond/save-version-1.json?raw'
+import { Bot as TeacherBot } from './teacher/bot'
+import { start } from './teacher/starts'
 
 describe('a saved game', () => {
   it('from version 1 goes on in the same scene of Chapter 1', () => {
@@ -44,8 +47,32 @@ describe('a saved game', () => {
     expect(last.chapter.result).toEqual({ sena: 'home', told: 'everything' })
   })
 
+  it('of Chapter 3 goes on from every checkpoint, after the page was closed', () => {
+    const saves: string[] = [], bot = start('everything'), { chapter } = bot, step = chapter.step.bind(chapter)
+    const keep = () => { if (chapter.takeEvents().some(e => e.type === 'checkpoint')) saves.push(JSON.stringify(chapter.toSave())) }
+    chapter.step = (input, dt) => { step(input, dt); keep() }
+    chapter.begin()
+    keep()
+    bot.playAll(['rice', 'tank', 'forest'])
+    const scenes = saves.map(json => { const s = readSave(json)!.state as TeacherState; return s.scene + s.helped.length })
+    expect(scenes).toEqual(['name0', 'sword0', 'bow0', 'road0', 'road1', 'road2', 'road3', 'mountain3', 'fires3'])
+
+    // Each one can be played to its end, whatever has happened in the first two chapters since then.
+    for (const json of saves) {
+      const again = new TeacherBot(chapterInfo('teacher').start(readSave(json), () => null) as TeacherChapter), { scene, helped } = again.state
+      expect(again.state.past).toEqual(bot.state.past)
+      if (scene === 'name') again.sayName()
+      if (again.state.scene === 'sword') again.learnSword()
+      if (again.state.scene === 'bow') again.shootPots()
+      again.toMountain()
+      if (again.state.scene === 'mountain') { again.lastFight(); again.toFires() }
+      again.playFlute()
+      expect(again.chapter.result, scene).toEqual({ helped })
+    }
+  })
+
   it('leaves the result of each chapter where the next one looks for it', () => {
-    expect([resultKey('pond'), resultKey('herdsmen')]).toEqual(['pandukabhaya.chapter1', 'pandukabhaya.chapter2'])
+    expect((['pond', 'herdsmen', 'teacher'] as const).map(resultKey)).toEqual(['pandukabhaya.chapter1', 'pandukabhaya.chapter2', 'pandukabhaya.chapter3'])
   })
 
   it('is written as version 2 and names its chapter', () => {
@@ -53,7 +80,7 @@ describe('a saved game', () => {
     expect(save).toMatchObject({ version: 2, chapter: 'pond', state: { scene: 'prologue' } })
   })
 
-  it.each(['{"version":2,"chapter":"pond","state":{}}', '{"version":2,"chapter":"herdsmen","state":{"scene":"flute"}}', '{"version":2,"chapter":"nowhere","state":{}}', '{"version":2,"state":null}', 'null', '[]'])('is ignored when damaged: %s', json => {
+  it.each(['{"version":2,"chapter":"pond","state":{}}', '{"version":2,"chapter":"herdsmen","state":{"scene":"flute"}}', '{"version":2,"chapter":"teacher","state":{"scene":"road"}}', '{"version":2,"chapter":"nowhere","state":{}}', '{"version":2,"state":null}', 'null', '[]'])('is ignored when damaged: %s', json => {
     expect(readSave(json)).toBeNull()
   })
 })

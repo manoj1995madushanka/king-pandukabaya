@@ -121,13 +121,13 @@ function react(event: GameEvent) {
   switch (event.type) {
     case 'line': screen.say(event.id); break
     case 'checkpoint': store.set(SAVE, JSON.stringify(chapter.toSave())); break
-    case 'moment': info.sound.moments[event.name]?.(sound); break
+    case 'moment': info.sound.moments[event.name]?.(sound, chapter); break
     case 'blink': screen.blink(); stage!.view.face(chapter.state.player); break
     case 'caught': sound.caught(); break
-    case 'retry': screen.hush(); break
+    case 'retry': case 'quiet': screen.hush(); break
     case 'scene':
       screen.hush()
-      info.sound.scenes[event.scene]?.(sound)
+      info.sound.scenes[event.scene]?.(sound, chapter)
       if (event.scene === 'epilogue') finish()
   }
 }

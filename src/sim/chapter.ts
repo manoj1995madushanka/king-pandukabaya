@@ -34,8 +34,8 @@ export type GameEvent =
   | { type: 'scene'; scene: string }
   /** Something that belongs to one chapter. `audio/` lists the sound for each. */
   | { type: 'moment'; name: string }
-  /** `blink` hides a jump of the camera. */
-  | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' }
+  /** `blink` hides a jump of the camera. `quiet`: whoever speaks stops. */
+  | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' | 'quiet' }
 
 export interface Marker extends Point {
   y: number

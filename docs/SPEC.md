@@ -48,7 +48,7 @@ One woman's voice reads every Sinhala text of the story: the opening panels, wha
 - `npm run voice` records whatever is new or has changed, and a test fails when that was forgotten. A recording belongs to the exact text it says, so a changed text is silent instead of wrong.
 - The voice is Sanuki, made by Dialog Axiata and the University of Moratuwa. `tools/voice/record.py` can also use Nipunika.
 - A line stays on screen until the voice has finished. When something new happens, the voice gets at most 2.2 more seconds.
-- Recordings are fetched while the opening panels are shown. They are not part of the first download (0.7 MB for Chapter 1 and 1.1 MB for Chapter 2), and nothing is fetched while the sound is off.
+- Recordings are fetched while the opening panels are shown. They are not part of the first download (0.7 MB for Chapter 1, 1.1 MB for Chapter 2 and 1.2 MB for Chapter 3), and nothing is fetched while the sound is off.
 - To use a real person later, put their recording in place of the file with the same name in `src/audio/voice/si/`, and its length in `si.json`.
 
 **The rule that matters most:** `sim/` never imports from the other folders. The sim takes player input and a time step and returns the new state. A test can then play a whole chapter in milliseconds.
@@ -673,10 +673,10 @@ Each step is finished when its checks pass. Every step is a separate commit. As 
 - [x] Every line in Sinhala and English
 
 **Step 6. Sound, voice and saving**
-- [ ] Wood and iron, the bowstring, water in the fields, the horn at sunset, fires
-- [ ] Datta's tune is played to its last note. Nobody speaks from the first note until two seconds after the last. A test guards this
-- [ ] Every new Sinhala line is recorded
-- [ ] Continue from every checkpoint, and the result is saved
+- [x] Wood and iron, the bowstring, water in the fields, the horn at sunset, fires
+- [x] Datta's tune is played to its last note. Nobody speaks from the first note until two seconds after the last. A test guards this (measured in a browser: all 24 notes in 12.2 seconds, and the voice begins 2.3 seconds later)
+- [x] Every new Sinhala line is recorded
+- [x] Continue from every checkpoint, and the result is saved
 
 **Step 7. Play test**
 - [ ] The chapter is finished from start to end in a real browser, with no village, with two and with all three, with no errors in the console

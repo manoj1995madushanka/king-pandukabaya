@@ -67,7 +67,7 @@ export class Screen {
       <div class="hud" data-part="hud" hidden>
         <div data-part="markers"></div>
         <div class="aim" data-part="aim" hidden><i></i></div>
-        <div class="goal"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
+        <div class="goal" data-part="goalBox"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
         <button class="corner" data-do="pause" data-part="pauseButton">II</button>
         <div class="tune" data-part="tune" hidden><span data-part="tuneText"></span>${icon('<path d="M2.500 19.500L14 9l1.800 1.900L4 21.500z"/><path d="M16 6.500a4 4 0 0 1 2.500 3"/><path d="M17.500 3.700a7 7 0 0 1 4 5"/><path d="M4 4l16 16"/>')}</div>
         <div class="coming" data-part="coming" hidden><span data-part="comingText"></span><i><b data-part="comingBar"></b></i></div>
@@ -213,6 +213,7 @@ export class Screen {
     if (this.subtitles.now !== this.written) this.writeLine(this.subtitles.now)
     const set = (part: string, text: string) => { const el = this.parts[part]!; if (el.textContent !== text) el.textContent = text }
     const { count, clock, noticed, flute } = hud
+    this.parts.goalBox!.hidden = !hud.goal && !count && !hud.hint
     set('goal', hud.goal ? this.t(hud.goal) : '')
     set('detail', count ? `${count.label ? `${this.t(count.label)} ` : ''}${count.done} / ${count.of}` : '')
     set('hint', hud.hint ? this.hint(hud.hint) : '')

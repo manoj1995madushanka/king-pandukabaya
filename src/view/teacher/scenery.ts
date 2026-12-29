@@ -22,6 +22,10 @@ const moodOf: Record<TeacherScene, Mood> = {
   prologue: moods.morning, name: moods.morning, sword: moods.noon, bow: moods.late, road: moods.late, mountain: moods.torches, fires: moods.night, epilogue: moods.night,
 }
 
+type Lens = Shot & { side: number }
+/** While he plays: past him, to the fires of all who have come. */
+const UP_THE_MOUNTAIN = { yaw: 2.35, pitch: -0.05 }
+
 export class TeacherScenery implements Scenery<TeacherState> {
   readonly group = new THREE.Group()
   readonly world = teacherWorld
@@ -40,7 +44,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
   private readonly frame = new GrassFrame()
   private readonly ring = new NoiseRing(heightAt)
   /** The camera comes closer and goes back without a jump. */
-  private readonly lens: Required<Shot> = { eye: 1.4, far: 4.9, side: 0, under: false }
+  private readonly lens: Lens = { eye: 1.4, far: 4.9, side: 0, under: false }
   private readonly fireColour = new THREE.Color(0xffa04e)
   private readonly underColour = new THREE.Color(0x2a6f68)
   private readonly people = new People()
@@ -66,13 +70,13 @@ export class TeacherScenery implements Scenery<TeacherState> {
 
   shot(): Shot { return this.lens }
 
-  private lensFor(s: TeacherState): Required<Shot> {
+  private lensFor(s: TeacherState): Lens {
     const { player: p, fight } = s, shot = (eye: number, far: number, side = 0, under = false) => ({ eye, far, side, under })
     if (isUnderWater(p, GROWN)) return shot(0.95, 3.6, 0, true)
     if (p.place === 'water') return shot(0.9, 4.8)
     // Past his shoulder, so that he does not stand in front of what he aims at.
     if (fight.stance === 'draw') return shot(1.6, lerp(3.2, 2.5, Math.min(1, fight.time / DRAW)), 0.62)
-    if (s.tune !== null) return shot(0.95, 5.2)
+    if (s.tune !== null) return { ...shot(0.95, 5.2), look: UP_THE_MOUNTAIN }
     if (isOn(fight)) return shot(1.75, 5.5, 0.8)
     return s.low ? shot(1.25, 4) : shot(1.5, 5)
   }
@@ -96,6 +100,7 @@ export class TeacherScenery implements Scenery<TeacherState> {
     const goal = this.lensFor(s), blend = this.jump ? 1 : 1 - Math.exp(-dt * 5)
     for (const key of ['eye', 'far', 'side'] as const) this.lens[key] = lerp(this.lens[key], goal[key], blend)
     this.lens.under = goal.under
+    this.lens.look = goal.look
 
     this.fields.update(s.stones, s.helped.includes('tank'), dt, this.jump)
     this.pots.update(s.scene === 'bow' ? s.fight.pots : [], ['road', 'mountain', 'fires', 'epilogue'].includes(s.scene))

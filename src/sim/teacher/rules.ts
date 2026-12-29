@@ -42,7 +42,7 @@ export const TUNE_SECONDS = 12.2
 const SILENCE = 2.2
 
 export type TeacherMoment =
-  | FightMoment | 'name' | 'noticed' | 'growl' | 'stone' | 'water' | 'track' | 'child' | 'helped' | 'horn' | 'fire' | 'tune'
+  | FightMoment | 'name' | 'noticed' | 'growl' | 'stone' | 'water' | 'track' | 'child' | 'helped' | 'horn' | 'tune'
 
 /** What has happened before. */
 export interface Past extends HerdsmenResult { saved: FriendName[] }
@@ -383,6 +383,7 @@ export class TeacherChapter extends BaseChapter<TeacherState, TeacherMoment> {
       case 'mountain': this.enter('mountain'); break
       case 'flute':
         s.tune = 0
+        this.emit({ type: 'quiet' })
         this.happen('tune')
         break
     }

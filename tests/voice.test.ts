@@ -5,7 +5,12 @@ import { HerdsmenChapter } from '../src/sim/herdsmen/rules'
 import { lines } from '../src/text/lines'
 import { Subtitles } from '../src/ui/subtitles'
 import { texts } from '../tools/voice/texts'
+import { DATTAS_TUNE } from '../src/audio/tunes'
+import type { Chapter } from '../src/sim/chapter'
+import { TUNE_SECONDS } from '../src/sim/teacher/rules'
 import { Bot, careful, CAREFUL_ROUTE, nearPerfect, RUNNERS_ROUTE, type Style } from './herdsmen/bot'
+import { players } from './teacher/bot'
+import { atTheMountain } from './teacher/starts'
 
 const files = Object.keys(import.meta.glob('../src/audio/voice/si/*.mp3')).map(path => path.split('/').at(-1)!.replace(/\.mp3$/, ''))
 const read = [...texts('si')]
@@ -32,30 +37,37 @@ describe('the Sinhala voice', () => {
   })
 })
 
+/** Hears everything that is said from now on, with the real lengths of the recordings, and when each thing happens. As main.ts does it. */
+function listenTo(chapter: Chapter) {
+  const heard = { now: 0, spoken: [] as { from: number; to: number }[], at: {} as Record<string, number> }, step = chapter.step.bind(chapter)
+  const subtitles = new Subtitles(id => {
+    const { seconds } = recordings.get(lines[id].si)!
+    heard.spoken.push({ from: heard.now, to: heard.now + seconds })
+    return seconds
+  })
+  chapter.step = (input, dt) => {
+    step(input, dt)
+    heard.now += dt
+    for (const event of chapter.takeEvents()) {
+      if (event.type === 'scene' || event.type === 'quiet') { subtitles.hush(); heard.spoken.forEach(s => { s.to = Math.min(s.to, heard.now) }) }
+      if (event.type === 'line') subtitles.say(event.id)
+      if (event.type === 'moment') heard.at[event.name] = heard.now
+      if (event.type === 'scene') heard.at[event.scene] = heard.now
+    }
+    subtitles.update(dt)
+  }
+  return heard
+}
+
 describe('the moment when the flute stops', () => {
   /** Plays until ten seconds after it, and returns the seconds between the flute and the nearest voice before and after. */
   function quietAround(choose: 0 | 1, reach: (bot: Bot) => void) {
-    const bot = new Bot(new HerdsmenChapter()), { chapter } = bot, spoken: { from: number; to: number }[] = []
-    let now = 0, stopped = 0
-    const subtitles = new Subtitles(id => {
-      const { seconds } = recordings.get(lines[id].si)!
-      spoken.push({ from: now, to: now + seconds })
-      return seconds
-    })
+    const bot = new Bot(new HerdsmenChapter())
     bot.toDogs(['prints', 'dog', 'ashes', 'friend'], choose)
-    const step = chapter.step.bind(chapter)
-    chapter.step = (input, dt) => {
-      step(input, dt)
-      now += dt
-      for (const event of chapter.takeEvents()) {
-        if (event.type === 'scene') { subtitles.hush(); spoken.forEach(s => { s.to = Math.min(s.to, now) }) }
-        if (event.type === 'line') subtitles.say(event.id)
-        if (event.type === 'moment' && event.name === 'fluteStops') stopped = now
-      }
-      subtitles.update(dt)
-    }
+    const heard = listenTo(bot.chapter), { spoken } = heard
     reach(bot)
     bot.wait(10, { down: true })
+    const stopped = heard.at.fluteStops!
     expect(stopped).toBeGreaterThan(0)
     expect(spoken.some(s => s.from < stopped && s.to > stopped)).toBe(false)
     return { before: stopped - Math.max(...spoken.filter(s => s.to <= stopped).map(s => s.to)), after: Math.min(...spoken.filter(s => s.from >= stopped).map(s => s.from)) - stopped }
@@ -70,5 +82,27 @@ describe('the moment when the flute stops', () => {
     const { before, after } = quietAround(choose, reach)
     expect(before).toBeGreaterThan(0.1)
     expect(after).toBeGreaterThan(1)
+  })
+})
+
+describe('the tune that Aba plays to its end', () => {
+  it('is as long as the rules think', () => {
+    const { beat, notes } = DATTAS_TUNE, sounding = notes.slice(0, -1)
+    expect(notes.at(-1)![0]).toBeNull()
+    expect(sounding.reduce((sum, [, beats]) => sum + beats * beat, 0)).toBeCloseTo(TUNE_SECONDS, 1)
+  })
+
+  it.each(['nearPerfect', 'beginner'] as const)('nobody talks from its first note until two seconds after its last (%s)', who => {
+    const bot = atTheMountain(['tank', 'forest', 'rice'], 'feet', players[who])
+    bot.lastFight()
+    const heard = listenTo(bot.chapter)
+    bot.toFires()
+    bot.playFlute()
+    const { tune, epilogue } = heard.at, quiet = tune! + TUNE_SECONDS + 2
+    // On the way up they did talk, and Aba was still speaking when he put the flute to his lips.
+    expect(heard.spoken.length).toBeGreaterThan(3)
+    expect(heard.spoken.some(s => s.to > tune! + 0.001)).toBe(false)
+    // The epilogue is read aloud as soon as it is there.
+    expect(epilogue).toBeGreaterThanOrEqual(quiet)
   })
 })

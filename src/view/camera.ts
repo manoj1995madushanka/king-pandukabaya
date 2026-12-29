@@ -3,8 +3,8 @@ import type { Player } from '../sim/player'
 import { type Hollow, WATER_Y, type World } from '../sim/world'
 import { clamp, distance, lerp, turnTowards } from './util'
 
-/** How to look at the player: the height of his eyes over his feet, from how far, and how far past his right side. */
-export interface Shot { eye: number; far: number; under: boolean; side?: number }
+/** How to look at the player: the height of his eyes over his feet, from how far, and how far past his right side. `look` is where the view turns to by itself. */
+export interface Shot { eye: number; far: number; under: boolean; side?: number; look?: { yaw: number; pitch: number } }
 
 export class FollowCamera {
   readonly camera = new THREE.PerspectiveCamera(58, 1, 0.08, 620)
@@ -48,12 +48,17 @@ export class FollowCamera {
   /** Somebody else has moved the camera. Next time, start afresh behind the player. */
   letGo() { this.started = false }
 
-  follow(p: Player, { eye, far, under, side = 0 }: Shot, dt: number) {
+  follow(p: Player, { eye, far, under, side = 0, look }: Shot, dt: number) {
     const { hollow, blocksView, heightAt } = this.world
     if (p.place === 'hollow' && hollow) return this.insideHollow(p, hollow, dt)
     this.side = side
     this.restSeconds += dt
     const speed = Math.hypot(p.vx, p.vz)
+    if (look && this.restSeconds > 0.5) {
+      const off = Math.abs(Math.atan2(Math.sin(look.yaw - this.yaw), Math.cos(look.yaw - this.yaw)))
+      this.yaw = turnTowards(this.yaw, look.yaw, dt * 0.6 * Math.min(1, off))
+      this.pitch = lerp(this.pitch, look.pitch, dt * 0.7)
+    }
     // Drift back behind him when the player leaves the camera alone.
     if (this.restSeconds > 1.6 && speed > 0.8) {
       const off = Math.abs(Math.atan2(Math.sin(p.heading - this.yaw), Math.cos(p.heading - this.yaw)))
