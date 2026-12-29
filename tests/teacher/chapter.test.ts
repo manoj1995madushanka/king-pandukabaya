@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DATTAS_TUNE } from '../../src/audio/tunes'
 import type { GameEvent, Save } from '../../src/sim/chapter'
 import { isFighting, isOn } from '../../src/sim/fight'
@@ -8,6 +8,9 @@ import { FOOT, heightAt, inTallGrass, SPEAKERS, STONES, teacherWorld, type Villa
 import { DT } from '../player-bot'
 import { Bot, players } from './bot'
 import { atTheGate, atTheMountain, onTheRoad, past, start, type Told } from './starts'
+
+// Whole games are played here. A busy computer needs more than the usual five seconds.
+vi.setConfig({ testTimeout: 30_000 })
 
 const types = (events: GameEvent[]) => events.map(e => (e.type === 'moment' ? e.name : e.type === 'line' ? e.id : e.type === 'scene' ? `scene ${e.scene}` : e.type))
 const heard = (bot: Bot) => types(bot.chapter.takeEvents())

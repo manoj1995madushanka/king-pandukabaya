@@ -14,6 +14,7 @@ The story follows chapters 9 and 10 of the *Mahavamsa*.
 |---|---|
 | ![A prologue painting](docs/images/prologue.jpg) | ![Warning a friend](docs/images/warning.jpg) |
 | ![Aba low in the tall grass, with armed men in front of him](docs/images/grass.jpg) | ![What do you tell Sena?](docs/images/choice.jpg) |
+| ![Aba guards himself against the hunters at the foot of the mountain](docs/images/mountain.jpg) | ![Aba plays the flute among the camp fires](docs/images/fires.jpg) |
 
 ## Status
 
@@ -21,7 +22,8 @@ The story follows chapters 9 and 10 of the *Mahavamsa*.
 |---|---|
 | 1. The Pond (age 7) | Playable |
 | 2. The Herdsmen (age 12) | Playable |
-| 3 to 7 | Planned |
+| 3. The Teacher (age 16) | Playable. People have not tried it yet |
+| 4 to 7 | Planned |
 
 ## Run it
 
@@ -30,16 +32,16 @@ Needs [Node.js](https://nodejs.org) 22.12 or newer.
 ```
 npm install
 npm run dev      # then open the address it prints
-npm test         # plays both chapters without a browser
+npm test         # plays all three chapters without a browser
 npm run build    # makes the finished game in dist/
 npm run voice    # records new or changed Sinhala texts (needs uv and ffmpeg)
 ```
 
-Walk with W A S D, look by dragging the mouse, run with Shift, act with E. Hold Space to dive, or to stay low in the grass. When somebody asks you something, answer with 1 or 2. It also works with touch.
+Walk with W A S D, look by dragging the mouse, run with Shift, act with E. Hold Space to dive, or to stay low in the grass. In a fight, hold Space to guard and press E or click to strike. Far from everybody, hold E to draw the bow and let go to shoot. When somebody asks you something, answer with 1 or 2. It also works with touch.
 
 The story is read aloud in Sinhala. In English it is only written.
 
-Chapter 2 remembers how Chapter 1 ended, but either one can be started from the title page.
+Each chapter remembers how the earlier ones ended, but every one can be started from the title page.
 
 ## Documents
 

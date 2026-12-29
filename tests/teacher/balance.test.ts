@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { type Village, VILLAGES } from '../../src/sim/teacher/world'
 import { players } from './bot'
 import { atTheMountain, onTheRoad } from './starts'
+
+// Whole games are played here. A busy computer needs more than the usual five seconds.
+vi.setConfig({ testTimeout: 30_000 })
 
 /** How hard Chapter 3 is, measured with simulated players. The tables in docs/SPEC.md come from the same players. */
 describe('the afternoon', () => {

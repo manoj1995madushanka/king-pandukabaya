@@ -82,7 +82,7 @@ export function firesAtNight(helped: readonly Village[]): string {
   }).join('')
   const beside = helped.map((v, i) => figure({ x: 690 + i * 92, y: 500 + (i % 2) * 6, size: 1.3, ...HELPERS[v], left: true, arms: i % 2 ? 'down' : 'up' })).join('')
   return wrap(`Aba plays the flute under a mountain full of fires. Beside him: ${['Canda', ...helped.map(v => ({ tank: 'Uttara', forest: 'Gutta', rice: 'Bharana' })[v])].join(', ')}`, '#16243a', `
-    ${stars(120)}<path d="M-1440 470 L-420 420 Q120 300 380 96 Q560 10 700 92 Q980 300 1500 420 L2400 470 Z" fill="#0f1826" stroke="${INK}" stroke-width="4"/>${fires}
+    ${stars(120)}<path d="M-2880 470 H-1440 L-420 420 Q120 300 380 96 Q560 10 700 92 Q980 300 1500 420 L2400 470 H3840 Z" fill="#0f1826" stroke="${INK}" stroke-width="4"/>${fires}
     ${ground('#2a2a26', 456)}${light(420, 470, '#ff9a4a', 170)}${fire(420, 508, 1.1)}
     ${figure({ x: 300, y: 504, size: 1.36, ...ABA, arms: 'reach' })}${flute(352, 326, -6, 0.95)}
     ${figure({ x: 566, y: 500, size: 1.36, ...CANDA, left: true })}${beside}`)

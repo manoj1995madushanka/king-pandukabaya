@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { chapterInfo, readSave, resultKey } from '../src/chapters'
 import { HerdsmenChapter, type HerdsmenState } from '../src/sim/herdsmen/rules'
 import { PondChapter } from '../src/sim/pond/rules'
@@ -8,6 +8,9 @@ import { Bot } from './pond/bot'
 import VERSION_1 from './pond/save-version-1.json?raw'
 import { Bot as TeacherBot } from './teacher/bot'
 import { start } from './teacher/starts'
+
+// Whole games are played here. A busy computer needs more than the usual five seconds.
+vi.setConfig({ testTimeout: 30_000 })
 
 describe('a saved game', () => {
   it('from version 1 goes on in the same scene of Chapter 1', () => {

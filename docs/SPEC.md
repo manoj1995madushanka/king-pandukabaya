@@ -422,7 +422,7 @@ Aba is sixteen. For two chapters he has hidden his name. Here he says it aloud t
 
 What is chronicle and what is invented is in [STORY.md](STORY.md).
 
-**Agreed on 2026-12-29.** The open boxes below show what is not built yet.
+**Agreed on 2026-12-29.** Everything is built. The open boxes below show what only people can check.
 
 ### Decisions
 
@@ -679,9 +679,9 @@ Each step is finished when its checks pass. Every step is a separate commit. As 
 - [x] Continue from every checkpoint, and the result is saved
 
 **Step 7. Play test**
-- [ ] The chapter is finished from start to end in a real browser, with no village, with two and with all three, with no errors in the console
-- [ ] At least 50 frames per second on the same 2019 laptop, in the last fight and among the fires
-- [ ] The first download stays under 1 MB, and Chapter 3's scenery is not part of it
+- [x] The chapter is finished from start to end in a real browser, with no village, with two and with all three, with no errors in the console (a script pressed the keys and moved the mouse; 213, 290 and 221 seconds of play)
+- [x] At least 50 frames per second on the same 2019 laptop, in the last fight and among the fires (measured: 60 in both, with seven men on their feet, at 2304 x 1440)
+- [x] The first download stays under 1 MB, and Chapter 3's scenery is not part of it (measured: 524 KB, and 23 KB more when Chapter 3 is opened)
 - [ ] Real people play it without help. Most of them help two villages. If not, change the length of the day first
 - [ ] Ask them: did they understand when to guard? Did they feel sorry for the village they left?
 - [ ] Tried on a real phone. Aiming with the thumb on the button must work there

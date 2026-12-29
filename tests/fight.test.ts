@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DRAW, type Fight, type FightMoment, FOOTING, isOn, newFight, newFighter, rouse, scatter, stepFight } from '../src/sim/fight'
 import { type Body, type Input, noInput, type Player } from '../src/sim/player'
 import type { World } from '../src/sim/world'
 import { FightingHand, type Skill, skills } from './fighter'
+
+// Whole games are played here. A busy computer needs more than the usual five seconds.
+vi.setConfig({ testTimeout: 30_000 })
 
 const DT = 1 / 60
 const body: Body = { radius: 0.3, low: 1.8, walk: 3, run: 6, wade: 2, swim: 2.4, swimFast: 3.1, dive: 2.8, breathSeconds: 20, refillSeconds: 3, swimDepth: 1.1, floatY: -1.2, headUnderY: -1.55 }

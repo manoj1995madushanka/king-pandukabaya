@@ -70,7 +70,7 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 
 **Kept.** Pandula's question, the advice about the golden leaves, the money, the 500 and the 700, and that he makes his name known.
 
-**Invented.** The three villages, their people and what they need. The hunters on the road, and the fight at the foot of the mountain. That the captain is the first of his enemies to hear the name. The friend from the pond at the fire, and Datta's tune, played to its end.
+**Invented.** What became of Sena at home: nobody says his name any more, and his mother still puts out his bowl. The three villages, their people and what they need. The hunters on the road, and the fight at the foot of the mountain. That the captain is the first of his enemies to hear the name. The friend from the pond at the fire, and Datta's tune, played to its end.
 
 **Shown.** A man who is beaten gives up and runs away. The 1,200 men are camp fires on a dark mountain.
 
