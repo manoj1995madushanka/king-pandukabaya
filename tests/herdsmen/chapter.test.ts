@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../../src/sim/chapter'
-import { HerdsmenChapter, type HerdsmenState, readPondResult } from '../../src/sim/herdsmen/rules'
+import { HerdsmenChapter, type HerdsmenState } from '../../src/sim/herdsmen/rules'
 import { CAMP, DEER_TRAILS, heightAt, herdsmenWorld, HOUSE } from '../../src/sim/herdsmen/world'
 import { distance } from '../../src/sim/math'
-import type { PondResult } from '../../src/sim/pond/rules'
+import { type PondResult, readPondResult } from '../../src/sim/pond/rules'
 import { DT } from '../player-bot'
 import { Bot, careful, CAREFUL_ROUTE, nearPerfect, RUNNERS_ROUTE, WAY_HOME } from './bot'
 

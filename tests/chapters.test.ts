@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { chapterAfter, chapterInfo, chapters, suggested } from '../src/chapters'
+import type { ChapterId } from '../src/sim/chapter'
 import { HerdsmenChapter, type HerdsmenState } from '../src/sim/herdsmen/rules'
+import { TeacherChapter, type TeacherState } from '../src/sim/teacher/rules'
 
-const stored = (results: Partial<Record<'pond' | 'herdsmen', string>>) => (id: 'pond' | 'herdsmen') => results[id] ?? null
+const stored = (results: Partial<Record<ChapterId, string>>) => (id: ChapterId) => results[id] ?? null
 const POND = '{"saved":["deva"],"clothKept":false}'
 
 describe('the list of chapters', () => {
-  it('leads from the pond to the herdsmen, and no further yet', () => {
-    expect(chapters.map(c => c.id)).toEqual(['pond', 'herdsmen'])
+  it('leads from the pond to the herdsmen and to the teacher, and no further yet', () => {
+    expect(chapters.map(c => c.id)).toEqual(['pond', 'herdsmen', 'teacher'])
     expect(chapterAfter('pond')?.id).toBe('herdsmen')
-    expect(chapterAfter('herdsmen')).toBeNull()
+    expect(chapterAfter('herdsmen')?.id).toBe('teacher')
+    expect(chapterAfter('teacher')).toBeNull()
   })
 
   it('suggests the first chapter that has not been finished', () => {
     expect(suggested(stored({})).id).toBe('pond')
     expect(suggested(stored({ pond: POND })).id).toBe('herdsmen')
     expect(suggested(stored({ herdsmen: '{"sena":"home","told":"feet"}' })).id).toBe('pond')
-    expect(suggested(stored({ pond: POND, herdsmen: '{}' })).id).toBe('pond')
+    expect(suggested(stored({ pond: POND, herdsmen: '{}' })).id).toBe('teacher')
+    expect(suggested(stored({ pond: POND, herdsmen: '{}', teacher: '{}' })).id).toBe('pond')
   })
 
   it('starts Chapter 2 with what happened in Chapter 1', () => {
@@ -24,6 +28,13 @@ describe('the list of chapters', () => {
     expect(chapter).toBeInstanceOf(HerdsmenChapter)
     expect((chapter.state as HerdsmenState).pond).toEqual({ saved: ['deva'], clothKept: false })
     expect((chapterInfo('herdsmen').start(null, stored({})).state as HerdsmenState).pond).toEqual({ saved: ['sumana', 'vela'], clothKept: true })
+  })
+
+  it('starts Chapter 3 with what happened in both of them', () => {
+    const start = (results: Parameters<typeof stored>[0]) => chapterInfo('teacher').start(null, stored(results))
+    expect(start({})).toBeInstanceOf(TeacherChapter)
+    expect((start({ pond: POND, herdsmen: '{"sena":"lost","told":"tracks"}' }).state as TeacherState).past).toEqual({ saved: ['deva'], sena: 'lost', told: 'tracks' })
+    for (const herdsmen of [undefined, '{', '{"sena":"asleep","told":"feet"}']) expect((start({ herdsmen }).state as TeacherState).past).toEqual({ saved: ['sumana', 'vela'], sena: 'home', told: 'feet' })
   })
 })
 
@@ -50,5 +61,37 @@ describe('the pages of Chapter 2', () => {
     expect(ends[3]).toContain('two people carry the secret')
     for (const sena of ['lost', 'home']) expect(end(sena, 'uneasy')).toBe(end(sena, 'everything'))
     for (const lines of ends) expect(lines).toContain('Datta, Sona and Mitta')
+  })
+})
+
+describe('the pages of Chapter 3', () => {
+  const { pages, start } = chapterInfo('teacher')
+  const opening = (sena: string, told: string) => pages.opening(start(null, stored({ herdsmen: JSON.stringify({ sena, told }) })).state)
+
+  it('open with what became of Sena, and with how the princes heard of him', () => {
+    const texts = (sena: string, told: string) => opening(sena, told).map(p => p.text.en).join(' ')
+    expect(texts('home', 'feet')).toContain('He is alive, somewhere far away')
+    expect(texts('lost', 'feet')).toContain('his mother still put out his bowl')
+    expect(texts('home', 'feet')).toContain('It took them four years')
+    for (const told of ['uneasy', 'tracks', 'everything']) expect(texts('lost', told)).toContain('Every year they came back')
+    for (const sena of ['home', 'lost']) for (const told of ['feet', 'everything']) {
+      expect(texts(sena, told)).toContain('says his name any more')
+      expect(opening(sena, told)).toHaveLength(5)
+      for (const { painting } of opening(sena, told)) expect(painting).toMatch(/^<svg/)
+    }
+  })
+
+  it('end in eight ways: who came, what became of the others, and the name', () => {
+    const groups = [[], ['tank'], ['forest'], ['rice'], ['tank', 'forest'], ['tank', 'rice'], ['forest', 'rice'], ['tank', 'forest', 'rice']]
+    const ends = groups.map(helped => pages.ending({ helped }, 'en'))
+    expect(new Set(ends.map(e => e.lines[0])).size).toBe(8)
+    expect(new Set(ends.map(e => e.lines[1])).size).toBe(8)
+    expect(new Set(ends.map(e => e.painting)).size).toBe(8)
+    for (const { lines, next } of ends) expect([lines.length, lines[2], next]).toEqual([3, ends[0]!.lines[2], 'endNext'])
+    expect(ends[5]!.lines[0]).toMatch(/^Uttara and Bharana/)
+    expect(ends[5]!.lines[1]).toMatch(/^Gutta found his daughter/)
+    expect(ends[0]!.lines[1]).toMatch(/dry fields.*at dawn.*hungry/)
+    // The order in which he helped them does not matter.
+    expect(pages.ending({ helped: ['rice', 'tank'] }, 'en').lines).toEqual(ends[5]!.lines)
   })
 })

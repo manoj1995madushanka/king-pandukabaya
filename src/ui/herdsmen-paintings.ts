@@ -2,10 +2,10 @@
 import { CREAM, DARK, figure, GOLD, ground, INK, light, NIGHT, RED, scatter, SKIN, tree, wrap } from './paintings'
 
 const ABA = { robe: '#f0dcae', trim: RED }, SENA = { robe: '#e5c04f', trim: '#8a2c1c' }, FATHER = { robe: CREAM, trim: '#9a5a2c', beard: true }
-const PRINCES = ['#35324f', '#6d1b16', '#4f6d5a']
+export const PRINCES = ['#35324f', '#6d1b16', '#4f6d5a']
 
 /** Cattle with a hump, in profile. They look to the right. `x`, `y` is where the front feet are. */
-const cow = (x: number, y: number, s: number, colour: string, left = false, grazing = false) => `<g transform="translate(${x} ${y}) scale(${left ? -s : s} ${s})" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+export const cow = (x: number, y: number, s: number, colour: string, left = false, grazing = false) => `<g transform="translate(${x} ${y}) scale(${left ? -s : s} ${s})" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M-96 -62 Q-114 -40 -108 -14" fill="none" stroke-width="4"/><path d="M-108 -18 q-7 12 0 20 q7 -8 0 -20" fill="${DARK}"/>
   <path d="M-86 -40 L-88 0 H-76 L-70 -36 M-8 -40 L-12 0 H0 L8 -38" fill="${colour}"/>
   <path d="M-98 -66 Q-92 -84 -60 -80 Q-34 -80 -24 -84 Q-18 -108 -2 -104 Q10 -98 8 -82 Q22 -74 18 -50 Q8 -28 -20 -30 Q-56 -24 -84 -32 Q-102 -42 -98 -66 Z" fill="${colour}"/>
@@ -15,17 +15,17 @@ const cow = (x: number, y: number, s: number, colour: string, left = false, graz
   <path d="M44 -100 Q34 -124 50 -136 M52 -102 Q48 -122 62 -132" fill="none" stroke="${CREAM}" stroke-width="7"/><path d="M44 -100 Q34 -124 50 -136 M52 -102 Q48 -122 62 -132" fill="none" stroke-width="1.6"/>
   <circle cx="58" cy="-86" r="3" fill="${INK}"/></g></g>`
 
-const dog = (x: number, y: number, s: number, colour: string, left = false, collar = '') => `<g transform="translate(${x} ${y}) scale(${left ? -s : s} ${s})" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+export const dog = (x: number, y: number, s: number, colour: string, left = false, collar = '') => `<g transform="translate(${x} ${y}) scale(${left ? -s : s} ${s})" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M-52 -44 Q-74 -56 -68 -74" fill="none" stroke-width="9"/><path d="M-52 -44 Q-74 -56 -68 -74" fill="none" stroke="${colour}" stroke-width="4.500"/>
   <path d="M-50 -28 L-54 0 H-45 L-38 -26 M-4 -28 L-6 0 H3 L8 -28" fill="${colour}"/>
   <path d="M-56 -44 Q-50 -54 -30 -50 Q-6 -52 8 -58 Q20 -50 12 -32 Q0 -20 -16 -28 Q-36 -30 -46 -22 Q-60 -28 -56 -44 Z" fill="${colour}"/>
   <path d="M2 -54 L16 -80 L22 -92 L28 -80 Q36 -78 38 -70 L54 -62 Q54 -54 42 -54 Q30 -54 26 -58 Q20 -48 12 -42 Z" fill="${colour}"/>${collar && `<path d="M6 -58 Q14 -52 20 -50" fill="none" stroke="${collar}" stroke-width="6"/>`}
   <circle cx="32" cy="-70" r="2.4" fill="${INK}"/><circle cx="53" cy="-60" r="3" fill="${INK}"/></g>`
 
-const tallGrass = (from: number, to: number, y: number, colour: string, high = 70) =>
+export const tallGrass = (from: number, to: number, y: number, colour: string, high = 70) =>
   Array.from({ length: Math.ceil((to - from) / 9) }, (_, i) => { const x = from + i * 9, h = high * (0.7 + ((i * 37) % 10) / 24), lean = ((i * 53) % 9) - 4; return `<path d="M${x - 4} ${y} Q${x + lean} ${y - h * 0.6} ${x + lean * 2.4} ${y - h} Q${x + lean + 4} ${y - h * 0.5} ${x + 4} ${y} Z" fill="${colour}" stroke="${INK}" stroke-width="1.4"/>` }).join('')
 
-const flute = (x: number, y: number, turn: number, s = 1) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path d="M-34 -4 H34 V4 H-34 Z" fill="#d9b063" stroke="${INK}" stroke-width="2.4"/><path d="M-22 -4 V4 M14 -4 V4 M24 -4 V4" stroke="${RED}" stroke-width="4"/></g>`
+export const flute = (x: number, y: number, turn: number, s = 1) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><path d="M-34 -4 H34 V4 H-34 Z" fill="#d9b063" stroke="${INK}" stroke-width="2.4"/><path d="M-22 -4 V4 M14 -4 V4 M24 -4 V4" stroke="${RED}" stroke-width="4"/></g>`
 
 const quietYears = wrap('Two boys walk with cattle through tall grass in the morning', '#d9a648', `
   <circle cx="742" cy="150" r="76" fill="${GOLD}" stroke="${INK}" stroke-width="4"/><circle cx="742" cy="150" r="104" fill="none" stroke="${CREAM}" stroke-width="4" stroke-dasharray="3 16" stroke-linecap="round"/>
@@ -46,7 +46,7 @@ const theTruth = wrap('At night a man tells a boy a secret by a small fire, whil
   <path d="M378 462 L446 446 M378 446 L446 462" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M378 462 L446 446 M378 446 L446 462" stroke="#7a4a2c" stroke-width="8" stroke-linecap="round"/>
   ${figure({ x: 292, y: 486, size: 1.34, ...FATHER, arms: 'reach' })}${figure({ x: 516, y: 488, size: 1.02, ...ABA, left: true })}`)
 
-const court = (inside: string, label: string) => wrap(label, '#6d1b16', `
+export const court = (inside: string, label: string) => wrap(label, '#6d1b16', `
   ${scatter('#8a2c22')}${ground('#c98a45')}
   ${[-60, 300, 660, 1020].map(x => `<path d="M${x - 18} 452 L${x - 13} 60 H${x + 13} L${x + 18} 452 Z" fill="#b5643a" stroke="${INK}" stroke-width="3"/><path d="M${x - 28} 60 H${x + 28} L${x + 20} 34 H${x - 20} Z" fill="${GOLD}" stroke="${INK}" stroke-width="3"/>`).join('')}
   ${inside}`)

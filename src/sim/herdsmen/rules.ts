@@ -1,13 +1,14 @@
 /** Chapter 2: The Herdsmen. All of its rules, with no graphics. */
 import type { LineId } from '../../text/lines'
-import { BaseChapter, type ChapterState, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
+import { BaseChapter, type ChapterState, emptyHud, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
 import { approach, clamp, distance, turnTowards } from '../math'
 import { type Body, type Input, noInput, stepPlayer } from '../player'
-import type { PondResult } from '../pond/rules'
-import { FRIEND_SPOTS, type FriendName } from '../pond/world'
-import { walk, type Walker } from '../walker'
+import { type PondResult, readPondResult } from '../pond/rules'
+import type { FriendName } from '../pond/world'
+import { follow, leaveTrail, type Trail, walk, type Walker } from '../walker'
+import { canSee, type Gait, type Hunted, noiseOf } from '../watch'
 import type { Point } from '../world'
-import { canSee, type Gait, type Hunted, type Man, menComingBack, menGoingOut, noiseOf, stepMen } from './men'
+import { type Man, menComingBack, menGoingOut, stepMen } from './men'
 import { alongPath, CAMP, DATTA, DEER_TRAILS, FLUTE, FORD, FRIEND_SPOT, heightAt, herdsmenWorld, HOUSE, PATH_LENGTH, pathProgress, RING, SENA_WALKS, SIGNS, SONA, SPLIT_ROCK } from './world'
 
 export type HerdsmenScene = SharedScene | 'herd' | 'tracks' | 'deer' | 'fire' | 'choice' | 'flute' | 'wayHome' | 'cattle'
@@ -81,8 +82,7 @@ export interface HerdsmenState extends ChapterState {
   signs: Record<Sign, boolean>
   told: Told | null
   sena: Walker & { with: 'house' | 'ahead' | 'aba' | 'lost' }
-  /** Where Aba has just been. Whoever follows him walks here. */
-  trail: Point[]
+  trail: Trail
   father: Walker
   men: Man[]
   /** Metres along the path that the cattle have come. */
@@ -100,19 +100,6 @@ type Action =
   | { kind: 'promise' | 'track' | 'friend' | 'sena' | 'flute' }
   | { kind: 'sign'; sign: 'prints' | 'dog' | 'ashes' }
 
-/** Used when nobody has played Chapter 1 here. */
-const NO_POND: PondResult = { saved: ['sumana', 'vela'], clothKept: true }
-
-/** Reads how Chapter 1 ended. Nothing stored, or damaged data, gives a fixed result. */
-export function readPondResult(json: string | null): PondResult {
-  try {
-    const { saved, clothKept } = JSON.parse(json ?? '') as PondResult
-    const known = FRIEND_SPOTS.map(f => f.name)
-    if (Array.isArray(saved) && saved.every(name => known.includes(name)) && typeof clothKept === 'boolean') return { saved: known.filter(name => saved.includes(name)), clothKept }
-  } catch { /* use the fixed result */ }
-  return structuredClone(NO_POND)
-}
-
 export const friendWhoWaits = ({ pond: { saved } }: HerdsmenState): FriendName | null => (saved.includes('nanda') ? 'nanda' : saved[0] ?? null)
 
 /** The next track of the deer, if there is one to read. */
@@ -126,7 +113,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
   readonly id = 'herdsmen'
   private noticedBy: 'seen' | 'smelled' = 'seen'
 
-  constructor(save?: Save | null, pond: PondResult = NO_POND) { super(save ? save.state as HerdsmenState : newState(pond)) }
+  constructor(save?: Save | null, pond: PondResult = readPondResult(null)) { super(save ? save.state as HerdsmenState : newState(pond)) }
 
   begin() { if (this.state.scene === 'prologue') this.enter('herd') }
 
@@ -169,7 +156,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
   get hud(): Hud {
     const s = this.state, left = this.secondsLeft, { goal = null, count = null, hint = null } = this.goal
     return {
-      goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel', breath: null,
+      ...emptyHud, goal, count, hint, prompt: this.prompt, down: this.asking ? null : 'lowLabel',
       choice: this.asking ? ['aba.feet', `aba.${this.truth}`] : null,
       clock: left > 0 ? { text: 'senaTime', left: left / SENA_TIMES[s.told!].ring, low: left < 12 } : null,
       flute: this.flute, noticed: this.noticed, danger: Math.max(s.seen, s.men.some(m => m.heard) ? 0.2 : 0),
@@ -278,22 +265,12 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     s.low = input.down
     s.gait = !moves ? 'still' : input.down ? 'low' : input.run && this.body.run > this.body.walk ? 'run' : 'walk'
     s.noise = noiseOf(this.hunted)
-    const last = s.trail[0]!
-    if (distance(last.x, last.z, p.x, p.z) > 0.25) { s.trail.unshift({ x: p.x, z: p.z }); s.trail.length = Math.min(s.trail.length, 14) }
+    leaveTrail(s.trail, p)
   }
 
   private get hunted(): Hunted {
     const { player, sena, gait, low } = this.state
     return { gait, low, at: sena.with === 'aba' && this.state.scene === 'wayHome' ? [player, sena] : [player] }
-  }
-
-  /** Walks where Aba has walked, some metres behind him. */
-  private follow(w: Walker, behind: number, dt: number) {
-    const { player: p, trail } = this.state, speed = Math.max(Math.hypot(p.vx, p.vz), 1.2) * 1.15
-    if (distance(w.x, w.z, p.x, p.z) <= behind) { w.moving = false; return }
-    // The newest place on his trail that is at least this far from him.
-    const to = trail.find(t => distance(t.x, t.z, p.x, p.z) >= behind) ?? trail[trail.length - 1]!
-    walk(w, to, speed, dt)
   }
 
   private get isHome() { return distance(this.state.player.x, this.state.player.z, HOUSE.door.x, HOUSE.door.z) < NEAR_DOOR }
@@ -426,7 +403,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
     const d = distance(deer.x, deer.z, p.x, p.z)
     if (d < NEAR_DEER) { this.chaseToSona(); return }
     // It hears like a dog, and it sees only while its head is up.
-    const notices = d < s.noise || (deer.mode === 'look' && canSee(deer, deer.heading, p, s.low))
+    const notices = d < s.noise || (deer.mode === 'look' && canSee(herdsmenWorld, deer, deer.heading, p, s.low))
     deer.alarm = approach(deer.alarm, notices ? 1 : 0, dt / (notices ? DEER_ALARM_SECONDS : DEER_CALM_SECONDS))
     if (deer.alarm < 1) return
     if (deer.rest + 1 >= DEER_TRAILS.length) { this.chaseToSona(); return }
@@ -485,7 +462,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
       this.happen('fluteStops')
     }
     if (now(FLUTE_STOPS_AFTER + SILENCE)) this.say('aba.stopped', ...(s.sena.with === 'aba' ? ['aba.follow' as const] : []), 'light.back')
-    if (s.sena.with === 'aba') this.follow(s.sena, 1.5, dt)
+    if (s.sena.with === 'aba') follow(s.sena, s.player, s.trail, 1.5, dt)
     const gap = s.men.find(m => m.duty.kind === 'gap')!
     if (distance(gap.x, gap.z, s.player.x, s.player.z) < 17) this.sayOnce('light.gap')
     this.search(dt)
@@ -494,7 +471,7 @@ export class HerdsmenChapter extends BaseChapter<HerdsmenState, HerdsmenMoment> 
 
   private stepCattle(dt: number) {
     const s = this.state
-    this.follow(s.father, 2.2, dt)
+    follow(s.father, s.player, s.trail, 2.2, dt)
     if (s.ownFlute && distance(s.player.x, s.player.z, FORD.x, FORD.z) < 4) this.enter('epilogue')
   }
 
@@ -554,4 +531,4 @@ function newState(pond: PondResult): HerdsmenState {
   }
 }
 
-export const isHerdsmenState = (state: unknown) => isPlayable(state, newState(NO_POND))
+export const isHerdsmenState = (state: unknown) => isPlayable(state, newState(readPondResult(null)))

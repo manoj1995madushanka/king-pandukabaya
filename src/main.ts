@@ -60,6 +60,8 @@ const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.
   act() { controls.press() },
   choose(answer) { controls.choose(answer) },
   down(held) { controls.downHeld = held },
+  hold(held) { controls.actHeld = held },
+  turn(dx, dy) { controls.turn(dx, dy, true) },
   read(...texts) { return sound.voice.read(...(settings.muted ? [] : texts)) },
 })
 const controls = new Controls(canvas, {
@@ -119,13 +121,13 @@ function react(event: GameEvent) {
   switch (event.type) {
     case 'line': screen.say(event.id); break
     case 'checkpoint': store.set(SAVE, JSON.stringify(chapter.toSave())); break
-    case 'moment': info.sound.moments[event.name]?.(sound); break
+    case 'moment': info.sound.moments[event.name]?.(sound, chapter); break
     case 'blink': screen.blink(); stage!.view.face(chapter.state.player); break
     case 'caught': sound.caught(); break
-    case 'retry': screen.hush(); break
+    case 'retry': case 'quiet': screen.hush(); break
     case 'scene':
       screen.hush()
-      info.sound.scenes[event.scene]?.(sound)
+      info.sound.scenes[event.scene]?.(sound, chapter)
       if (event.scene === 'epilogue') finish()
   }
 }
@@ -147,7 +149,8 @@ function frame(now: number) {
   if (mode === 'play') {
     const look = controls.takeLook()
     if (look.x || look.y) stage.view.look(look.x, look.y)
-    chapter.step(controls.read(stage.view.yaw), dt)
+    controls.clickActs = chapter.hud.act === 'strikeLabel'
+    chapter.step(controls.read(stage.view.yaw, stage.view.aim), dt)
     for (const event of chapter.takeEvents()) react(event)
     // A steady run of slow frames means the picture is too fine for this machine.
     slowFrames = passed > 0.03 && passed < 0.5 ? slowFrames + 1 : Math.max(0, slowFrames - 2)

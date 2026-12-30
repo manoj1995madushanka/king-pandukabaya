@@ -39,10 +39,10 @@ export const scatter = (colour: string) => Array.from({ length: 96 }, (_, i) => 
 export const light = (x: number, y: number, colour: string, r = 80) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}" opacity="0.2"/><circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="${colour}" opacity="0.3"/><path d="M${x} ${y - 34} Q${x + 20} ${y} ${x} ${y + 17} Q${x - 20} ${y} ${x} ${y - 34} Z" fill="#fffbe8" stroke="${colour}" stroke-width="5"/>`
 // Walls and ground run far past the frame, so any screen shape is filled.
-export const ground = (colour: string, y = 452) => `<path d="M-1440 ${y} Q-1200 ${y - 16} -960 ${y} T-480 ${y} T0 ${y} T480 ${y} T960 ${y} T1440 ${y} T1920 ${y} T2400 ${y} V1200 H-1440 Z" fill="${colour}" stroke="${INK}" stroke-width="3"/>`
+export const ground = (colour: string, y = 452) => `<path d="M-2880 ${y} H-1440 Q-1200 ${y - 16} -960 ${y} T-480 ${y} T0 ${y} T480 ${y} T960 ${y} T1440 ${y} T1920 ${y} T2400 ${y} H3840 V1200 H-2880 Z" fill="${colour}" stroke="${INK}" stroke-width="3"/>`
 
 export const wrap = (label: string, wall: string, inside: string) =>
-  `<svg viewBox="0 0 960 540" role="img" aria-label="${label}" preserveAspectRatio="xMidYMax meet"><rect x="-1440" y="-1200" width="3840" height="2400" fill="${wall}"/>${inside}</svg>`
+  `<svg viewBox="0 0 960 540" role="img" aria-label="${label}" preserveAspectRatio="xMidYMax meet"><rect x="-2880" y="-1200" width="6720" height="2400" fill="${wall}"/>${inside}</svg>`
 
 const prophecy = wrap('Two wise men point at a baby girl while her ten brothers watch', '#b5402a', `${scatter('#d9694a')}
   ${ground('#d49a4a')}

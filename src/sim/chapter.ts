@@ -12,7 +12,7 @@ import { approach } from './math'
 import type { Input, Player } from './player'
 import type { Point } from './world'
 
-export type ChapterId = 'pond' | 'herdsmen'
+export type ChapterId = 'pond' | 'herdsmen' | 'teacher'
 
 /** A chapter opens with painted panels and closes with an epilogue. Nothing moves in either. */
 export type SharedScene = 'prologue' | 'epilogue'
@@ -34,10 +34,13 @@ export type GameEvent =
   | { type: 'scene'; scene: string }
   /** Something that belongs to one chapter. `audio/` lists the sound for each. */
   | { type: 'moment'; name: string }
-  /** `blink` hides a jump of the camera. */
-  | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' }
+  /** `blink` hides a jump of the camera. `quiet`: whoever speaks stops. */
+  | { type: 'checkpoint' | 'caught' | 'retry' | 'blink' | 'quiet' }
 
-export interface Marker extends Point { y: number; kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' }
+export interface Marker extends Point {
+  y: number
+  kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' | 'pot' | 'tank' | 'forest' | 'rice' | 'stone' | 'child' | 'mountain'
+}
 
 /** Everything shown over the picture, in ids and numbers. The screen finds the words. */
 export interface Hud {
@@ -49,7 +52,8 @@ export interface Hud {
   prompt: { text: TextId; who?: Speaker } | null
   /** Answers to pick from. Nothing else happens until one is picked. */
   choice: readonly [LineId, LineId] | null
-  /** The name of the Down button on touch screens, when it is of use. */
+  /** The names of the Act and Down buttons on touch screens, when they are of use. Act needs one only when there is no prompt. */
+  act: TextId | null
   down: TextId | null
   /** From 0 to 1. Null when it does not matter. */
   breath: number | null
@@ -57,12 +61,24 @@ export interface Hud {
   clock: { text: TextId; left: number; low: boolean } | null
   /** The flute that he hears, from 0 to 1. Zero: it has just stopped. Null: there is none. */
   flute: { level: number } | null
+  /** How firmly he still stands in a fight, from 0 to 1. Null when he is not in one. */
+  footing: number | null
+  /** How far the bow is drawn, from 0 to 1, and what the arrow would fly to. Null when he is not aiming. */
+  bow: { drawn: number; at: { x: number; y: number; z: number }; meets: boolean } | null
   /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
   noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */
   danger: number
+  /** What is written over the dark picture when he has been caught. */
+  caught: TextId
   /** Where to go. */
   markers: Marker[]
+}
+
+/** Nothing over the picture. A chapter adds what it needs. */
+export const emptyHud: Readonly<Hud> = {
+  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null,
+  noticed: null, danger: 0, caught: 'caught', markers: [],
 }
 
 export interface Save { version: 2; chapter: ChapterId; state: ChapterState }
@@ -111,7 +127,7 @@ export abstract class BaseChapter<State extends ChapterState, Moment extends str
     if (s.scene === 'prologue' || s.scene === 'epilogue') return
     if (s.caught) {
       s.caught += dt
-      if (s.caught > CAUGHT_SECONDS) this.retry()
+      if (s.caught > CAUGHT_SECONDS) this.recover()
       return
     }
     s.time += dt
@@ -138,11 +154,17 @@ export abstract class BaseChapter<State extends ChapterState, Moment extends str
   protected watch(visible: boolean, secondsToCatch: number, dt: number) {
     const s = this.state
     s.seen = approach(s.seen, visible ? 1 : 0, dt / (visible ? secondsToCatch : HIDE_SECONDS))
-    if (s.seen >= 1) {
-      s.caught = dt
-      this.emit({ type: 'caught' })
-    }
+    if (s.seen >= 1) this.goDark(dt)
   }
+
+  /** The picture goes dark. */
+  protected goDark(dt: number) {
+    this.state.caught = dt
+    this.emit({ type: 'caught' })
+  }
+
+  /** What follows after the picture has gone dark. */
+  protected recover() { this.retry() }
 
   private retry() {
     const retries = this.state.retries + 1

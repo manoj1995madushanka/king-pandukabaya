@@ -3,7 +3,7 @@ import type { Point } from '../sim/world'
 import type { Instruments } from './instruments'
 import { DATTAS_TUNE, SENAS_SONG, type Tune } from './tunes'
 
-export type SourceName = 'flute' | 'song' | 'cattle' | 'hounds'
+export type SourceName = 'flute' | 'song' | 'cattle' | 'hounds' | 'water' | 'fire' | 'crowd'
 /** Where it is, and how loud it is where the player stands, from 0 to 1. */
 export interface Heard extends Point { level: number }
 /** Where the player stands, and which way the camera looks. */
@@ -44,6 +44,22 @@ const players: Record<SourceName, Player> = {
     const times = 1 + Math.floor(Math.random() * 3)
     for (let i = 0; i < times; i++) bark(play, to, at + i * between(0.34, 0.42), 0.5, 1)
     return times * 0.4 + between(3.5, 8)
+  },
+  // It runs over stones.
+  water(play, to, at) {
+    play.burst(to, at, between(0.7, 1.1), between(520, 1050), 0.11, 0.6)
+    return between(0.16, 0.34)
+  },
+  fire(play, to, at) {
+    play.burst(to, at, between(0.015, 0.05), between(1500, 4200), between(0.03, 0.14), 1.4)
+    if (Math.random() < 0.3) play.burst(to, at, 0.7, 210, 0.12, 0.6)
+    return between(0.03, 0.3)
+  },
+  // Many people round many fires. No word can be made out.
+  crowd(play, to, at) {
+    const pitch = between(96, 165)
+    for (let i = 0, wait = 0; i < 1 + Math.floor(Math.random() * 4); i++) { const long = between(0.12, 0.3); play.call(to, at + wait, long, 0.035, [pitch, pitch * between(1.02, 1.2), pitch * 0.92], 460); wait += long + 0.04 }
+    return between(0.15, 0.8)
   },
 }
 

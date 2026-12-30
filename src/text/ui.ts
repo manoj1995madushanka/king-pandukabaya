@@ -90,6 +90,46 @@ export const ui = {
   actReach: t('අල්ලගන්න:', 'Catch hold of'),
   actFlute: t('බටනලාව ගන්න', 'Pick up the flute'),
 
+  chapter3: t('තෙවන පරිච්ඡේදය: ගුරුවරයා', 'Chapter 3: The Teacher'),
+  strikeLabel: t('ගහන්න', 'Strike'),
+  bowLabel: t('විදින්න', 'Shoot'),
+  guardLabel: t('වළක්වන්න', 'Guard'),
+  footing: t('හයිය', 'Footing'),
+  knockedDown: t('ඔබ බිම වැටුණා', 'You were knocked down'),
+  sunset: t('ඉර බහිනවා', 'The sun is going down'),
+  villages: t('ගම්', 'Villages'),
+  hintGuard: t('වළක්වන්න: Space ඔබාගෙන ඉන්න', 'Guard: hold Space'),
+  hintGuardTouch: t('වළක්වන්න: බොත්තම ඔබාගෙන ඉන්න', 'Guard: hold the Guard button'),
+  hintStrike: t('පහර වළක්වලා E ඔබන්න, නැත්නම් ක්ලික් කරන්න', 'Stop the blow, then press E or click'),
+  hintStrikeTouch: t('පහර වළක්වලා ගහන්න', 'Stop the blow, then tap Strike'),
+  hintFight: t('වළක්වන්න: Space. ගහන්න: E හෝ ක්ලික්', 'Guard: Space. Strike: E or click'),
+  hintFightTouch: t('වළක්වන්න, ඊට පස්සේ ගහන්න', 'Guard first, then strike'),
+  hintBow: t('විදින්න: E ඔබාගෙන, මූසිකයෙන් එල්ල කරලා, අතාරින්න', 'Shoot: hold E, aim by dragging the mouse, and let go'),
+  hintBowTouch: t('විදින්න: බොත්තම ඔබාගෙන, ඇඟිල්ල අදිලා එල්ල කරලා, අතාරින්න', 'Shoot: hold the button, drag your thumb to aim, and let go'),
+
+  goalPandula: t('පණ්ඩුල ළඟට යන්න', 'Walk to Pandula'),
+  goalName: t('නුඹ කවුද කියලා කියන්න', 'Say who you are'),
+  goalGuard: t('චන්දගේ පහර වළක්වන්න', 'Stop Canda\'s blows'),
+  goalAnswerBlow: t('වළක්වලා ආපහු ගහන්න', 'Stop a blow, then strike back'),
+  goalBout: t('චන්ද එක්ක පොර බදන්න', 'Fight Canda'),
+  goalPots: t('කළගෙඩි වලට විදින්න', 'Shoot the clay pots'),
+  goalVillages: t('ඉර බහින්න කලින් ගම් වලට උදව් කරන්න', 'Help the villages before the sun goes down'),
+  goalMountain: t('කාස කන්දට යන්න', 'Go to Mount Kasa'),
+  goalMen: t('මිනිස්සුන්ව එළවන්න', 'Make the men give up'),
+  goalStones: t('වතුර යට ගල් අයින් කරන්න', 'Pull the stones out, under the water'),
+  goalSmallTracks: t('පුංචි අඩි සලකුණු කියවන්න', 'Read the small footprints'),
+  goalChuti: t('චූටිව හොයාගන්න', 'Find Chuti'),
+  goalBringChuti: t('චූටිව තාත්තා ළඟට එක්කගෙන යන්න', 'Bring Chuti to her father'),
+  goalRice: t('වී ගෙනියන මිනිස්සුන්ව එළවන්න', 'Stop the men who take the rice'),
+  goalHunters: t('දඩයක්කාරයන්ට මුහුණ දෙන්න', 'Stand against the hunters'),
+  goalFires: t('ගිනි මැදින් කන්දට නගින්න', 'Climb up, past the fires'),
+
+  actName: t('"මම පණ්ඩුකාභය"', '"I am Pandukabhaya"'),
+  actStone: t('ගල ඇදලා ගන්න', 'Pull out the stone'),
+  actChuti: t('එක්කගෙන යන්න:', 'Take with you:'),
+  actMountain: t('දවස ඉවරයි. කන්දට යන්න', 'End the day and go to the mountain'),
+  actPlay: t('බටනලාව වයන්න', 'Play the flute'),
+
   endAll: t('හතර දෙනාම ගෙදර ආවා. මිනිස්සු කුමාරවරුන්ට බොරුවක් කීවා. කුමාරවරු එය විශ්වාස කළා.', 'All four came home. The men lied to the princes, and the princes believed them.'),
   endSome: t('ගෙදර ආවේ: {home}. ආපහු ආවේ නැත්තේ: {lost}.', '{home} came home. {lost} did not.'),
   endNone: t('වෙන කවුරුත් ගෙදර ආවේ නෑ. තමන් හැංගී සිටි තැන අබා කාටවත් කීවේ නෑ.', 'Nobody else came home. Aba never told anyone where he had been hiding.'),
@@ -102,7 +142,14 @@ export const ui = {
   endHomeTold: t('සේන රෑම ගියා. දැන් රහස දන්න දෙන්නෙක් ඉන්නවා.', 'Sena left in the night, and now two people carry the secret.'),
   endPromiseKept: t('එඬේරු ඔක්කොම මළා කියලා කුමාරවරු හිතනවා. ටික කාලෙකට ඔවුන් හොයන්නේ නෑ.', 'The princes believe that all the herdsmen are dead. For a while, they stop looking.'),
   endPromiseBroken: t('ඒත් ඔවුන් එනවා කියලා ඒ ගෙදර කවුරුහරි දැනගෙන හිටි බව මිනිස්සුන්ට තේරුණා. ඔවුන් ඉක්මනට ආපහු එයි.', 'But the men noticed that somebody in that house knew they were coming. They will soon be back.'),
-  endNext: t('තෙවන පරිච්ඡේදය: ගුරුවරයා. ළඟදීම.', 'Chapter 3: The Teacher. Still to come.'),
+  endHelped: t('{names} ඔහු එක්ක හිටියා. ඒ සල්ලි වලට නෙමෙයි.', '{names} stood beside him, and not for the money.'),
+  endNobodyHelped: t('ගම් තුනෙන් කවුරුත් ආවේ නෑ. ඔහු ළඟ හිටියේ චන්ද විතරයි.', 'Nobody came from the three villages. Only Canda stood beside him.'),
+  endLeftTank: t('වැවේ ගමේ අයට තමන්ගේ වේලිච්ච කුඹුරු දාලා යන්න වුණා.', 'The people of the tank had to leave their dry fields.'),
+  endLeftForest: t('ගුත්තට දුවව හම්බ වුණේ පාන්දර. ඇය තනියම හිටියා. ඔහු කන්දට ආවේ නෑ.', 'Gutta found his daughter at dawn, all alone. He did not come to the mountain.'),
+  endLeftRice: t('වී නැති වුණු ගමේ අය ඒ අවුරුද්දේ බඩගින්නේ හිටියා.', 'The village without its rice was hungry that year.'),
+  endLeftNobody: t('එදා රෑ කුඹුරු වලට වතුර ආවා. චූටි ගෙදර නිදාගත්තා. වී ටික බේරුණා.', 'That night there was water in the fields. Chuti slept at home, and the rice was safe.'),
+  endNamed: t('සෙන්පතියා කුමාරවරුන් ළඟට ගියා. දැන් ඔවුන් ඒ නම දන්නවා: පණ්ඩුකාභය.', 'The captain went to the princes. Now they know the name: Pandukabhaya.'),
+  endNext: t('හතරවන පරිච්ඡේදය: රත්තරන් කොළ. ළඟදීම.', 'Chapter 4: The Golden Leaves. Still to come.'),
   again: t('නැවත සෙල්ලම් කරන්න', 'Play again'),
 } satisfies Record<string, Text>
 
@@ -138,4 +185,24 @@ export const yearsBetween = (clothKept: boolean): Text[] => [
       'The princes had kept the red cloth from the pond. This year somebody told them whose it was.'),
   t('ඒ කොල්ලා කවුද කියලා හරියටම කාටවත් කියන්න බැරි වුණා. ඒ නිසා නියෝගය කෙටියි: එඬේරු ඔක්කොම මරන්න.',
     'Nobody could tell them which of the herd boys he was. So their order was a simple one: kill all the herdsmen.'),
+]
+
+/** Before Chapter 3. What became of Sena, and how the princes heard of Aba, depend on Chapter 2. */
+export const fourYears = (sena: 'home' | 'lost', told: boolean): Text[] => [
+  t('අවුරුදු හතරක් ගියා. අබා උස ගියා. දැන් හරක් ටික තණබිමට එක්කගෙන ගියේ ඔහු තනියම.',
+    'Four years went by. Aba grew tall. Now he took the cattle out to the pasture alone.'),
+  sena === 'home'
+    ? t('සේන ඒ රෑ ගෙදරින් ගියා. ඔහු කොහේ හරි ජීවත් වෙනවා. ඒත් ගෙදර කවුරුත් දැන් ඔහුගේ නම කියන්නේ නෑ.',
+      'Sena had left in the night. He is alive, somewhere far away. But at home nobody says his name any more.')
+    : t('සේන ගෙදර ආවේ නෑ. අම්මා සෑහෙන කාලයක් ඔහුටත් බත් බෙදලා තිබ්බා. දැන් ගෙදර කවුරුත් ඔහුගේ නම කියන්නේ නෑ.',
+      'Sena did not come home. For a long time his mother still put out his bowl. Now nobody at home says his name any more.'),
+  told
+    ? t('ඔවුන් එනවා කියලා දැනගෙන හිටපු ගෙදරක් තිබුණා. මිනිස්සුන්ට ඒක අමතක වුණේ නෑ. ඔවුන් හැම අවුරුද්දෙම ආපහු ආවා.',
+      'One house had known that the men were coming. The men never forgot it. Every year they came back and asked again.')
+    : t('එඬේරු ඔක්කොම මළා කියලා කුමාරවරු විශ්වාස කළා. බේරුණු කෙනා ගැන ඔවුන්ට ආරංචි වෙන්න අවුරුදු හතරක් ගියා.',
+      'The princes believed that all the herdsmen were dead. It took them four years to hear about the one who lived.'),
+  t('එතකොට අම්මාගෙන්, චිත්තාගෙන්, රහස් පණිවිඩයක් ආවා. ඒ එක්ක කාසි දාහක් තිබුණා. "මගේ පුතාව බේරගන්න."',
+    'Then a secret message came from Citta, his mother, with a thousand pieces of money: "Take my son to safety."'),
+  t('දකුණේ ගමක පණ්ඩුල කියලා උගත් පොහොසත් මනුස්සයෙක් ඉන්නවා. අබා ඔහු ළඟට යනවා. ඒත් තමන් කවුද කියලා කාටවත් කියන්නේ නෑ කියලා ඔහු පොරොන්දු වෙලා.',
+    'In a village in the south lives a rich and learned man called Pandula. Aba is going to him. But he has promised to tell nobody who he is.'),
 ]

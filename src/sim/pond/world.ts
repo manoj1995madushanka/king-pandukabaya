@@ -132,4 +132,5 @@ export const pondWorld: World = {
   },
   blocksView: [{ x: TREE.x, z: TREE.z, radius: TREE.outer }],
   hollow: { x: TREE.x, z: TREE.z, bottomY: -1.9, facing: CRACK_HEADING, wayOut: Math.PI / 2 - TREE.openingAngle },
+  inTallGrass: () => false,
 }

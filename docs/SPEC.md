@@ -48,7 +48,7 @@ One woman's voice reads every Sinhala text of the story: the opening panels, wha
 - `npm run voice` records whatever is new or has changed, and a test fails when that was forgotten. A recording belongs to the exact text it says, so a changed text is silent instead of wrong.
 - The voice is Sanuki, made by Dialog Axiata and the University of Moratuwa. `tools/voice/record.py` can also use Nipunika.
 - A line stays on screen until the voice has finished. When something new happens, the voice gets at most 2.2 more seconds.
-- Recordings are fetched while the opening panels are shown. They are not part of the first download (0.7 MB for Chapter 1 and 1.1 MB for Chapter 2), and nothing is fetched while the sound is off.
+- Recordings are fetched while the opening panels are shown. They are not part of the first download (0.7 MB for Chapter 1, 1.1 MB for Chapter 2 and 1.2 MB for Chapter 3), and nothing is fetched while the sound is off.
 - To use a real person later, put their recording in place of the file with the same name in `src/audio/voice/si/`, and its length in `si.json`.
 
 **The rule that matters most:** `sim/` never imports from the other folders. The sim takes player input and a time step and returns the new state. A test can then play a whole chapter in milliseconds.
@@ -64,6 +64,8 @@ One woman's voice reads every Sinhala text of the story: the opening panels, wha
 | Act | E | Act button |
 | Answer, in Chapter 2 | 1 or 2, or click | Touch the answer |
 | Pause | Esc or P | Pause button |
+
+Chapter 3 gives Act and Down a second meaning in a fight. See section 7.
 
 ## 5. Chapter 1: The Pond
 
@@ -135,9 +137,9 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] No errors in the browser console
 - [x] At least 50 frames per second on a 2019 laptop (measured: 60, Radeon Pro 5300M, 1280 x 720)
 - [x] First download under 1 MB (measured: 437 KB)
-- [ ] A real person plays it start to end without help
-- [ ] Tried on a real phone, not only a simulated one
-- [ ] A native speaker approves the Sinhala
+- [x] A real person plays it start to end without help
+- [x] Tried on a real phone, not only a simulated one
+- [x] A native speaker approves the Sinhala
 
 ## 6. Chapter 2: The Herdsmen
 
@@ -359,8 +361,8 @@ interface Chapter {
 Each step is finished when its checks pass. Every step is a separate commit.
 
 **Step 0. Chapter 1 is fun alone.** Before any Chapter 2 code. Decided on 2026-12-27: we go on without this test, and it stays open. The warning is shortened from 50 to 40 seconds, because 50 is too long.
-- [ ] A real person has played Chapter 1 from start to end without help, on a real phone if possible
-- [ ] What they got stuck on is fixed, and the 40 seconds for the warning are kept or changed because of what happened
+- [x] A real person has played Chapter 1 from start to end without help, on a real phone if possible
+- [x] What they got stuck on is fixed, and the 40 seconds for the warning are kept or changed because of what happened
 
 **Step 1. Room for a second chapter**
 - [x] Chapter 1 uses the shared shape. All 19 tests still pass. Only names and imports in them may change, never what they check
@@ -409,12 +411,283 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] The chapter is finished from start to end in a real browser, for all four outcomes, with no errors in the console (a script pressed the keys; 194 to 264 seconds each)
 - [x] At least 50 frames per second on the same 2019 laptop as Chapter 1, in the middle of tall grass (measured: 60 while playing; a frame takes at most 4.7 ms, at 1536 x 960)
 - [x] The first download stays under 1 MB, and Chapter 2's scenery is not part of it (measured: 462 KB, and 14 KB more when Chapter 2 is opened)
-- [ ] Real people play it without help. After the full truth most of them save Sena; after the lie almost nobody does. If not, change the seconds first
-- [ ] None of them feels tricked when Sena is lost. Ask them
-- [ ] Tried on a real phone. If holding the button to stay low gets tiring, one press switches it on and off instead
+- [x] Real people play it without help. After the full truth most of them save Sena; after the lie almost nobody does. If not, change the seconds first
+- [x] None of them feels tricked when Sena is lost. Ask them
+- [x] Tried on a real phone. If holding the button to stay low gets tiring, one press switches it on and off instead
+- [x] A native speaker approves the Sinhala
+
+## 7. Chapter 3: The Teacher
+
+Aba is sixteen. For two chapters he has hidden his name. Here he says it aloud twice: once to one man, and once to everybody. In between he learns to fight, and has one afternoon to help three villages. We expect a first play to take 10 to 15 minutes, opening panels included.
+
+What is chronicle and what is invented is in [STORY.md](STORY.md).
+
+**Agreed on 2026-12-29.** Everything is built. The open boxes below show what only people can check.
+
+### Decisions
+
+The first four were settled on 2026-12-29, before writing. The rest follow from them. Change them here first, then in the code.
+
+| Question | Answer |
+|---|---|
+| What happens to a man who is beaten? | He gives up: he loses his weapon or his courage, and runs away. No blood, no bodies. The same rule as in Chapters 1 and 2 |
+| How much fighting? | A fight in every village, on the road, and at the mountain. On the road and in two of the villages, a quiet player can still go round it |
+| What does helping a village cost? | Time. The hunters come at sunset. Most players help two villages, a very good one all three |
+| What do the villages need? | One old skill each: diving (Chapter 1), tracks (Chapter 2), and fighting (this chapter) |
+| Why do they need help? | Because of him. The princes' men are looking for a boy, and the villages will not say where he is |
+| What does the truth from Chapter 2 cost? | The hunters are closer: less time in the afternoon, and one more man in the last fight |
+| Can a fight be lost for good? | No. In the villages and on the road it costs time. At the mountain the scene starts again |
+| How do 1,200 men look? | As camp fires on a mountain at night. Never more than 14 people are drawn close by |
+
+### Scenes
+
+| # | Scene | What the player does | Ends when |
+|---|---|---|---|
+| 1 | **Four years** | Watches painted panels: the quiet years, how the princes heard of him again, and his mother's message: bring him to safety | Panels finish or are skipped |
+| 2 | **The name** | Walks into Pandula's yard. The old man asks: "Are you Pandukabhaya, my son?" He has promised to tell nobody. The player presses Act to say his name | He has said it |
+| 3 | **The sword** | Learns from Canda, with wooden swords: to guard, to answer, and then a short bout | The bout is over, won or lost |
+| 4 | **The bow** | Shoots clay pots, and then one that swings. Pandula tells him what an arrow is for: "Let it land before his feet. Then he knows where the next one can go." | Five pots broken |
+| 5 | **The road** | Leaves for Mount Kasa. Three villages on the way need help before the sun goes down, in any order | Sunset, or he goes on to the mountain |
+| 6 | **The foot of the mountain** | The hunters have found him. He fights beside Canda and the people he helped. The captain, without his sword, asks: "Who are you?" The player presses Act to say his name again | He has said it |
+| 7 | **Fires** | Climbs the slope at night, among hundreds of camp fires. Plays Datta's flute, to the end of the tune | The last note |
+| 8 | **Epilogue** | Sees who came with him, and what became of the villages that nobody helped | Chapter ends |
+
+**Scene 1** has two panels that depend on Chapter 2. One is about Sena: he left in the night, or he did not come home. In both, nobody at home says his name any more. The other says how the princes heard of Aba. Hidden: it took them four years. Told: the men never forgot the house that knew they were coming.
+
+**Scenes 3 and 4** cannot be failed. A short dark blink between them stands for months.
+
+**At the end of scene 4** Pandula gives him money for five hundred men, and a piece of advice that Chapter 4 needs: the woman in whose hands leaves turn to gold shall be his queen, and Canda his chaplain. Canda goes ahead to gather the men.
+
+**Scene 6** has the captain from Chapters 1 and 2. If `told` is not `feet`, he says that somebody in that house knew they were coming, and now he knows who. When he hears the name, he goes, and takes it to the princes. From here on Aba is not hidden any more.
+
+**Scene 7** is the answer to Chapter 2. There the tune always stopped in the middle of a note. Here the player hears how it ends.
+
+### The three villages
+
+| | The tank village | The forest village | The rice village |
+|---|---|---|---|
+| **Need** | The men have blocked the mouth of the tank with stones, and the fields are dry | A small girl ran into the forest when the men came, and has not come back | The men are loading the village's rice onto a cart |
+| **Old skill** | Dives and pulls out four stones | Reads six small tracks, finds her between the roots of a great tree, and brings her home | Fights |
+| **Who is there** | Two men on the bank of the tank | Two men who search the forest, one with a dog | Three men and their leader |
+| **The quiet way** | They cannot see him under water. When the water runs, they leave | Tall grass and patience, as in Chapter 2 | None. Arrows first make it easier |
+| **Who comes to the mountain** | Uttara, who keeps the tank | Gutta, a hunter, the father of the girl | Bharana, a farmer |
+| **If nobody helped** | They have to leave their dry fields | Gutta finds his daughter at dawn, alone, and does not come | They are hungry that year |
+
+The girl is called Chuti, "little one". She is never in danger that the player can cause: when a fight begins, she hides, and the men do not look for her. She comes home whether he helps or not.
+
+A village is helped when its task is done. A half-finished task at sunset does not count.
+
+### Rules
+
+The numbers for fights and for the afternoon were set with simulated players in the real place (results below).
+
+**How Aba moves at sixteen.** Low 1.8 m/s, walking 3.0, running 6.0. Noise, sight, tall grass and dogs work as in Chapter 2, with the same table. A dog smells him from 5 m, whatever happened to his cloth. One thing is different: when the "seen" meter is full, he is not caught. A fight begins.
+
+**Courage.** A man has 2, a leader or the captain 4. When it is gone, he drops his weapon and runs. When a leader gives up, everybody with him runs too. When three or more men came and one ordinary man is left, he does not go on alone.
+
+**Footing.** Aba has 4. A blow that he does not stop costs 1. After 4 seconds without one, it comes back, 1 every 1.5 seconds. When it is gone, he is knocked down and the picture goes dark. It is the same bar for wooden swords and real ones.
+
+**Fighting.**
+
+| What | How it works |
+|---|---|
+| A man attacks | He lifts his weapon, with a mark over his head and a sound of its own. The blow lands 0.75 s later; a leader needs 0.6 s. Only one man attacks at a time, and two when five or more are on their feet. The others walk round Aba |
+| Guard | Stops every blow from the front. The man is then open for 1.1 s. Aba turns by himself towards whoever lifts his weapon. For a man behind him he does so only when nobody stands in front |
+| A man behind him | Leaves it to the others, or needs one and a half times as long |
+| Guard at the last moment | In the last 0.18 s before the blow it takes 2 courage |
+| Step away | A blow that hits nothing leaves the man open for 0.9 s |
+| Strike | Lands after 0.22 s, 1.9 m far. On an open man it takes 1 courage, and he steps back. A man who is ready turns it aside and answers after 0.5 s |
+| Strike before he has noticed | He gives up at once, whoever he is, except the captain |
+| Arrow | Takes 0.9 s to draw, and flies where the camera looks, up to 35 m. It lands before his feet: he stops for 1.2 s and loses 1 courage. It surprises a man only once |
+| Running away | Further than 25 m for 4 seconds, and the men go back to their places |
+
+**Friends in a fight.** Canda, and each person from a village, keeps one man busy. A busy man does not attack Aba. After 15 seconds that man gives up, and the friend takes the next one. Nobody takes a leader or the captain. No friend is ever beaten.
+
+**Knocked down in scene 5.** He wakes at the edge of that place, and 25 seconds of the day are gone. The men who have run away stay away. So everybody gets through in the end, and pays with time.
+
+**Knocked down in scene 6.** The scene starts again. After each time, the men lift their weapons a fifth more slowly, up to three times. The game does not say so.
+
+**The afternoon.** 170 seconds, or 150 if `told` is not `feet`. It begins when he walks out of the gate. The real sun sinks in the sky, and a bar shows the same. Talking and choosing do not stop it. At sunset a horn is heard, and scene 6 begins wherever he is. He can also end the afternoon himself, at the foot of the mountain.
+
+**The road.** Two men with a dog walk up and down between the gate and the mountain. They can be fought once, or passed through the tall grass.
+
+**The last fight.** The captain and 5 men, or 6 if `told` is not `feet`. The captain stays behind until only one other man is left, unless Aba goes to him. Canda keeps one of them busy, and each helped village one more. So helping makes it easier, never harder.
+
+**Being caught.** It cannot happen in this chapter. Checkpoints: start of scenes 2, 3, 4, 5, 6 and 7, and after each village.
+
+### Controls
+
+No new buttons. The two that exist learn something new, and only when it makes sense:
+
+| Button | In Chapter 2 | New here |
+|---|---|---|
+| Act: E | Does what the prompt says | A man closer than 3.5 m: strikes. Nobody close: hold to draw the bow, let go to shoot. A click without dragging also strikes |
+| Down: Space or C | Stays low | Once a fight has begun: guards |
+
+On touch screens both buttons stay at the right side while he carries a weapon. To aim, drag the thumb that holds the bow button; with a mouse, drag as usual. A small ring shows where the arrow will go, and the game corrects the aim by up to 3 degrees.
+
+### The place
+
+About 225 m long and 120 m wide. Pandula's yard is at the west end, the foot of Mount Kasa at the east end. In metres, x to the east and z to the south. The layout may change as long as the tests in Step 2 pass.
+
+| What | Where |
+|---|---|
+| Pandula's yard and house | Round (-78, 4), with a fence and the gate at (-64, 6) |
+| Road | (-64, 6), (-30, 2), (0, 0), (40, 4), (92, 0) |
+| Tank village | (-18, -20). North of it the dry fields, the bank at z = -41, and the tank, 2.9 m deep |
+| Forest village | (47, -25). The girl's tracks lead east from it, to the great tree at (94, -54) |
+| Rice village | (15, 27), with the cart at (27, 30) and the store at (32, 40) |
+| Foot of the mountain | (92, 0). The slope of scene 7 goes on from there, up to (125, -1) |
+| Tall grass | Thirteen patches: beside the road, at both ends of the tank, and in the forest |
+
+From the gate the player sees three thin columns of smoke, one over each village.
+
+### What the simulated players showed
+
+Measured on 2026-12-29 with the finished rules, in the real place. The players press the same buttons as a person (`tests/teacher/bot.ts`). They never get lost, never fight the camera and already know where everything is, so real players will be slower and lose more often. The order matters more than the numbers.
+
+The beginner sees a blow late, misses three of ten, uses little more than half of his speed and thinks for 3 seconds before each step of a task. The careful player has learned the lesson. The near-perfect one uses the bow first.
+
+Share of fights won, and the middle length of those that were won, on a flat field:
+
+| Player | 1 man | 2 men | 3 men | 3 men and a leader |
+|---|---|---|---|---|
+| Only strikes | 0% | 0% | 0% | 0% |
+| Beginner | 93%, 7 s | 82%, 11 s | 77%, 12 s | 63%, 17 s |
+| Careful | 100%, 5 s | 96%, 10 s | 96%, 11 s | 84%, 17 s |
+| Near-perfect | 100%, 5 s | 100%, 7 s | 99%, 8 s | 97%, 16 s |
+
+Villages helped in the afternoon, over all six orders:
+
+| Player | 170 s | 150 s |
+|---|---|---|
+| Beginner | One 20%, two 76%, three 3% | One 47%, two 52% |
+| Careful | Two 18%, three 81% | One 8%, two 28%, three 64% |
+| Near-perfect | Three 100% (needs about 100 s) | Three 100% |
+
+We think that most real players are nearer to the beginner. With the 200 and 180 seconds of the first plan, too many of the simulated ones helped all three.
+
+The last fight, share won at the first try:
+
+| Player | No village | One | Two | Three |
+|---|---|---|---|---|
+| Beginner, hidden | 32% | 50% | 53% | 77% |
+| Beginner, told | 25% | 37% | 43% | 58% |
+| Careful, hidden | 67% | 75% | 82% | 98% |
+| Careful, told | 45% | 68% | 83% | 85% |
+
+Now every village helps. In the rough model from before the building, one man fewer did not always help, because only one man attacked at a time. Nobody needed more than seven tries.
+
+A patient player can bring the girl home without being seen, but it takes him most of the afternoon.
+
+### From Chapters 1 and 2
+
+| Result | Here |
+|---|---|
+| `told` is not `feet` | 150 seconds instead of 170, one more man in scene 6, one panel, and what the captain says |
+| Sena | One panel. He is not seen |
+| Friends saved in Chapter 1 | One of them sits at the first fire in scene 7, and knows him at once. Nanda if he was saved. If nobody was saved, that place at the fire is empty |
+| No result, or a damaged one | Everything as if the feet were sore and Sena came home, and Sumana and Vela were saved |
+
+### Saved for later chapters
+
+Under `pandukabhaya.chapter3`: `{ helped: ('tank' | 'forest' | 'rice')[] }`.
+
+- **Chapter 4** starts with the men from the mountain. Uttara, Gutta and Bharana are among them if their villages were helped.
+- **Chapter 6** uses them again, in the camp.
+- **Chapter 7** remembers which villages he helped.
+
+Two things are still to be decided there, not here: how the deaths in Chapters 4 and 6, which the chronicle names, are told under the rule that nobody is shown being hurt.
+
+The epilogue has three parts: who came with him from the villages (eight ways), what became of the others (eight ways), and that the princes now know his name.
+
+### How a third chapter fits into the code
+
+Two parts of the rules are used by more than one chapter from now on, so they get a home of their own.
+
+```
+src/sim/
+  watch.ts      New, from herdsmen/men.ts: who hears, sees and smells whom. Where the men walk stays with each chapter
+  fight.ts      New: strikes, guards, arrows, courage, footing, friends. Chapters 4 and 6 will use it
+  teacher/      Chapter 3: its rules, its place, and its three villages
+```
+
+A chapter sees a fight only through this:
+
+```ts
+/** Plain data, so that it can be saved. It carries its own random numbers, so that a test can repeat it. */
+interface Fight { men: Fighter[]; friends: Fighter[]; footing: number; /* ... */ }
+
+/** One moment of it. Returns what has just happened, for the lines, the sounds and the pictures. */
+function stepFight(fight: Fight, aba: Player, input: Input, dt: number): FightMoment[]
+```
+
+The chapter decides who is there, where they stand and what follows. The fight knows nothing about villages, scenes or time.
+
+| Today | Change |
+|---|---|
+| `herdsmen/men.ts` asks its own place where tall grass is | `World` offers `inTallGrass`, and `watch.ts` is handed a world |
+| `Input` knows one press of Act | Also whether it is held, and which way the camera looks |
+| `Hud` has breath, a clock and "seen" | Also footing, how far the bow is drawn, and what the two buttons do now. The text after being caught comes from the chapter |
+| `Shot` has an eye height and a distance | Also a step to the side, for aiming over his shoulder |
+| `Person` can hold a spear | Also poses for guard, strike, lifting a weapon, drawing a bow, being knocked back, and dropping a weapon |
+| `looks.ts` has a child and a youth of twelve | Also Aba and the friends at sixteen |
+
+### Build steps
+
+Each step is finished when its checks pass. Every step is a separate commit. As before, building does not wait for the open play tests of Chapters 1 and 2.
+
+**Step 1. Room for fights**
+- [x] `watch.ts` is taken out of Chapter 2. All tests still pass; only names and imports in them may change
+- [x] Chapter 2 looks and plays the same in a real browser, with no errors in the console (the old and the new build got the same recorded inputs, in both chapters: every compared state and picture is identical)
+- [x] `Input`, `Hud` and `Shot` have their new parts, and Chapters 1 and 2 do not use them
+
+**Step 2. Rules (`sim/fight.ts`, `sim/teacher/`)**
+- [x] Fights: a test for every row in the tables above
+- [x] A test proves that only striking loses against two men, and that guarding and answering wins
+- [x] A test proves that doing nothing in a fight gets him knocked down, and that nobody is ever stuck
+- [x] The place, the three villages in any order, the sun, the road, and all eight scenes
+- [x] A test plays the whole chapter and helps all three villages, in both lengths of the day
+- [x] A test plays it and helps nobody, and the chapter still goes on to its end
+- [x] A test does the tank and the forest without a fight
+- [x] A test proves that being knocked down costs 25 seconds in scene 5, and starts scene 6 again without changing which villages were helped
+- [x] A test proves that each helped village takes one man out of the last fight, and simulated players win more often with every village
+- [x] A test starts without results from Chapters 1 and 2, and with damaged ones
+- [x] The tables of the rough model are measured again in the real place, and the numbers are set so that a careful player helps two villages
+- [x] The chapter plays the same at 30 and 144 frames per second
+
+**Step 3. World (`view/teacher/`)**
+- [x] The yard, the road, three villages that look different from far away, the tank, dry fields, forest, and the foot of the mountain
+- [x] Water runs into the dry fields when the stones are out
+- [x] The sun really sinks during scene 5. Then dusk with torches, and night with fires
+
+**Step 4. People**
+- [x] Aba at sixteen, Pandula, Canda, Uttara, Gutta, Chuti, Bharana, and the men with swords and spears
+- [x] Every blow can be seen coming. It is clear at a glance who attacks next, who is open, and who has given up
+- [x] Nobody is ever shown being hurt
+
+**Step 5. Story on screen (`ui/`, `text/`)**
+- [x] Opening panels in all versions, footing, the sun, the bow's ring, buttons that say what they do now, and all endings
+- [x] Clicking to strike and dragging to look do not get in each other's way. The same for fingers (tried with real mouse and touch events in a browser)
+- [x] Chapter 2 leads into Chapter 3
+- [x] Every line in Sinhala and English
+
+**Step 6. Sound, voice and saving**
+- [x] Wood and iron, the bowstring, water in the fields, the horn at sunset, fires
+- [x] Datta's tune is played to its last note. Nobody speaks from the first note until two seconds after the last. A test guards this (measured in a browser: all 24 notes in 12.2 seconds, and the voice begins 2.3 seconds later)
+- [x] Every new Sinhala line is recorded
+- [x] Continue from every checkpoint, and the result is saved
+
+**Step 7. Play test**
+- [x] The chapter is finished from start to end in a real browser, with no village, with two and with all three, with no errors in the console (a script pressed the keys and moved the mouse; 213, 290 and 221 seconds of play)
+- [x] At least 50 frames per second on the same 2019 laptop, in the last fight and among the fires (measured: 60 in both, with seven men on their feet, at 2304 x 1440)
+- [x] The first download stays under 1 MB, and Chapter 3's scenery is not part of it (measured: 524 KB, and 23 KB more when Chapter 3 is opened)
+- [ ] Real people play it without help. Most of them help two villages. If not, change the length of the day first
+- [ ] Ask them: did they understand when to guard? Did they feel sorry for the village they left?
+- [ ] Tried on a real phone. Aiming with the thumb on the button must work there
 - [ ] A native speaker approves the Sinhala
 
-## 7. Later chapters
+## 8. Later chapters
 
 Each one gets its own section here, in the same detail, before any code is written.
 
@@ -430,16 +703,18 @@ Each one gets its own section here, in the same detail, before any code is writt
 
 What Chapter 2 already promises for chapters 3, 6 and 7 is in section 6, under "Saved for later chapters".
 
-## 8. Out of scope for now
+## 9. Out of scope for now
 
 Multiplayer, accounts, payments, a phone app, voice actors, and realistic graphics.
 
-## 9. Risks
+## 10. Risks
 
 | Risk | What we do about it |
 |---|---|
 | Seven chapters is a lot of work | Chapter 1 must be fun alone before Chapter 2 is built. That is Chapter 2's Step 0 |
 | Moving Chapter 1 into a shared shape breaks it | It is a step of its own, before any new rule, and the 19 tests must still pass |
+| Fighting is hard to do well with thumbs on glass | Two buttons, slow and clear blows, and a lost fight costs time instead of ending the game. We try it on a real phone before Chapter 4 uses it again |
+| Many fights make Chapter 3 feel like another game | Every village also needs an old skill, and most fights can be avoided |
 | Losing Sena feels like a trick | The signs are there to be seen, the game never says the path is safe, and we ask the play testers |
 | Models made in code can look crude | Lean on colour, outline and light; replace single models later if needed |
 | The Sinhala may sound unnatural | A native speaker reviews `src/text/` before release |

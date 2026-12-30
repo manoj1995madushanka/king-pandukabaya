@@ -12,6 +12,8 @@ export interface Actions {
   begin(): void; resumeSave(): void; open(chapter: ChapterId): void; toTitle(): void
   prologueDone(): void; unpause(): void; pause(): void; restart(): void; language(): void; mute(): void
   act(): void; choose(answer: 0 | 1): void; down(held: boolean): void
+  /** Act is held down, or let go. While it is held, the thumb turns the view. */
+  hold(held: boolean): void; turn(dx: number, dy: number): void
   /** Reads texts aloud, in place of what is being read. Returns for how many seconds, or 0 if nothing is heard. */
   read(...texts: string[]): number
 }
@@ -31,6 +33,13 @@ const icons: Record<Marker['kind'], string> = {
   tree: icon('<path d="M10 21l1-8h2l1 8z"/><path d="M12 3q8 1 7 7t-7 4q-6 2-7-4t7-7z"/>'),
   home: icon('<path d="M3 12l9-8 9 8z"/><path d="M6 12v8h12v-8"/>'),
   camp: icon('<path d="M12 4q5 5 4 9a4 4 0 0 1-8 0q0-3 2-4 0 2 2 2 1-3 0-7z"/><path d="M5 21l14-3M5 18l14 3"/>'),
+  pot: icon('<path d="M8 4h8l-1 3q5 3 4 8-1 6-7 6t-7-6q-1-5 4-8z"/>'),
+  tank: icon('<path d="M2 9q5-5 10 0t10 0v3q-5 5-10 0t-10 0zM2 16q5-5 10 0t10 0v3q-5 5-10 0t-10 0z"/>'),
+  forest: icon('<path d="M12 2l7 9h-4l5 7H4l5-7H5z"/><path d="M12 18v4"/>'),
+  rice: icon('<path d="M12 22q-1-9 0-19"/><path d="M12 4q5 1 4 6-4 0-4-6zM12 10q5 1 4 6-4 0-4-6zM12 7q-5 1-4 6 4 0 4-6zM12 13q-5 1-4 6 4 0 4-6z"/>'),
+  stone: icon('<path d="M3 18l3-9 6-4 7 4 2 8-5 3H6z"/>'),
+  child: icon('<circle cx="12" cy="8" r="5"/><path d="M7 21q0-7 5-7t5 7z"/>'),
+  mountain: icon('<path d="M1 20L9 5l4 7 3-4 7 12z"/>'),
   track: icon('<path d="M11 4q-6 4-4 14h4zM13 4q6 4 4 14h-4z"/>'),
   deer: icon('<path d="M8 21l1-8q-3-2-2-5l5 1 5-1q1 3-2 5l1 8z"/><path d="M9 8L6 3M15 8l3-5M7.500 5.500L4 6M16.500 5.500L20 6"/>'),
   sena: icon('<circle cx="12" cy="7" r="4"/><path d="M5 21q1-9 7-9t7 9z"/>'),
@@ -57,16 +66,18 @@ export class Screen {
     root.innerHTML = `
       <div class="hud" data-part="hud" hidden>
         <div data-part="markers"></div>
-        <div class="goal"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
+        <div class="aim" data-part="aim" hidden><i></i></div>
+        <div class="goal" data-part="goalBox"><strong data-part="goal"></strong><span data-part="detail"></span><em data-part="hint"></em></div>
         <button class="corner" data-do="pause" data-part="pauseButton">II</button>
         <div class="tune" data-part="tune" hidden><span data-part="tuneText"></span>${icon('<path d="M2.500 19.500L14 9l1.800 1.900L4 21.500z"/><path d="M16 6.500a4 4 0 0 1 2.500 3"/><path d="M17.500 3.700a7 7 0 0 1 4 5"/><path d="M4 4l16 16"/>')}</div>
         <div class="coming" data-part="coming" hidden><span data-part="comingText"></span><i><b data-part="comingBar"></b></i></div>
         <div class="seen" data-part="seen" hidden>${icon('<path d="M2 12q10-9 20 0q-10 9-20 0z"/><circle cx="12" cy="12" r="3.400"/>')}<span data-part="seenText"></span></div>
         <div class="breath" data-part="breath" hidden><span data-part="breathText"></span><i><b data-part="breathBar"></b></i></div>
+        <div class="footing" data-part="footing" hidden><span data-part="footingText"></span><i><b data-part="footingBar"></b></i></div>
         <button class="prompt" data-do="act" data-part="prompt" hidden></button>
         <div class="choice" data-part="choice" role="group" hidden></div>
         <div class="stick" data-part="stick" hidden><b data-part="knob"></b></div>
-        <button class="down" data-part="down" hidden></button>
+        <div class="thumb"><button class="strike" data-part="act" hidden></button><button data-part="down" hidden></button></div>
       </div>
       <p class="line" data-part="line" aria-live="polite" hidden></p>
       <div class="danger" data-part="danger"></div>
@@ -81,9 +92,18 @@ export class Screen {
       else if (what === 'choose') actions.choose(answer === '0' ? 0 : 1)
       else if (what) (actions as unknown as Record<string, () => void>)[what]?.()
     })
-    const down = this.parts.down!
-    down.addEventListener('pointerdown', e => { e.preventDefault(); down.setPointerCapture(e.pointerId); actions.down(true) })
-    for (const type of ['pointerup', 'pointercancel'] as const) down.addEventListener(type, () => actions.down(false))
+    const { down, act } = this.parts as { down: HTMLElement; act: HTMLElement }, thumb = { x: 0, y: 0 }
+    const holds = (button: HTMLElement, held: (now: boolean, e: PointerEvent) => void) => {
+      button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); held(true, e) })
+      for (const type of ['pointerup', 'pointercancel'] as const) button.addEventListener(type, e => held(false, e))
+    }
+    holds(down, held => actions.down(held))
+    holds(act, (held, e) => { Object.assign(thumb, { x: e.clientX, y: e.clientY }); if (held) actions.act(); actions.hold(held) })
+    act.addEventListener('pointermove', e => {
+      if (!act.hasPointerCapture(e.pointerId)) return
+      actions.turn(e.clientX - thumb.x, e.clientY - thumb.y)
+      Object.assign(thumb, { x: e.clientX, y: e.clientY })
+    })
     this.draw()
   }
 
@@ -158,7 +178,7 @@ export class Screen {
     }
     page.querySelector<HTMLElement>('button.main')?.focus({ preventScroll: true })
     this.parts.breathText!.textContent = this.t('breath')
-    this.parts.caughtText!.textContent = this.t('caught')
+    this.parts.footingText!.textContent = this.t('footing')
     this.parts.pauseButton!.setAttribute('aria-label', this.t('pauseLabel'))
   }
 
@@ -193,12 +213,16 @@ export class Screen {
     if (this.subtitles.now !== this.written) this.writeLine(this.subtitles.now)
     const set = (part: string, text: string) => { const el = this.parts[part]!; if (el.textContent !== text) el.textContent = text }
     const { count, clock, noticed, flute } = hud
+    this.parts.goalBox!.hidden = !hud.goal && !count && !hud.hint
     set('goal', hud.goal ? this.t(hud.goal) : '')
     set('detail', count ? `${count.label ? `${this.t(count.label)} ` : ''}${count.done} / ${count.of}` : '')
     set('hint', hud.hint ? this.hint(hud.hint) : '')
 
     this.parts.breath!.hidden = hud.breath === null
     if (hud.breath !== null) this.showBar('breath', hud.breath, hud.breath < 0.3)
+    // It has the place of the prompt. When there is something to do, the fight is over.
+    this.parts.footing!.hidden = hud.footing === null || !!hud.prompt
+    if (hud.footing !== null) this.showBar('footing', hud.footing, hud.footing <= 0.5)
     this.parts.coming!.hidden = !clock
     if (clock) { set('comingText', this.t(clock.text)); this.showBar('coming', clock.left, clock.low) }
     this.parts.tune!.hidden = !flute
@@ -210,17 +234,40 @@ export class Screen {
     if (noticed) set('seenText', this.t(noticed.text))
     this.parts.danger!.style.opacity = String(hud.danger)
     this.parts.caught!.classList.toggle('on', state.caught > 0)
+    set('caughtText', this.t(hud.caught))
 
     this.showPrompt(hud.prompt)
     this.showChoice(hud.choice)
     this.parts.down!.hidden = !this.touch || !hud.down
     if (hud.down) set('down', this.t(hud.down))
+    this.showAct(hud.prompt ? null : hud.act)
+    this.showAim(hud.bow, project)
     this.placeMarkers(hud.markers, state.player, project)
   }
 
-  private showBar(part: 'breath' | 'coming', full: number, low: boolean) {
+  private showBar(part: 'breath' | 'coming' | 'footing', full: number, low: boolean) {
     this.parts[`${part}Bar`]!.style.transform = `scaleX(${full.toFixed(3)})`
     this.parts[part]!.classList.toggle('low', low)
+  }
+
+  private showAct(text: TextId | null) {
+    const act = this.parts.act!, hidden = !this.touch || !text
+    // A button that is not there any more cannot be let go.
+    if (hidden && !act.hidden) this.actions.hold(false)
+    act.hidden = hidden
+    if (text) act.textContent = this.t(text)
+  }
+
+  /** The ring lies on what the arrow will meet, and closes while he draws the bow. */
+  private showAim(bow: Hud['bow'], project: Project) {
+    const aim = this.parts.aim!
+    aim.hidden = !bow
+    if (!bow) return
+    const { x, y } = project(bow.at.x, bow.at.y, bow.at.z)
+    aim.style.transform = `translate(${(x * innerWidth).toFixed(1)}px, ${(y * innerHeight).toFixed(1)}px)`
+    aim.style.setProperty('--wide', `${(110 - 76 * bow.drawn).toFixed(1)}px`)
+    aim.classList.toggle('full', bow.drawn === 1)
+    aim.classList.toggle('meets', bow.meets)
   }
 
   private showPrompt(action: Hud['prompt']) {

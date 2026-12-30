@@ -63,7 +63,7 @@ export class Stage {
   get info() { return this.renderer.info.render }
 
   react(event: GameEvent, state: ChapterState) {
-    if (event.type === 'retry') this.mood.towards(this.scenery.mood(state), 1)
+    if (event.type === 'retry' || (event.type === 'blink' && this.scenery.longBlinks)) this.mood.towards(this.scenery.mood(state), 1)
     this.scenery.react(event, state)
   }
 
@@ -94,7 +94,7 @@ export class Stage {
     this.ambient.color.copy(m.shade); this.ambient.groundColor.copy(m.shade).multiplyScalar(0.62); this.ambient.intensity = m.shadePower
     this.fog.color.copy(m.low).lerp(m.hills, 0.35)
     this.fog.near = 34; this.fog.far = 135
-    this.scenery.light(state, { mood: m, fog: this.fog, sky: this.sky.group, camera })
+    this.scenery.light(state, { mood: m, fog: this.fog, sky: this.sky.group, sun: this.sun, camera })
   }
 }
 

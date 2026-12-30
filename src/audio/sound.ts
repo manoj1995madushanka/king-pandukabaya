@@ -9,7 +9,7 @@ import { Voice } from './voice'
 export type Place = 'day' | 'dusk' | 'tree' | 'quiet' | 'pasture' | 'evening'
 
 const FLUTE = [0, 2, 3, 7, 9, 12]
-const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds']
+const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds', 'water', 'fire', 'crowd']
 
 export class Sound {
   readonly voice = new Voice()
@@ -104,6 +104,7 @@ export class Sound {
   cloth() { this.burst(0.2, 2400, 0.05, 0.6) }
   found() { this.chime([0, 7, 12]) }
   warned() { this.chime([7, 12]) }
+  joy() { this.chime([0, 4, 7, 12, 16], 0.11) }
   spirit() { this.chime([0, 3, 7, 12, 15], 0.13) }
   alarm() { for (let i = 0; i < 7; i++) this.drum(0.75, i % 3 === 2 ? 62 : 96, i * 0.21) }
   look() { this.drum(0.95, 52); this.drum(0.7, 52, 0.28) }
@@ -130,6 +131,9 @@ export class Sound {
       for (const [step, beats] of DATTAS_TUNE.notes.slice(0, 4)) { play.held(this.world, DATTAS_TUNE.root * 2 ** (step! / 12), at, beats * 0.62, 0.05, 'sine'); at += beats * 0.68 }
     })
   }
+
+  /** Something that belongs to one chapter, out in the world. */
+  make(sound: (play: Instruments, to: AudioNode, at: number) => void) { this.now((play, at) => sound(play, this.world, at)) }
 
   private now(sounds: (play: Instruments, at: number) => void) { if (this.play) sounds(this.play, this.play.context.currentTime) }
   private chime(steps: number[], gap = 0.09) { this.now((play, at) => steps.forEach((s, i) => play.tone(this.master, 523.3 * 2 ** (s / 12), at + i * gap, 0.9, 0.05, 'triangle'))) }

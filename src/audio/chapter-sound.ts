@@ -2,7 +2,8 @@ import type { Chapter } from '../sim/chapter'
 import type { Place, Sound } from './sound'
 import type { Heard, SourceName } from './sources'
 
-type Cue = (sound: Sound) => void
+/** Written as a method, so that the list of chapters may hold cues that know only their own chapter. */
+export type Cue<C extends Chapter = Chapter> = { play(sound: Sound, chapter: C): void }['play']
 
 /** What the world sounds like at one moment. */
 export interface Air {
@@ -18,8 +19,8 @@ export interface Air {
 
 /** The sounds of one chapter. Every moment is listed, so that none is silent by mistake. */
 export interface ChapterSound<C extends Chapter = Chapter, Moment extends string = string, Scene extends string = string> {
-  moments: Record<Moment, Cue | null>
+  moments: Record<Moment, Cue<C> | null>
   /** Played when a scene begins. */
-  scenes: Partial<Record<Scene, Cue>>
+  scenes: Partial<Record<Scene, Cue<C>>>
   air(chapter: C): Air
 }
