@@ -83,6 +83,8 @@ export const MEN = 6, MEN_EACH_VILLAGE = 2
 export const AT_LEAST = 6
 /** The first band waits so long for him to give the order, and comes back for no longer than this. */
 const WAITS = 40, LESSON = 120
+/** So long he is reminded of the two orders when he meets the brothers. */
+const REMINDS = 25
 /** After this long Canda brings more men against the soldiers. */
 export const CANDA_COMES = 90
 /** So long he is away when his men have carried him back. */
@@ -187,7 +189,7 @@ export class LeavesChapter extends BaseChapter<LeavesState, LeavesMoment> {
       case 'field': {
         const count = { label: 'brothersSafe', done: s.brothers.filter(b => b.at === 'saved').length, of: BROTHERS.length } as const
         if (!this.brothersLeft) return { count }
-        return { goal: this.action?.kind === 'cousin' ? 'goalCousin' : 'goalBrothers', count, hint: 'hintOrder' }
+        return { goal: this.action?.kind === 'cousin' ? 'goalCousin' : 'goalBrothers', count, hint: s.time < REMINDS ? 'hintOrder' : null }
       }
       case 'father':
         if (s.done) return {}

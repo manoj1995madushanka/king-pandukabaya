@@ -62,6 +62,7 @@ const screen = new Screen(document.querySelector<HTMLElement>('#ui')!, settings.
   down(held) { controls.downHeld = held },
   hold(held) { controls.actHeld = held },
   turn(dx, dy) { controls.turn(dx, dy, true) },
+  order() { controls.order() },
   read(...texts) { return sound.voice.read(...(settings.muted ? [] : texts)) },
 })
 const controls = new Controls(canvas, {

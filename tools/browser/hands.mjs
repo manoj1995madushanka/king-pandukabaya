@@ -13,14 +13,14 @@ const STATE = `(() => { const { fight } = game.chapter.state; return { stance: f
 const OFF = `(() => { const pot = game.chapter.state.fight.pots.find(p => !p.broken), at = game.stage.project(pot.x, 1.35, pot.z); return at.x * innerWidth - Number(document.querySelector('.aim').style.transform.match(/[\\d.]+/)[0]) })()`
 
 /** Plays as far as `until`, and then lets the game run by itself. */
-async function begin(how, until) {
+async function begin(how, until, chapter = 'teacher', dt = 1 / 60) {
   const game = await openGame(build, how)
   await titlePage(game)
-  await game.openChapter('teacher')
+  await game.openChapter(chapter)
   const capture = 'Element.prototype.setPointerCapture'
   await game.run(`window.capture = ${capture}`)
   await addPlayer(game)
-  await game.run(`{ const bot = player.start(); ${until}; player.release(); ${capture} = window.capture; freeRun() }`)
+  await game.run(`{ const bot = player.start('nearPerfect', 1, ${dt}); ${until}; player.release(); ${capture} = window.capture; freeRun() }`)
   await sleep(700)
   return game
 }
@@ -80,5 +80,40 @@ async function fingers() {
   await finish(game, 'fingers')
 }
 
+const BATTLE = `(() => { const { battle, player: p } = game.chapter.state; return { order: battle.order, stance: battle.fight.stance, guards: battle.fight.guard, speed: Math.hypot(p.vx, p.vz) } })()`
+const place = (game, part) => game.run(`(() => { const r = document.querySelector('[data-part=${part}]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 } })()`)
+
+/** Chapter 4 has three buttons for one thumb. The other thumb walks. */
+async function threeButtons(width, height) {
+  const who = `three buttons, ${width} x ${height}`, game = await begin({ touch: true, width, height }, 'bot.toSoldiers(); bot.wait(1)', 'leaves', 1 / 30), state = () => game.run(BATTLE)
+  const parts = { act: await place(game, 'act'), down: await place(game, 'down'), order: await place(game, 'order') }, all = Object.values(parts), hud = await place(game, 'pauseButton')
+  const apart = Math.min(...all.flatMap((a, i) => all.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r)))
+  check(`they do not touch each other, the pause button or the edge (${who})`, apart >= 6 && all.every(b => b.r >= 36 && b.x + b.r < width && b.y + b.r < height && Math.hypot(b.x - hud.x, b.y - hud.y) > b.r + hud.r), `${apart.toFixed(1)} px apart`)
+  const walks = { x: width * 0.18, y: height * 0.75, id: 2 }, on = (part, id) => ({ x: parts[part].x, y: parts[part].y, id }), before = (await state()).order
+  await game.touches([walks]); await game.touches([{ ...walks, y: walks.y - 60 }]); await sleep(300)
+  const stick = { ...walks, y: walks.y - 60 }
+  await game.touches([stick, on('order', 3)]); await sleep(60)
+  await game.touches([stick]); await sleep(120)
+  const ordered = await state()
+  check(`a tap on the top button gives the other order while the other thumb walks (${who})`, ordered.order !== before && ordered.speed > 1 && ordered.stance !== 'strike', JSON.stringify(ordered))
+  await sleep(250)
+  check(`and gives it only once (${who})`, (await state()).order === ordered.order)
+  await game.touches([stick, on('down', 4)]); await sleep(200)
+  const guards = await state()
+  check(`Guard is held, and the order stays (${who})`, guards.stance === 'guard' && guards.order === ordered.order, JSON.stringify(guards))
+  // One thumb slides from Guard up to the order: the order needs a tap of its own.
+  await game.touches([stick, { ...on('order', 4) }]); await sleep(120)
+  check(`sliding from Guard over the order button gives no order (${who})`, (await state()).order === ordered.order)
+  await game.touches([stick]); await sleep(200)
+  await game.touches([stick, on('act', 5)]); await sleep(250)
+  const acts = await state()
+  check(`the red button strikes or shoots, and gives no order (${who})`, ['strike', 'draw'].includes(acts.stance) && acts.order === ordered.order, JSON.stringify(acts))
+  await game.touches([]); await sleep(300)
+  await game.touches([on('order', 6)]); await sleep(40); await game.touches([]); await sleep(120)
+  check(`the next tap gives the first order again (${who})`, (await state()).order === before)
+  await finish(game, who)
+}
+
 await Promise.all([mouse(), bow(), fingers()])
+await Promise.all([threeButtons(844, 390), threeButtons(667, 320), threeButtons(360, 640)])
 process.exit(bad ? 1 : 0)

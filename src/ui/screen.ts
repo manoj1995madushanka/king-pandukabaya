@@ -14,6 +14,8 @@ export interface Actions {
   act(): void; choose(answer: 0 | 1): void; down(held: boolean): void
   /** Act is held down, or let go. While it is held, the thumb turns the view. */
   hold(held: boolean): void; turn(dx: number, dy: number): void
+  /** Gives his men the other order. */
+  order(): void
   /** Reads texts aloud, in place of what is being read. Returns for how many seconds, or 0 if nothing is heard. */
   read(...texts: string[]): number
 }
@@ -52,6 +54,9 @@ const icons: Record<Marker['kind'], string> = {
   boat: icon('<path d="M1 14h22q-3 6-8 6H8q-5 0-7-6z"/><path d="M11 3h2v11h-2z"/>'),
 }
 
+/** What an answer means, in small letters above it. In Chapter 2 every pair is the same: he hides it, or he tells it. */
+const answerLabels: Partial<Record<LineId, TextId>> = { 'aba.vow': 'choicePromise', 'aba.try': 'choiceTry' }
+
 export class Screen {
   private readonly parts: Record<string, HTMLElement> = {}
   private readonly markers: HTMLElement[] = []
@@ -83,6 +88,7 @@ export class Screen {
         <button class="prompt" data-do="act" data-part="prompt" hidden></button>
         <div class="choice" data-part="choice" role="group" hidden></div>
         <div class="stick" data-part="stick" hidden><b data-part="knob"></b></div>
+        <div class="order" data-part="orderBox" hidden><span class="men" data-part="menBox">${icons.friend}<b data-part="men"></b></span><button data-part="order"></button></div>
         <div class="thumb"><button class="strike" data-part="act" hidden></button><button data-part="down" hidden></button></div>
       </div>
       <p class="line" data-part="line" aria-live="polite" hidden></p>
@@ -98,12 +104,14 @@ export class Screen {
       else if (what === 'choose') actions.choose(answer === '0' ? 0 : 1)
       else if (what) (actions as unknown as Record<string, () => void>)[what]?.()
     })
-    const { down, act } = this.parts as { down: HTMLElement; act: HTMLElement }, thumb = { x: 0, y: 0 }
+    const { down, act, order } = this.parts as { down: HTMLElement; act: HTMLElement; order: HTMLElement }, thumb = { x: 0, y: 0 }
     const holds = (button: HTMLElement, held: (now: boolean, e: PointerEvent) => void) => {
       button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); held(true, e) })
       for (const type of ['pointerup', 'pointercancel'] as const) button.addEventListener(type, e => held(false, e))
     }
     holds(down, held => actions.down(held))
+    // As soon as it is touched: the other thumb may be walking, and then a browser makes no click of it.
+    holds(order, held => { if (held) actions.order() })
     holds(act, (held, e) => { Object.assign(thumb, { x: e.clientX, y: e.clientY }); if (held) actions.act(); actions.hold(held) })
     act.addEventListener('pointermove', e => {
       if (!act.hasPointerCapture(e.pointerId)) return
@@ -247,6 +255,7 @@ export class Screen {
     this.parts.down!.hidden = !this.touch || !hud.down
     if (hud.down) set('down', this.t(hud.down))
     this.showAct(hud.prompt ? null : hud.act)
+    this.showOrder(hud.order)
     this.showAim(hud.bow, project)
     this.placeMarkers(hud.markers, state.player, project)
   }
@@ -262,6 +271,23 @@ export class Screen {
     if (hidden && !act.hidden) this.actions.hold(false)
     act.hidden = hidden
     if (text) act.textContent = this.t(text)
+  }
+
+  /** The button says what it will do. Whoever runs away is missed beside it. */
+  private showOrder(order: Hud['order']) {
+    const { hud, orderBox, menBox, order: button, men } = this.parts as Record<'hud' | 'orderBox' | 'menBox' | 'order' | 'men', HTMLElement>
+    hud.classList.toggle('leads', !!order)
+    orderBox.hidden = !order
+    orderBox.classList.toggle('round', this.touch)
+    if (!order) { men.textContent = ''; return }
+    const text = this.t(order.text), label = this.touch ? text : `<kbd>Q</kbd>${text}`
+    if (button.dataset.label !== label) { button.dataset.label = label; button.innerHTML = label }
+    if (men.textContent === String(order.men)) return
+    menBox.classList.toggle('fewer', order.men < Number(men.textContent || 0))
+    // Once more from the beginning, for the next one.
+    menBox.getAnimations().forEach(a => { a.cancel(); a.play() })
+    men.textContent = String(order.men)
+    menBox.setAttribute('aria-label', `${this.t('ownMen')}: ${order.men}`)
   }
 
   /** The ring lies on what the arrow will meet, and closes while he draws the bow. */
@@ -291,7 +317,7 @@ export class Screen {
     if (!answers || choice.dataset.now === now) return
     choice.dataset.now = now
     choice.innerHTML = answers.map((id, i) =>
-      `<button data-do="choose" data-answer="${i}">${this.touch ? '' : `<kbd>${i + 1}</kbd>`}<span><small>${this.t(i ? 'choiceTell' : 'choiceHide')}</small>${lines[id][this.language]}</span></button>`).join('')
+      `<button data-do="choose" data-answer="${i}">${this.touch ? '' : `<kbd>${i + 1}</kbd>`}<span><small>${this.t(answerLabels[id] ?? (i ? 'choiceTell' : 'choiceHide'))}</small>${lines[id][this.language]}</span></button>`).join('')
   }
 
   private placeMarkers(targets: readonly Marker[], from: { x: number; z: number }, project: Project) {

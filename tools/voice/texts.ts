@@ -2,9 +2,12 @@
 import type { Told } from '../../src/sim/herdsmen/rules'
 import { FRIEND_SPOTS } from '../../src/sim/pond/world'
 import { type Language, type LineId, lines } from '../../src/text/lines'
+import { BROTHERS } from '../../src/sim/leaves/brothers'
+import { LeavesChapter, type LeavesState, MEN, MEN_EACH_VILLAGE } from '../../src/sim/leaves/rules'
 import { VILLAGES } from '../../src/sim/teacher/world'
 import { fourYears, prologue, yearsBetween } from '../../src/text/ui'
 import { herdsmenPages } from '../../src/ui/herdsmen'
+import { leavesPages } from '../../src/ui/leaves'
 import { pondPages } from '../../src/ui/pond'
 import { teacherPages } from '../../src/ui/teacher'
 
@@ -36,5 +39,14 @@ export function texts(language: Language): Map<string, string> {
   for (const helped of groupsOf(VILLAGES)) {
     teacherPages.ending({ helped }, language).lines.forEach((text, i) => add(`ending3.${i + 1}${i === 2 ? '' : `.${helped.join('-') || 'nobody'}`}`, text))
   }
+  for (const helped of groupsOf(VILLAGES)) {
+    leavesPages.opening(new LeavesChapter(null, { helped }).state as LeavesState).forEach(({ text }, i) => add(`opening4.${i + 1}${i ? '' : `.${helped.join('-') || 'nobody'}`}`, text[language]))
+  }
+  for (const brothers of groupsOf(BROTHERS)) for (const word of ['promise', 'try'] as const) {
+    const live = brothers.length === BROTHERS.length ? 'all' : brothers.length ? 'some' : 'none', [sons, , words] = leavesPages.ending({ word, brothers, men: 0 }, language).lines
+    add(`ending4.1.${brothers.join('-') || 'nobody'}`, sons!)
+    add(`ending4.3.${word}-${live}`, words!)
+  }
+  for (let men = 0; men <= MEN + MEN_EACH_VILLAGE * VILLAGES.length; men++) add(`ending4.2.${men}`, leavesPages.ending({ word: 'try', brothers: [], men }, language).lines[1]!)
   return new Map([...names].map(([text, name]) => [name, text]))
 }

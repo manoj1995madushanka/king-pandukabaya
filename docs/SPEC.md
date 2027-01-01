@@ -822,7 +822,9 @@ One new button. Act and Down do what they do in Chapter 3.
 |---|---|---|
 | Change the order | Q | A third button over the other two |
 
-The button always says what it will do next: "Stay here!" or "Follow me!". It is there only in the two battles. The number of men stands beside it.
+The button always says what it will do next: "Stay here!" or "Follow me!". It is there only in the two battles. The number of men stands beside it, and turns red for a moment when one of them runs away.
+
+**The last page** tells three things: which brothers went home and which did not, how many of his men crossed the river with him, and what became of his word to Pali. That makes six endings for the word, and 32 for the brothers. The painting shows the same: the flags that go home, the men in their boat, and how far away from him Pali sits.
 
 ### The place
 
@@ -937,14 +939,14 @@ Each step is finished when its checks pass. Every step is a separate commit.
 **Step 4. People**
 - [x] Aba at twenty, Pali, Girikandasiva, the five brothers, reapers, his men and the soldiers
 - [x] No leg comes through a skirt in a wide stance. Chapter 3 had this fault too, and on light cloth it looked like a wound. Under a long cloth the leg now has the colour of the cloth
-- [ ] It is clear at a glance who belongs to whom, which band is about to run, which is out of breath, and whom Canda has chosen. The flags can be told apart by their pictures too, not only by colour
+- [x] It is clear at a glance who belongs to whom, which band is about to run, which is out of breath, and whom Canda has chosen (looked at in pictures, with the signs of step 5: a red mark over a band that gathers, golden petals over one that is out of breath, a red sign over the brother whom Canda has chosen). The flags can be told apart by their pictures too, not only by colour. Whether people see it is asked in step 7
 - [x] Nobody is ever shown being hurt
 
 **Step 5. Story on screen (`ui/`, `text/`)**
-- [ ] Opening panels, the order button, the number of men, Canda's bar, the two answers, and all endings
-- [ ] Three thumb buttons fit on a small phone, and do not get in each other's way (tried with real touch events in a browser)
-- [ ] Chapter 3 leads into Chapter 4
-- [ ] Every line in Sinhala and English
+- [x] Opening panels, the order button, the number of men, Canda's bar, the two answers, and all endings
+- [x] Three thumb buttons fit on a small phone, and do not get in each other's way (real touch events in a browser, at 844 x 390, 667 x 320 and 360 x 640: one thumb walks, and the other one taps, holds and slides)
+- [x] Chapter 3 leads into Chapter 4
+- [x] Every line in Sinhala and English
 
 **Step 6. Sound, voice and saving**
 - [ ] The shout before a run, many feet, shields, one clear sound for each order, straw that burns, and the silence when iron stops

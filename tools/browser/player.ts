@@ -4,9 +4,12 @@
  */
 import type { Chapter } from '../../src/sim/chapter'
 import type { Input } from '../../src/sim/player'
+import type { LeavesChapter, LeavesState } from '../../src/sim/leaves/rules'
 import type { TeacherChapter, TeacherState } from '../../src/sim/teacher/rules'
 import type { Stage } from '../../src/view/stage'
-import { Bot, players } from '../../tests/teacher/bot'
+import { leaders } from '../../tests/leader'
+import { Bot as LeavesBot } from '../../tests/leaves/bot'
+import { Bot as TeacherBot, players } from '../../tests/teacher/bot'
 
 interface Page {
   game: { chapter: Chapter; stage: Stage }
@@ -32,12 +35,19 @@ function lookTowards(yaw: number) {
   send('pointerdown', x); send('pointermove', x + off / TURN); send('pointerup', x + off / TURN)
 }
 
+/** Who can play which chapter. */
+const bots = {
+  teacher: (chapter: Chapter, who: string, seed: number, dt: number) => new TeacherBot(chapter as TeacherChapter, players[who as keyof typeof players], seed, dt),
+  leaves: (chapter: Chapter, who: string, seed: number, dt: number) => new LeavesBot(chapter as LeavesChapter, leaders[who as keyof typeof leaders], seed, dt),
+}
+const fightOf = (state: Chapter['state']) => ('battle' in state ? (state as LeavesState).battle.fight : (state as TeacherState).fight)
+
 const player = {
   frames: 0,
-  bot: null as Bot | null,
+  bot: null as TeacherBot | LeavesBot | null,
   /** One frame of the game with this input, given as keys and mouse. */
   step(input: Input, dt: number) {
-    const { view } = page.game.stage, far = Math.hypot(input.moveX, input.moveZ), { fight } = page.game.chapter.state as TeacherState, aims = fight.stance === 'draw' || (input.hold && input.act)
+    const { view } = page.game.stage, far = Math.hypot(input.moveX, input.moveZ), fight = fightOf(page.game.chapter.state), aims = fight.stance === 'draw' || (input.hold && input.act)
     if (aims) lookTowards(input.aim + (view.yaw - view.aim))
     else if (far > 0.1) lookTowards(Math.atan2(input.moveX, input.moveZ))
     // Walking slowly is done by pressing the key only some of the time, as somebody does who hesitates.
@@ -50,10 +60,10 @@ const player = {
     page.tick(dt)
     player.frames++
   },
-  /** Somebody who plays like this takes over. `seed` is his luck. */
-  start(who: keyof typeof players = 'nearPerfect', seed = 1, dt = 1 / 60) {
+  /** Somebody who plays like this takes over the chapter that is open. `seed` is his luck. */
+  start(who = 'nearPerfect', seed = 1, dt = 1 / 60) {
     const chapter = new Proxy({}, { get: (_, name) => (name === 'step' ? player.step : Reflect.get(page.game.chapter, name, page.game.chapter)) })
-    return (player.bot = new Bot(chapter as TeacherChapter, players[who], seed, dt))
+    return (player.bot = bots[page.game.chapter.id as keyof typeof bots](chapter as Chapter, who, seed, dt))
   },
   /** Lets go of every key. */
   release() { for (const code of [...held]) key(code, false) },

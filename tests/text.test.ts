@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { chapterLines, lines, speakers } from '../src/text/lines'
-import { fourYears, listed, prologue, type Text, ui, yearsBetween } from '../src/text/ui'
+import { fourYears, hungryYears, listed, menStill, prologue, type Text, ui, yearsBetween } from '../src/text/ui'
 
 const named = (name: string, texts: Text[]) => Object.fromEntries(texts.map((text, i) => [`${name} ${i + 1}`, text]))
 const everything = Object.entries<Text>({
   ...lines, ...speakers, ...ui, ...named('prologue', prologue), ...named('cloth taken', yearsBetween(true)), ...named('cloth left', yearsBetween(false)),
   ...named('Sena left', fourYears('home', false)), ...named('Sena lost', fourYears('lost', true)),
+  ...named('friends came', hungryYears([speakers.uttara, speakers.gutta])), ...named('nobody came', hungryYears([])), ...named('men still there', Array.from({ length: 13 }, (_, men) => menStill(men))),
 })
 const SINHALA = /[\u0D80-\u0DFF]/
 
