@@ -27,9 +27,10 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 | **Sena** | The foster-father's own son; not named in the chronicle | His name and character. In the game he can live |
 | **Datta, Sona and Mitta** | The herdsmen; not named or described in the chronicle | Their names and characters. Old Datta is Cittaraja's brother. He knows that his brother was killed for keeping a secret, but not that the secret was Aba |
 | **Pandula** | A rich brahmin who teaches him and pays for his first soldiers | |
-| **Canda** | Pandula's son, later the royal chaplain | He fights beside Aba at the mountain |
+| **Canda** | Pandula's son, later the royal chaplain. He kills Pali's five brothers | He fights beside Aba at the mountain. Why he fights the brothers to the end |
 | **Uttara, Gutta, Chuti and Bharana** | | The people of the three villages in Chapter 3: she who keeps the tank, a hunter, his small daughter, and a farmer |
-| **Suvannapali** | Daughter of his uncle Girikandasiva; leaves turn to gold at her touch | She chooses to join him. The chronicle only says he "took" her |
+| **Suvannapali** (Pali) | Daughter of his uncle Girikandasiva; leaves turn to gold at her touch | She chooses to join him. The chronicle only says he "took" her. She is nineteen |
+| **Gaja, Ravi, Megha, Mayura and Hansa** | Her five brothers, killed by Canda; the chronicle does not name them | Their names, flags and characters. In the game they can live |
 | **Cetiya** | A yakkhini who takes the form of a white mare with red feet | |
 | **Abhaya** | Eldest uncle and king; he protected Citta and is spared | |
 | **The other uncles** | Eight die at Mount Arittha; Girikandasiva is spared | Personalities, so that sparing or killing them means something |
@@ -74,11 +75,19 @@ The prophecy says you will kill your uncles. They hunt you because of it. By hun
 
 **Shown.** A man who is beaten gives up and runs away. The 1,200 men are camp fires on a dark mountain.
 
-### 4. The Golden Leaves
+### 4. The Golden Leaves (age 20)
 
-**Chronicle.** He meets Pali carrying food to the reapers. She serves his men on banyan leaves, which turn to gold. Her father attacks and is beaten. Her five brothers attack, and Canda kills them.
+**Chronicle.** With twelve hundred men he comes to the land of Mount Ginkanda, where his uncle Girikandasiva is about to reap a great field. The uncle's daughter Pali brings food for her father and the reapers, in a splendid wagon. The prince asks where she is going, and then for a share of the food. She serves him in a golden bowl at the foot of a banyan tree, and his men on banyan leaves. The leaves turn to golden vessels, and the food does not become less. From then on she is called Suvannapali, "golden Pali". He remembers the brahmin's words, and takes her with him. Her father sends all his soldiers, and they are beaten. Her five brothers come to fight, and Canda kills all five, on a field called Lohitavahakhanda. Then the prince crosses the great river with his army.
 
-**Game.** The first real battle, and the first time winning costs somebody you care about.
+**Game.** The first real battles. You learn to lead men, and you have given your word to somebody on the other side. Canda goes after her brothers, and you can reach some of them before he does.
+
+**Changed.** Her brothers can live, if they give up to Aba in time. She is not taken: she decides to go with him, and asks him to spare her family.
+
+**Kept.** The harvest, the wagon, the banyan leaves that turn to gold, and the food that does not get less. That he asks for the food. The father's soldiers, and that the father himself is not in the battle. The five brothers, and that it is Canda who kills them. The river at the end.
+
+**Invented.** The four years between Mount Kasa and the harvest. The chronicle does not say how old he is here. We counted back from his crowning at thirty-seven: four years at Mount Dola, two in the fort of his uncles, four at Dhumarakkha and seven at Arittha. That leaves twenty. Pali's age, nineteen. The names, flags and characters of her brothers. The promise, and that a brother gives up only to his own cousin. That the father comes to fetch his sons. That the field is called red because of its earth.
+
+**Shown.** Nobody is shown being hurt. Smoke covers what Canda does, a flag falls, and later somebody brings that flag to a father.
 
 ### 5. The White Mare
 
