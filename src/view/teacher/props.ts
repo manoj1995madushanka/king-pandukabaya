@@ -6,6 +6,8 @@ import {
   BANK, BUTTS, CART, FENCE, FIELDS, FIRES, FOOT, GATE, heightAt, HOUSES, MOUTH, PANDULAS_HOUSE, POTS, PRACTICE, RICE_STORE, SPEAKERS, STONES, SWING, TANK, tankDistance, type Village, VILLAGES,
 } from '../../sim/teacher/world'
 import type { Point } from '../../sim/world'
+import { FarMountain } from '../far-mountain'
+import { CampFires, FarFires, Flame } from '../fire'
 import { decal, onGround, pad } from '../marks'
 import { canvasTexture, clock, css, inked, merged, paint, tint } from '../paint'
 import { instanced, limb, setInstance, smooth } from '../plants'
@@ -320,164 +322,27 @@ const peakAt = (x: number, z: number) => {
   return Math.max(0, t) ** 1.25 * 128 + 2.5 * Math.sin(x * 0.11 + z * 0.07) * clamp(t * 3, 0, 1) - 6
 }
 
-/**
- * Mount Kasa, painted over its own lower slopes. Near him it is clear, and further away it hides what the pale air would wash out:
- * so the mountain can be seen from everywhere, and always shows where to go.
- */
-export class FarMountain {
-  readonly mesh: THREE.Mesh
-  private readonly uniforms = { uFoot: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uNear: { value: 34 }, uFar: { value: 135 } }
+/** Mount Kasa. It always shows where to go. */
+export const makeMountKasa = () => new FarMountain({
+  centre: { x: 214, z: 0 }, wideX: 236, wideZ: 300, cellsX: 84, cellsZ: 110, heightAt,
+  looks(x, z, ground) {
+    // As high as the trees that stand there.
+    const near = lerp(-6, ground + 14 * smoothstep(104, 126, x), smoothstep(128, 96, Math.abs(z)) * smoothstep(232, 205, x)), far = peakAt(x, z)
+    // The higher one of the two, without a crease where they meet.
+    return Math.max(near, far) + Math.max(0, 1 - Math.abs(near - far) / 12) ** 2 * 3 * smoothstep(120, 160, x)
+  },
+}, 82)
 
-  constructor() {
-    const g = new THREE.PlaneGeometry(236, 300, 84, 110).rotateX(-Math.PI / 2).translate(214, 0, 0), p = g.attributes.position!, cover = new Float32Array(p.count)
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), ground = heightAt(x, z)
-      // As high as the trees that stand there.
-      const near = lerp(-6, ground + 14 * smoothstep(104, 126, x), smoothstep(128, 96, Math.abs(z)) * smoothstep(232, 205, x)), far = peakAt(x, z)
-      // The higher one of the two, without a crease where they meet.
-      const y = Math.max(near, far) + Math.max(0, 1 - Math.abs(near - far) / 12) ** 2 * 3 * smoothstep(120, 160, x)
-      p.setY(i, y)
-      cover[i] = clamp((y - ground) / 5, 0, 1)
-    }
-    g.setAttribute('cover', new THREE.BufferAttribute(cover, 1))
-    g.computeVertexNormals()
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: this.uniforms, transparent: true, depthWrite: false,
-      vertexShader: /* glsl */ `attribute float cover; varying float vCover, vShade, vUp, vFar;
-        void main() {
-          vCover = cover; vShade = dot(normal, normalize(vec3(-0.55, 0.6, 0.55))); vUp = position.y;
-          vec4 at = modelViewMatrix * vec4(position, 1.0); vFar = -at.z; gl_Position = projectionMatrix * at;
-        }`,
-      fragmentShader: /* glsl */ `uniform vec3 uFoot, uTop; uniform float uNear, uFar; varying float vCover, vShade, vUp, vFar;
-        void main() {
-          float h = clamp(vUp / 82.0, 0.0, 1.0), wash = floor(h * 6.0 + 0.8 * vShade) / 6.0;
-          vec3 c = mix(uFoot, uTop, mix(h, wash, 0.6)) * (0.86 + 0.22 * smoothstep(0.3, 0.75, vShade));
-          gl_FragColor = vec4(c, vCover * smoothstep(mix(uNear, uFar, 0.2), mix(uNear, uFar, 0.8), vFar));
-          #include <colorspace_fragment>
-        }`,
-    }))
-    this.mesh.frustumCulled = false
-    this.mesh.renderOrder = -1
+/** The fires of everybody who has come, far up the mountain. */
+export function makeFarFires() {
+  const random = seededRandom(1200), spots: Point[] = []
+  while (spots.length < 260) {
+    const x = 104 + random() ** 0.8 * 98, z = (random() * 2 - 1) * (26 + (x - 104) * 0.75)
+    // Not on the way up, where the near ones are.
+    if (Math.abs(z) >= 15 || x >= 138) spots.push({ x, z })
   }
-
-  light(mood: MoodColours, fog: THREE.Fog) {
-    this.uniforms.uTop.value.copy(mood.hills).multiplyScalar(0.84)
-    this.uniforms.uFoot.value.copy(fog.color).lerp(mood.hills, 0.55)
-    this.uniforms.uNear.value = fog.near; this.uniforms.uFar.value = fog.far
-  }
+  return new FarFires(heightAt, spots)
 }
-
-const flameVertex = /* glsl */ `
-  attribute vec4 flame; varying vec2 vAt; varying float vShown, vLook; uniform float uTime, uLit;
-  void main() {
-    vAt = position.xy;
-    // The number of fires that burn grows with uLit.
-    vShown = step(flame.w, uLit); vLook = flame.w;
-    float flicker = 0.88 + 0.12 * sin(uTime * (7.0 + flame.w * 5.0) + flame.w * 40.0);
-    vec4 at = viewMatrix * vec4(flame.xyz, 1.0);
-    at.xy += position.xy * vec2(0.8, 1.0) * flicker * max(1.0, -at.z * 0.014);
-    gl_Position = projectionMatrix * at;
-  }`
-const flameFragment = /* glsl */ `
-  varying vec2 vAt; varying float vShown, vLook;
-  void main() {
-    float d = length(vAt);
-    float core = smoothstep(0.34, 0.12, length(vAt * vec2(1.5, 0.9) + vec2(0.0, 0.05)));
-    float glow = pow(max(0.0, 1.0 - d), 3.0) * 0.6;
-    vec3 c = mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.86, 0.5), core);
-    gl_FragColor = vec4(c * (glow + core), 1.0) * vShown;
-    #include <colorspace_fragment>
-  }`
-
-/** Hundreds of camp fires, far away, in one drawing. */
-export class FarFires {
-  readonly mesh: THREE.Mesh
-  private readonly uniforms = { uTime: clock, uLit: { value: 0 } }
-
-  constructor() {
-    const random = seededRandom(1200), quad = new THREE.PlaneGeometry(2, 2), g = new THREE.InstancedBufferGeometry(), fires: number[] = []
-    g.index = quad.index
-    g.setAttribute('position', quad.attributes.position!)
-    while (fires.length < 260 * 4) {
-      const x = 104 + random() ** 0.8 * 98, z = (random() * 2 - 1) * (26 + (x - 104) * 0.75)
-      // Not on the way up, where the near ones are.
-      if (Math.abs(z) < 15 && x < 138) continue
-      fires.push(x, heightAt(x, z) + 0.5, z, 0.02 + (fires.length / 4 / 260) * 0.98)
-    }
-    g.setAttribute('flame', new THREE.InstancedBufferAttribute(new Float32Array(fires), 4))
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: flameVertex, fragmentShader: flameFragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
-    this.mesh.frustumCulled = false
-    this.mesh.renderOrder = 4
-  }
-
-  /** `lit` is how many of them burn, from 0 to 1. */
-  update(lit: number) { this.uniforms.uLit.value = lit; this.mesh.visible = lit > 0 }
-}
-
-/** Tongues of fire in three flat colours, as they are painted on temple walls. They always turn to the camera. */
-const flames = (seed: number) => new THREE.ShaderMaterial({
-  uniforms: { uTime: clock, uSeed: { value: seed } }, side: THREE.DoubleSide,
-  vertexShader: /* glsl */ `varying vec2 vAt;
-    void main() {
-      vAt = position.xy;
-      vec4 at = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-      // It stands upright, and is not turned by the ground.
-      vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), side = normalize(cross(up, vec3(0.0, 0.0, 1.0)));
-      at.xyz += (side * position.x + up * position.y) * length(modelMatrix[0].xyz);
-      gl_Position = projectionMatrix * at;
-    }`,
-  fragmentShader: /* glsl */ `uniform float uTime, uSeed; varying vec2 vAt;
-    /** How far inside the flame a place is. The flame is smaller for higher values of small. */
-    float inside(vec2 p, float small) {
-      float t = uTime * 5.0 + uSeed * 9.0, h = p.y / (1.55 - small * 0.95);
-      p.x += (0.1 * sin(p.y * 5.0 - t) + 0.05 * sin(p.y * 11.0 - t * 1.7)) * h;
-      float tongue = 0.75 + 0.25 * sin(p.x * 13.0 + t * 0.9 + sin(t * 0.6) * 2.0);
-      float wide = (0.44 - small * 0.3) * sqrt(max(0.0, h * 5.0 + 0.35)) * pow(max(0.0, 1.0 - h * mix(1.0, 1.3, 1.0 - tongue)), 0.8) * 1.05;
-      return min(wide, 0.5) - abs(p.x);
-    }
-    void main() {
-      if (inside(vAt, 0.0) < 0.0) discard;
-      vec3 c = vec3(0.9, 0.2, 0.06);
-      if (inside(vAt, 0.22) > 0.0) c = vec3(1.0, 0.42, 0.08);
-      if (inside(vAt, 0.62) > 0.0) c = vec3(1.0, 0.84, 0.36);
-      gl_FragColor = vec4(c, 1.0);
-      #include <colorspace_fragment>
-    }`,
-})
-
-/** A flame with its light on the ground round it. */
-class Flame {
-  readonly group = new THREE.Group()
-  private readonly flame: THREE.Mesh
-  private readonly glow: THREE.Sprite
-  private readonly light: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
-
-  /** `up` is how high it burns over the ground, and `reach` how far its light falls. */
-  constructor({ x, z }: Point, up: number, private readonly size: number, reach: number) {
-    this.flame = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.7, 1, 1).translate(0, 0.78, 0), flames(x * 0.37 + z))
-    this.glow = makeGlow(0xff8a3a, 1, 3)
-    const y = heightAt(x, z)
-    this.flame.position.set(x, y + up, z)
-    this.flame.scale.setScalar(size)
-    this.glow.position.set(x, y + up + 0.45 * size, z)
-    this.light = onGround(heightAt, { x, z }, reach * 2, 0, warmth()) as typeof this.light
-    this.light.position.y = 0.05
-    this.group.add(this.flame, this.glow, this.light)
-  }
-
-  update(i: number) {
-    const flicker = 0.1 * Math.sin(clock.value * 9 + i * 2.3) + 0.07 * Math.sin(clock.value * 17 + i)
-    this.glow.scale.setScalar(this.size * (4.6 + flicker))
-    this.light.material.opacity = 0.5 + 0.6 * flicker
-  }
-}
-const warmth = () => new THREE.MeshBasicMaterial({
-  map: canvasTexture(128, 128, g => {
-    const fade = g.createRadialGradient(64, 64, 4, 64, 64, 64)
-    fade.addColorStop(0, 'rgba(255,170,90,1)'); fade.addColorStop(0.5, 'rgba(255,130,60,0.4)'); fade.addColorStop(1, 'rgba(255,110,40,0)')
-    g.fillStyle = fade; g.fillRect(0, 0, 128, 128)
-  }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -90,
-})
 
 /** Torches round the place of the last fight. The hunters bring them, and Aba's friends too. */
 export class Torches {
@@ -486,7 +351,7 @@ export class Torches {
 
   constructor() {
     const spots = Array.from({ length: 9 }, (_, i) => { const a = 0.35 + (i / 9) * Math.PI * 2; return { x: FOOT.x - 4 + Math.sin(a) * 15.5, z: FOOT.z + Math.cos(a) * 10.4 } })
-    this.flames = spots.map(at => new Flame(at, 2.05, 0.42, 6.5))
+    this.flames = spots.map(at => new Flame(heightAt, at, 2.05, 0.42, 6.5))
     const poles = spots.map(({ x, z }) => wood(v(x, heightAt(x, z) - 0.3, z), v(x, heightAt(x, z) + 2.1, z), 0.06))
     this.group.add(inked(mergeGeometries(poles), painted(), 0.018), ...this.flames.map(f => f.group))
   }
@@ -494,30 +359,11 @@ export class Torches {
   update(shown: boolean) { this.group.visible = shown; if (shown) this.flames.forEach((f, i) => f.update(i)) }
 }
 
-/** The fires on the way up, with logs to sit on. */
-export class CampFires {
-  readonly group = new THREE.Group()
-  private readonly flames = FIRES.map(at => new Flame(at, 0.22, 0.95, 8))
-  private readonly smoke = FIRES.map(at => { const smoke = new Smoke(6, 7); on(smoke.group, at, 0, 0.9); return smoke })
-
-  constructor() {
-    const logs = FIRES.flatMap(({ x, z }, f) => [
-      ...Array.from({ length: 6 }, (_, i) => tint(limb(v(x + Math.sin(i) * 0.6, heightAt(x, z) + 0.05, z + Math.cos(i) * 0.6), v(x + Math.sin(i + 2.6) * 0.12, heightAt(x, z) + 0.5, z + Math.cos(i + 2.6) * 0.12), 0.07, 0.05, 0.03, 6, 3), 0x5b3a26, 0x20130d)),
-      ...seats(f).map(({ x: sx, z: sz, turn }) => tint(limb(v(-0.75, 0, 0), v(0.75, 0.02, 0), 0.19, 0.17, 0.04, 8, 4).rotateY(turn).translate(sx, heightAt(sx, sz) + 0.13, sz), 0xa3764a, 0x5e3d25)),
-    ])
-    this.group.add(inked(mergeGeometries(logs), painted(), 0.018), ...this.flames.map(f => f.group), ...this.smoke.map(s => s.group))
-  }
-
-  update(shown: boolean, mood: MoodColours) {
-    this.group.visible = shown
-    if (!shown) return
-    this.flames.forEach((f, i) => f.update(i + 20))
-    this.smoke.forEach(s => s.update(mood))
-  }
-}
-
 /** Where people sit round a camp fire: always two to a log. The side towards the way up stays open. */
 export const seats = (fire: number): (Point & { turn: number })[] => {
   const { x, z } = FIRES[fire]!, open = fire === 0 ? Math.PI : fire === 1 ? 0 : -Math.PI / 2
   return [-1.35, 0, 1.35].map(k => { const a = open + Math.PI + k; return { x: x + Math.sin(a) * 2, z: z + Math.cos(a) * 2, turn: a } })
 }
+
+/** The fires on the way up. */
+export const makeCampFires = () => new CampFires(heightAt, FIRES, seats)

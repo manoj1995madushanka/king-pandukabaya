@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { distance, distanceToLine, lerp } from '../../src/sim/math'
 import {
-  BANYAN, BOAT, CANDA_FIELD, CANDA_SITS, COME_FROM, DRAWINGS, EDGE, FATHER, FATHER_COMES, FIELD_BACK, FIELD_STAND, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, isMud, LEAVES, PALI, PALI_DRAWS,
-  PALI_SHORE, placeOn, PLANTED, plants, RED_FIELD, ROAD, SHORE_START, SOLDIERS, STAND, STAND_BACK, START, STRAW, WAGON, WAGON_LATER, WET_FIELDS,
+  BANYAN, BOAT, CANDA_FIELD, CANDA_SITS, COME_FROM, DRAWINGS, EDGE, FATHER, FATHER_COMES, FIELD_BACK, FIELD_STAND, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, isMud, isRipe, LEAVES, PALI, PALI_DRAWS,
+  PALI_SHORE, placeOn, PLANTED, plants, RED_FIELD, RIPE_FIELDS, ROAD, SHORE_START, SOLDIERS, STAND, STAND_BACK, START, STRAW, WAGON, WAGON_LATER, WET_FIELDS,
 } from '../../src/sim/leaves/world'
 import type { Point } from '../../src/sim/world'
 
@@ -41,6 +41,12 @@ describe('the place of chapter 4', () => {
     expect(heightAt(112, 5)).toBeLessThan(-2)
     for (const p of [{ x: 200, z: 5 }, { x: 105, z: 200 }, { x: -300, z: -300 }]) { placeOn('later').keepInside(p); expect(heightAt(p.x, p.z)).toBeGreaterThan(-0.5); expect(p.z).toBeLessThanOrEqual(EDGE.south) }
     expect(distance(BOAT.x, BOAT.z, EDGE.east, BOAT.z)).toBeLessThan(3)
+  })
+
+  it('has ripe fields, and nothing that matters stands in them', () => {
+    const places = [START, PALI, ...LEAVES, ...GROUPS, PALI_DRAWS, ...DRAWINGS, CANDA_SITS, GOLDEN_LEAF, HIS_PLACE, STAND, STAND_BACK, ...Object.values(SOLDIERS)]
+    for (const p of [...places, ...points(ROAD)]) expect(isRipe(p.x, p.z)).toBe(false)
+    for (const f of RIPE_FIELDS) expect(isRipe(f.x, f.z) && !isMud(f.x, f.z)).toBe(true)
   })
 
   it('is wide open land, where he cannot hide', () => {

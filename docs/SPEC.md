@@ -872,6 +872,11 @@ src/sim/
   battle.ts     New: bands, orders, the line, the run, who keeps whom busy. Chapter 6 will use it
   fight-hud.ts  New: what the screen shows in a fight. Chapter 3 and Chapter 4 use it
   leaves/       Chapter 4: its rules, its place, the meal, the brothers and Canda
+src/view/
+  fire.ts         Moved out of Chapter 3: flames, camp fires, and hundreds of fires far away
+  far-mountain.ts Moved out of Chapter 3: a mountain that can be seen from everywhere
+  drift.ts        New: smoke and mist that the wind carries
+  leaves/         Chapter 4: ground, plants, wagon, flags, golden leaves, camp, burning straw and boats
 tools/browser/  New: the scripts that play and measure the game in a real browser
 ```
 
@@ -924,9 +929,9 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] The chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/leaves/`)**
-- [ ] The road, the banyan tree, the wagon, ripe and cut fields, banks and wet fields, the red field, burning straw, and the river with boats
-- [ ] Leaves that turn to gold one after the other, and light up the faces of those who eat
-- [ ] Afternoon, evening with fires, a red morning, and mist over the river
+- [x] The road, the banyan tree, the wagon, ripe and cut fields, banks and wet fields, the red field, burning straw, and the river with boats
+- [x] Leaves that turn to gold one after the other, and light up the faces of those who eat
+- [x] Afternoon, evening with fires, a red morning, and mist over the river. Chapters 1 to 3 look the same as before, although their fires, their grass and their mountain now share code with this one (2,216 states and 75 pictures compared, 0 different)
 
 **Step 4. People**
 - [ ] Aba at twenty, Pali, Girikandasiva, the five brothers, reapers, his men and the soldiers

@@ -32,7 +32,6 @@ export class Stage {
     dispose(this.scenery.group)
     this.scenery = scenery
     this.scene.add(scenery.group)
-    this.view.world = scenery.world
     this.view.letGo()
   }
 
@@ -70,6 +69,7 @@ export class Stage {
   draw(state: ChapterState, dt: number, title: boolean, titleSeconds: number) {
     clock.value += dt
     this.mood.towards(this.scenery.mood(state), 1 - Math.exp(-dt * 0.55))
+    this.view.world = this.scenery.world
     if (title) { this.scenery.orbit(this.view.camera, titleSeconds); this.view.letGo() }
     else this.view.follow(state.player, this.scenery.shot(state), dt)
     this.scenery.update(state, dt, title, this.mood)
@@ -94,7 +94,7 @@ export class Stage {
     this.ambient.color.copy(m.shade); this.ambient.groundColor.copy(m.shade).multiplyScalar(0.62); this.ambient.intensity = m.shadePower
     this.fog.color.copy(m.low).lerp(m.hills, 0.35)
     this.fog.near = 34; this.fog.far = 135
-    this.scenery.light(state, { mood: m, fog: this.fog, sky: this.sky.group, sun: this.sun, camera })
+    this.scenery.light(state, { mood: m, fog: this.fog, sky: this.sky.group, horizon: this.sky.horizon, sun: this.sun, camera })
   }
 }
 

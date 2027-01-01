@@ -16,10 +16,28 @@ export const BANYAN = { x: -62, z: -7, radius: 2.4 }
 export const WAGON = { x: -54.5, z: 0.5, radius: 1.5 }
 /** Where Pali stands when she has stepped down. */
 export const PALI: Point = { x: -57, z: 2.6 }
+/** Two oxen, without their yoke. */
+export const OXEN: readonly Obstacle[] = [{ x: -49.6, z: 1.6, radius: 0.85 }, { x: -48.4, z: -1.2, radius: 0.85 }]
 /** Fallen leaves that are big enough. */
 export const LEAVES: readonly Point[] = [{ x: -66.5, z: -2.5 }, { x: -69, z: -9 }, { x: -63, z: -13.5 }, { x: -56.5, z: -11.5 }, { x: -58.5, z: -4.2 }]
 /** His men sit here, in four groups. */
 export const GROUPS: readonly Point[] = [{ x: -72, z: -2 }, { x: -66, z: 14 }, { x: -52, z: 14 }, { x: -46, z: -6 }]
+
+// The harvest --------------------------------------------------------------------
+
+interface Field extends Point { halfX: number; halfZ: number }
+/** Here the rice is ripe, and nobody has cut it yet. */
+export const RIPE_FIELDS: readonly Field[] = [
+  { x: -86, z: -8, halfX: 8, halfZ: 7 }, { x: -85, z: -28, halfX: 9.5, halfZ: 9 }, { x: -62, z: -33, halfX: 10, halfZ: 8.5 }, { x: -42, z: -27, halfX: 8.5, halfZ: 7.5 },
+  { x: -84, z: 28, halfX: 9, halfZ: 8.5 }, { x: -33, z: 36, halfX: 8.5, halfZ: 7.5 }, { x: -8, z: 35, halfX: 10, halfZ: 7 }, { x: -3.5, z: -31, halfX: 5, halfZ: 8 },
+]
+export const isRipe = (x: number, z: number) => RIPE_FIELDS.some(f => Math.abs(x - f.x) < f.halfX && Math.abs(z - f.z) < f.halfZ)
+/** What has been cut stands on the other fields, tied together. */
+export const SHEAVES: readonly Obstacle[] = [
+  { x: -80, z: 3.4 }, { x: -75.5, z: 18.5 }, { x: -41, z: 13.5 }, { x: -38.5, z: -10 }, { x: -42.5, z: -14.5 }, { x: -50, z: -18 }, { x: -56.5, z: -20.5 }, { x: -72, z: -19 }, { x: -69.5, z: -15.5 }, { x: -44, z: 21.5 }, { x: -39.5, z: 24 }, { x: -73.5, z: 41.5 },
+].map(p => ({ ...p, radius: 0.5 }))
+/** Somebody sits up here at night, and keeps the wild pigs away. */
+export const WATCH_HUT = { x: -75.5, z: -12.5, radius: 1.2 }
 
 // The camp, in the evening ----------------------------------------------------------
 
@@ -36,7 +54,7 @@ export const HIS_PLACE: Point = { x: -60.5, z: 36.5 }
 // The wet fields ------------------------------------------------------------------
 
 /** Rice stands in deep mud here. Nobody can run in it. Between the fields there are dry banks, and a wider way from west to east. */
-export const WET_FIELDS: readonly (Point & { halfX: number; halfZ: number })[] = [
+export const WET_FIELDS: readonly Field[] = [
   { x: -26, z: -9, halfX: 9, halfZ: 7 }, { x: -4, z: -9, halfX: 9, halfZ: 7 },
   { x: -26, z: 17, halfX: 9, halfZ: 7 }, { x: -4, z: 17, halfX: 9, halfZ: 7 },
 ]
@@ -96,10 +114,11 @@ export const { plants, rocks } = growLand()
 
 function growLand(): { plants: Plant[]; rocks: Rock[] } {
   const random = seededRandom(2020), plants: Plant[] = [], rocks: Rock[] = []
-  const places: readonly Point[] = [BANYAN, WAGON, PALI, ...LEAVES, ...GROUPS, ...CAMP_FIRES, ...DRAWINGS, PALI_DRAWS, CANDA_SITS, HIS_PLACE, GOLDEN_LEAF, START]
+  const places: readonly Point[] = [BANYAN, WAGON, WATCH_HUT, PALI, ...LEAVES, ...GROUPS, ...CAMP_FIRES, ...DRAWINGS, PALI_DRAWS, CANDA_SITS, HIS_PLACE, GOLDEN_LEAF, START]
   const isClear = (x: number, z: number, room: number) =>
     distanceToLine(x, z, ROAD) > 3.5 + room && places.every(p => distance(x, z, p.x, p.z) > 7 + room) && x < SHORE - 8 &&
     !(Math.abs(x + 15) < 24 + room && Math.abs(z - 4) < 24 + room) && distance(x, z, SOLDIERS.north.x, SOLDIERS.north.z) > 12 && !(x > -40 && x < 32 && z > -12 && z < 20) &&
+    RIPE_FIELDS.every(f => Math.abs(x - f.x) > f.halfX + 1 + room || Math.abs(z - f.z) > f.halfZ + 1 + room) && SHEAVES.every(s => distance(x, z, s.x, s.z) > 2 + room) &&
     !(Math.abs(x - RED_FIELD.x) < RED_FIELD.halfX + 6 + room && Math.abs(z - RED_FIELD.z) < RED_FIELD.halfZ + 6 + room)
   for (let tries = 0; plants.length < 190 && tries < 9000; tries++) {
     const x = -140 + random() * 238, z = -120 + random() * 210, size = 0.85 + random() * 0.6, inside = x > EDGE.west && z > EDGE.north && z < EDGE.south
@@ -121,7 +140,7 @@ const shared = { heightAt, isMud, hollow: null, inTallGrass: () => false }
 const keepIn = (west: number) => (p: Point) => { p.x = clamp(p.x, west, EDGE.east); p.z = clamp(p.z, EDGE.north, EDGE.south) }
 
 /** Until the morning of the red field. */
-const first: World = { ...shared, obstacles: [...grown, WAGON, ...CAMP_FIRES.map(f => ({ ...f, radius: 0.6 }))], keepInside: keepIn(EDGE.west), blocksView: [...grown, WAGON] }
+const first: World = { ...shared, obstacles: [...grown, WAGON, ...OXEN, WATCH_HUT, ...SHEAVES, ...STRAW, ...CAMP_FIRES.map(f => ({ ...f, radius: 0.6 }))], keepInside: keepIn(EDGE.west), blocksView: [...grown, WAGON, WATCH_HUT, ...STRAW] }
 /** From that morning on. The wagon stands at the edge of the field now, and straw is burning. */
-const later: World = { ...shared, obstacles: [...grown, WAGON_LATER, ...STRAW], keepInside: keepIn(-10), blocksView: [...grown, WAGON_LATER] }
+const later: World = { ...shared, obstacles: [...grown, WAGON_LATER, ...STRAW], keepInside: keepIn(-10), blocksView: [...grown, WAGON_LATER, ...STRAW] }
 export const placeOn = (day: 'first' | 'later'): World => (day === 'first' ? first : later)

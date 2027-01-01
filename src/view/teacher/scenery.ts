@@ -16,7 +16,7 @@ import { distance, distanceTo, lerp, smoothstep } from '../util'
 import { makeRoadGround } from './ground'
 import { People } from './people'
 import { makePlants } from './plants'
-import { CampFires, FarFires, FarMountain, Fields, makeTankWater, makeYard, Pots, RiceVillage, smallPrints, Torches, Villages } from './props'
+import { Fields, makeCampFires, makeFarFires, makeMountKasa, makeTankWater, makeYard, Pots, RiceVillage, smallPrints, Torches, Villages } from './props'
 
 const moodOf: Record<TeacherScene, Mood> = {
   prologue: moods.morning, name: moods.morning, sword: moods.noon, bow: moods.late, road: moods.late, mountain: moods.torches, fires: moods.night, epilogue: moods.night,
@@ -36,10 +36,10 @@ export class TeacherScenery implements Scenery<TeacherState> {
   private readonly villages = new Villages()
   private readonly rice = new RiceVillage()
   private readonly tracks = new Tracks(heightAt, [{ tracks: TRACKS, end: CHUTI }], smallPrints(), 1.05)
-  private readonly mountain = new FarMountain()
-  private readonly farFires = new FarFires()
+  private readonly mountain = makeMountKasa()
+  private readonly farFires = makeFarFires()
   private readonly torches = new Torches()
-  private readonly campFires = new CampFires()
+  private readonly campFires = makeCampFires()
   private readonly grass: TallGrass
   private readonly frame = new GrassFrame()
   private readonly ring = new NoiseRing(heightAt)
