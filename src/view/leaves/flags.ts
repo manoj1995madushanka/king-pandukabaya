@@ -1,8 +1,9 @@
-/** The flags of Pali's five brothers. Each has a picture that fits his name, so nobody has to know the colours. */
+/** The flags of Pali's five brothers, and the one of their father's soldiers. Each has a picture that fits the name, so nobody has to know the colours. */
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Brother } from '../../sim/leaves/brothers'
 import { decal } from '../marks'
-import { canvasTexture, clock, css, INK, ink, paint, tint } from '../paint'
+import { canvasTexture, clock, css, INK, ink, inked, paint, tint } from '../paint'
 import { limb } from '../plants'
 
 type Draw = CanvasRenderingContext2D
@@ -15,7 +16,8 @@ const box = (x: number, y: number, w: number, h: number, r = 6) => path(p => p.r
 const line = (...points: readonly (readonly [number, number])[]) => path(p => { p.moveTo(...points[0]!); for (let i = 1; i < points.length - 1; i += 2) p.quadraticCurveTo(...points[i]!, ...points[i + 1]!) })
 
 /** All of them fit between -105 and 105 to the sides, and between -75 and 75 upwards. */
-const pictures: Record<Brother, { cloth: number; edge: number; draw(b: Brush): void }> = {
+export type FlagName = Brother | 'siva'
+const pictures: Record<FlagName, { cloth: number; edge: number; draw(b: Brush): void }> = {
   gaja: {
     cloth: 0xb3281c, edge: 0xffc94d, draw(b) {
       const white = 0xfff6e2
@@ -58,6 +60,14 @@ const pictures: Record<Brother, { cloth: number; edge: number; draw(b: Brush): v
       b.shape(0x1b2a72, oval(42, -18, 17, 13, -0.5))
     },
   },
+  // Ginkanda, the mountain with two heads.
+  siva: {
+    cloth: 0x4a2f4e, edge: 0xf0dcae, draw(b) {
+      b.shape(0xe9b64a, path(p => { p.moveTo(-96, 56); p.quadraticCurveTo(-62, 30, -50, -22); p.quadraticCurveTo(-34, -62, -14, -24); p.quadraticCurveTo(-4, 2, 12, -4); p.quadraticCurveTo(34, -38, 52, -2); p.quadraticCurveTo(66, 36, 96, 56); p.closePath() }))
+      b.stroke(0x7a4a1c, 6, line([-66, 42], [-44, 24], [-34, -14]))
+      b.stroke(0x7a4a1c, 6, line([22, 42], [36, 30], [36, 6]))
+    },
+  },
   hansa: {
     cloth: 0xd58f2c, edge: 0x7a2a1a, draw(b) {
       const white = 0xfffaf0
@@ -70,6 +80,9 @@ const pictures: Record<Brother, { cloth: number; edge: number; draw(b: Brush): v
     },
   },
 }
+
+/** The colour of a flag, for a cloth that belongs to it. */
+export const clothColour = (name: FlagName) => pictures[name].cloth
 
 const onCloth = (g: Draw): Brush => ({
   shape(fill, ...parts) { g.strokeStyle = css(INK); g.lineWidth = 9; for (const p of parts) g.stroke(p); g.fillStyle = css(fill); for (const p of parts) g.fill(p) },
@@ -84,9 +97,9 @@ const inSand = (g: Draw): Brush => ({
   stroke(_, width, p) { g.strokeStyle = css(0x6f4526); g.lineWidth = Math.min(6, width); g.stroke(p) },
 })
 
-const painted = new Map<Brother, THREE.CanvasTexture>()
+const painted = new Map<FlagName, THREE.CanvasTexture>()
 /** The cloth with its border and its picture. */
-function clothOf(name: Brother) {
+function clothOf(name: FlagName) {
   if (!painted.has(name)) painted.set(name, canvasTexture(384, 272, g => {
     const { cloth, edge, draw } = pictures[name]
     g.fillStyle = css(cloth); g.fillRect(0, 0, 384, 272)
@@ -101,7 +114,7 @@ function clothOf(name: Brother) {
 const WIDE = 1.5, TALL = 1.06, POLE = 3.5
 
 /** A flag on its pole, which waves in the wind. It stands on the ground at 0, and its cloth points along x. */
-export function makeFlag(name: Brother): THREE.Group {
+export function makeFlag(name: FlagName): THREE.Group {
   const group = new THREE.Group(), cloth = new THREE.PlaneGeometry(WIDE, TALL, 12, 5).translate(WIDE / 2 + 0.03, POLE - TALL / 2 - 0.08, 0), material = paint({ map: clothOf(name), side: THREE.DoubleSide })
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = clock
@@ -127,6 +140,13 @@ export function makeFallenFlag(name: Brother): THREE.Group {
   const wood = tint(limb(new THREE.Vector3(0, 0.05, -0.6), new THREE.Vector3(-0.1, 0.06, 2.4), 0.03, 0.03, 0, 7, 3), 0xb98a55, 0x6a4426)
   group.add(new THREE.Mesh(wood, paint({ vertexColors: true })), new THREE.Mesh(wood, ink(0.012)), new THREE.Mesh(cloth, paint({ map: clothOf(name), side: THREE.DoubleSide })))
   return group
+}
+
+/** Rolled up, as somebody carries it home. It stands on the ground. */
+export function makeRolledFlag(name: FlagName): THREE.Group {
+  const { cloth, edge } = pictures[name], v = (y: number) => new THREE.Vector3(0, y, 0), parts = [tint(limb(v(0), v(2.1), 0.026, 0.02, 0, 7, 3), 0xb98a55, 0x6a4426), tint(limb(v(1.1), v(1.98), 0.07, 0.06, 0.02, 9, 6), cloth, new THREE.Color(cloth).multiplyScalar(0.7).getHex())]
+  for (const y of [1.28, 1.78]) parts.push(tint(new THREE.TorusGeometry(0.074, 0.014, 5, 12).rotateX(Math.PI / 2).translate(0, y, 0), edge))
+  return inked(mergeGeometries(parts.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g })), paint({ vertexColors: true }), 0.01)
 }
 
 /** Pali's drawing of it, for something that lies on the ground. */

@@ -13,7 +13,7 @@ import { type Point, pushOut } from '../world'
 import { bring, type Brother, BROTHERS, type BrotherState, CANDA_NEEDS, type Hunt, inAnyOrder, leaderOf, leaves, newHunt, plantedAt, rested, stepCanda, wouldYield } from './brothers'
 import { LASTS, type Told } from './talk'
 import {
-  BOAT, CAMP_FIRES, CANDA_FIELD, CANDA_SITS, DRAWINGS, FATHER, FATHER_COMES, FIELD_BACK, FIELD_STAND, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, LEAVES, PALI, PALI_DRAWS, PALI_SHORE, placeOn, SHORE_START, SOLDIERS,
+  BOAT, CANDA_FIELD, CANDA_SITS, CANDA_WATCHES, DRAWINGS, FATHER, FATHER_COMES, FIELD_BACK, FIELD_STAND, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, LEAVES, PALI, PALI_DRAWS, PALI_SHORE, placeOn, seatInCamp, SHORE_START, SOLDIERS,
   STAND, STAND_BACK, START, WAGON, WAGON_LATER,
 } from './world'
 
@@ -89,6 +89,8 @@ export const CANDA_COMES = 90
 export const CARRIED = 15
 /** When the leaves of each group turn to gold, how long that is, and how long nobody says a word. */
 export const TURNS: readonly number[] = [1.5, 4, 6.5, 9], GOLD_SECONDS = 13
+/** So far behind him his men come down the road. He can look back, and sees them. */
+const BEHIND_HIM = 6.4
 const NEAR_PERSON = 3.4, NEAR_LEAF = 1.7, NEAR_GROUP = 3.6, NEAR_FLAG = 2.2, NEAR_BROTHER = 5
 /** How long a brother needs to give up, and how long it stays quiet after the last word, before the next scene begins. */
 const YIELDS = 7, REST = { wagon: 1, answer: 1.5, won: 4, field: 4, father: 6 }
@@ -286,6 +288,9 @@ export class LeavesChapter extends BaseChapter<LeavesState, LeavesMoment> {
   private stepOwn(dt: number) {
     const s = this.state, men = ownMen(s.battle)
     men.forEach((m, i) => { const { x, z, faces } = this.postOf(i); if (walk(m, { x, z }, distance(m.x, m.z, x, z) > 6 ? 4.6 : 2.2, dt)) m.heading = faces; pushOut(m, 0.3, this.world.obstacles) })
+    // Canda comes down the road with them.
+    if (s.scene === 'wagon') walk(s.canda, { x: Math.min(s.player.x - BEHIND_HIM - 1, -70), z: 13.4 }, 4.2, dt)
+    if (s.scene === 'leaves') walk(s.canda, CANDA_WATCHES, 2.2, dt)
   }
 
   private postOf(i: number): Point & { faces: number } {
@@ -293,9 +298,9 @@ export class LeavesChapter extends BaseChapter<LeavesState, LeavesMoment> {
     const round = (at: Point, ring: number, seats: number, seat: number) => { const a = (seat / seats) * Math.PI * 2 + 0.5; return { x: at.x + Math.sin(a) * ring, z: at.z + Math.cos(a) * ring, faces: a + Math.PI } }
     switch (scene) {
       // They come down the road with him, and stop well before the wagon.
-      case 'wagon': return { x: Math.min(p.x - 3.5, -71) - row * 1.7, z: 10 + side * 1.6, faces: 1.8 }
+      case 'wagon': return { x: Math.min(p.x - BEHIND_HIM, -71) - row * 1.7, z: 10 + side * 1.6, faces: 1.8 }
       case 'leaves': return round(GROUPS[i % 4]!, 1.7, 3, row)
-      case 'flags': return round(CAMP_FIRES[i % 3]!, 2.5, 5, Math.floor(i / 3) + 1.5)
+      case 'flags': { const { x, z, heading } = seatInCamp(i); return { x, z, faces: heading } }
       case 'field': case 'father': return { x: 13 + side * 1.6, z: 13 + row * 1.7, faces: 2.9 }
       case 'river': return { x: 88 + side * 1.6, z: -6 - row * 1.7, faces: 1.6 }
       default: return { x: STAND.x - 3 - row * 1.7, z: STAND.z + side * 1.6, faces: Math.PI / 2 }
@@ -590,7 +595,7 @@ const standing = ({ x, z }: Point, heading: number): Walker => ({ x, z, heading,
 function menOf(helped: readonly Village[]): OwnMan[] {
   const friends = helped.flatMap(v => [newMan(HELPERS[v], START, 'spear', true), ...Array.from({ length: MEN_EACH_VILLAGE - 1 }, (_, i) => newMan(`${v}${i + 1}`, START))])
   const men = [...friends, ...Array.from({ length: MEN }, (_, i) => newMan(`man${i + 1}`, START, i % 3 ? 'spear' : 'sword'))]
-  men.forEach((m, i) => { m.x = START.x - 3.5 - Math.floor(i / 4) * 1.7; m.z = 10 + ((i % 4) - 1.5) * 1.6; m.heading = Math.PI / 2 })
+  men.forEach((m, i) => { m.x = START.x - BEHIND_HIM - Math.floor(i / 4) * 1.7; m.z = 10 + ((i % 4) - 1.5) * 1.6; m.heading = Math.PI / 2 })
   return men
 }
 
@@ -601,7 +606,7 @@ export function newState(helped: readonly Village[]): LeavesState {
     helped: [...helped], battle: newBattle(menOf(helped), 20), played: 0, after: 0,
     named: false, picked: LEAVES.map(() => false), given: false, fed: GROUPS.map(() => false), gold: null, word: null,
     part: 'first', learnt: false, waves: 0, looked: [], warned: false, leaf: false, brothers: [], hunt: newHunt(), flags: [], done: false, met: false,
-    pali: standing(PALI, -Math.PI / 2), canda: standing({ x: START.x - 2, z: START.z + 2.5 }, Math.PI / 2), father: standing(FATHER_COMES, 0), said: [], script: [], talk: 0,
+    pali: standing(PALI, -Math.PI / 2), canda: standing({ x: START.x - BEHIND_HIM - 1, z: 13.4 }, Math.PI / 2), father: standing(FATHER_COMES, 0), said: [], script: [], talk: 0,
   }
 }
 

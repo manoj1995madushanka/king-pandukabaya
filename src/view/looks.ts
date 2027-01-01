@@ -23,6 +23,9 @@ export const captain: Look = { height: 1.8, cloth: 0x6d1b16, trim: pigment.gold,
 
 /** The same one nine years after the pond: nearly a man. */
 export const atSixteen = (look: Look): Look => ({ height: look.height * 1.46, cloth: look.cloth, trim: look.trim, hair: look.hair, skin: look.skin })
+/** Four years later he wears the cloth of a man over his shoulder. */
+export const atTwenty = (look: Look): Look => ({ ...atSixteen(look), height: look.height * 1.52, shawl: look.shawl })
+export const canda: Look = { height: 1.76, cloth: 0x4c7f86, trim: 0xf0dcae, hair: 'knot', skin: 0x87522f, shawl: 0xf0dcae }
 /** The men of the princes are not all alike. */
 export const men: readonly Look[] = [
   man, { ...man, height: 1.69, hair: 'short', skin: 0x8c5633, beard: false }, { ...man, height: 1.8, hair: 'long', skin: 0x6b3b22 }, { ...man, height: 1.72, hair: 'short', cloth: 0x3d3a58, skin: 0x94603c },

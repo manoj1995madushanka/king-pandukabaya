@@ -2,8 +2,8 @@
 import * as THREE from 'three'
 import type { GameEvent } from '../../sim/chapter'
 import { DRAW } from '../../sim/fight'
-import { BROTHERS, type Brother, plantedAt } from '../../sim/leaves/brothers'
-import { GOLD_SECONDS, type LeavesScene, type LeavesState } from '../../sim/leaves/rules'
+import type { Brother } from '../../sim/leaves/brothers'
+import { GOLD_SECONDS, type LeavesMoment, type LeavesScene, type LeavesState } from '../../sim/leaves/rules'
 import { CAMP_FIRES, GROUPS, heightAt, isMud, isRipe, placeOn } from '../../sim/leaves/world'
 import type { Point } from '../../sim/world'
 import type { Shot } from '../camera'
@@ -12,8 +12,10 @@ import type { Atmosphere, Scenery } from '../scenery'
 import { between, type Mood, type MoodColours, moods } from '../sky'
 import { TallGrass } from '../tall-grass'
 import { distanceTo, lerp, smoothstep } from '../util'
-import { makeFallenFlag, makeFlag } from './flags'
+import { Banners } from './banners'
+import { Crowd } from './crowd'
 import { makeHarvestGround, ripePatches } from './ground'
+import { goldFar, People } from './people'
 import { makePlants, makeStrawHeaps } from './plants'
 import { Boats, BurningStraw, Camp, goldOf, Leaves, makeGinkanda, makeRiver, makeWatchHut, makeWetFields, Oxen, Veil, Wagon } from './props'
 
@@ -40,8 +42,9 @@ export class LeavesScenery implements Scenery<LeavesState> {
   private readonly straw = new BurningStraw()
   private readonly veil = new Veil()
   private readonly boats = new Boats()
-  private readonly planted = BROTHERS.map(name => makeFlag(name))
-  private readonly fallen = BROTHERS.map(name => makeFallenFlag(name))
+  private readonly banners = new Banners()
+  private readonly people = new People()
+  private readonly crowd: Crowd
   private readonly lens: Lens = { eye: 1.5, far: 5, side: 0, under: false }
   private readonly fireColour = new THREE.Color(0xffa04e)
   private readonly goldColour = new THREE.Color(0xffd05a)
@@ -50,9 +53,10 @@ export class LeavesScenery implements Scenery<LeavesState> {
 
   constructor(rich: boolean) {
     this.rice = new TallGrass({ world: { heightAt, inTallGrass: isRipe }, patches: ripePatches, isTrodden: () => false, rice: true }, rich ? 3.1 : 1.5)
+    this.crowd = new Crowd(rich)
     this.group.add(
       makeHarvestGround(rich), makePlants(rich), makeStrawHeaps(), makeWatchHut(), this.mountain.mesh, this.river.mesh, this.wet.mesh, this.rice.group, this.wagon.group, this.oxen.group,
-      this.leaves.group, this.camp.group, this.straw.group, this.veil.mesh, this.boats.group, ...this.planted, ...this.fallen)
+      this.leaves.group, this.camp.group, this.straw.group, this.veil.mesh, this.boats.group, this.banners.group, this.people.group, this.crowd.group)
   }
 
   mood(s: LeavesState) {
@@ -67,7 +71,7 @@ export class LeavesScenery implements Scenery<LeavesState> {
     // Past his shoulder, so that he does not stand in front of what he aims at.
     if (fight.stance === 'draw') return shot(1.7, lerp(3.4, 2.7, Math.min(1, fight.time / DRAW)), 0.66)
     // Over the heads of his men: he has to see who comes from where.
-    if (scene === 'field' || (scene === 'soldiers' && s.part !== 'won')) return shot(2.35, 6.6 + 0.12 * own.length, 0.9)
+    if (scene === 'field' || (scene === 'soldiers' && s.part !== 'won')) return shot(3.25, 6.8 + 0.12 * own.length, 1.1)
     return scene === 'leaves' ? shot(1.6, 5.4) : shot(1.55, 5)
   }
 
@@ -77,8 +81,9 @@ export class LeavesScenery implements Scenery<LeavesState> {
     camera.lookAt(x + 30, 5.4, z - 36 + Math.sin(a * 0.7) * 6)
   }
 
-  react(event: GameEvent, _: LeavesState) {
+  react(event: GameEvent, s: LeavesState) {
     if (event.type === 'scene' || event.type === 'retry' || event.type === 'blink') this.jump = true
+    if (event.type === 'moment') this.people.react(event.name as LeavesMoment, s)
   }
 
   update(s: LeavesState, dt: number, title: boolean, mood: MoodColours) {
@@ -92,30 +97,18 @@ export class LeavesScenery implements Scenery<LeavesState> {
     this.leaves.update(!title && scene === 'leaves', s.picked, s.fed, s.gold)
     this.camp.update(scene === 'flags', s.leaf, mood)
     this.straw.update(field, mood)
-    this.veil.update(scene === 'field' && s.hunt.time > 0 ? this.brother(s, s.hunt.who) : null, s.hunt.time, mood, dt)
-    this.boats.update(shore ? 1 : 0.35, mood)
-    this.placeFlags(s, field)
+    this.veil.update(scene === 'field' && s.hunt.time > 0 ? this.brother(s, s.hunt.who) : null, s.hunt.time, mood, this.jump ? 99 : dt)
+    this.boats.update(shore ? 1 : 0.35, mood, scene === 'epilogue' ? dt : 0)
+    this.banners.update(s, dt)
+    this.people.update(s, dt, title, this.boats.his)
+    this.crowd.update(scene === 'leaves' || scene === 'flags', scene === 'leaves' ? goldFar(s) : 0)
 
     this.rippleWait -= dt
     if (!title && moving && isMud(p.x, p.z) && this.rippleWait < 0) { this.wet.ripple(p.x, p.z, 0.7); this.rippleWait = 0.45 }
-    this.movers = title ? [] : [{ x: p.x, z: p.z, moving }]
     this.jump = false
   }
-  private movers: (Point & { moving: boolean })[] = []
 
   private brother(s: LeavesState, name: Brother | null): Point | null { return s.brothers.find(b => b.name === name) ?? null }
-
-  /** Beside the wagon stand the flags of those who are safe. The others lie where they fell, until he picks them up. */
-  private placeFlags(s: LeavesState, field: boolean) {
-    BROTHERS.forEach((name, i) => {
-      const b = s.brothers.find(o => o.name === name), stands = this.planted[i]!, lies = this.fallen[i]!, at = plantedAt(name)
-      stands.visible = field && b?.at === 'saved'
-      lies.visible = field && b?.at === 'lost' && !s.flags.includes(name)
-      stands.position.set(at.x, heightAt(at.x, at.z), at.z)
-      stands.rotation.y = 0.5 + i * 0.12
-      if (b && lies.visible) { lies.position.set(b.x, heightAt(b.x, b.z) + 0.02, b.z); lies.rotation.y = b.heading }
-    })
-  }
 
   light(s: LeavesState, { mood, fog, sun, horizon, camera }: Atmosphere) {
     const { scene } = s
@@ -133,7 +126,8 @@ export class LeavesScenery implements Scenery<LeavesState> {
     this.mountain.light(mood, fog)
     this.river.light(mood, fog)
     this.wet.light(mood, fog)
-    this.rice.update(camera.position, this.movers)
+    this.rice.update(camera.position, this.people.movers)
+    this.banners.face(camera.position)
   }
 
   /** Close to a fire, the light on people comes from there. */

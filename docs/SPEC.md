@@ -876,7 +876,8 @@ src/view/
   fire.ts         Moved out of Chapter 3: flames, camp fires, and hundreds of fires far away
   far-mountain.ts Moved out of Chapter 3: a mountain that can be seen from everywhere
   drift.ts        New: smoke and mist that the wind carries
-  leaves/         Chapter 4: ground, plants, wagon, flags, golden leaves, camp, burning straw and boats
+  ranks.ts        New: Aba's men with their shields, as `battle.ts` moves them
+  leaves/         Chapter 4: ground, plants, wagon, flags, golden leaves, camp, burning straw, boats and people
 tools/browser/  New: the scripts that play and measure the game in a real browser
 ```
 
@@ -934,10 +935,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Afternoon, evening with fires, a red morning, and mist over the river. Chapters 1 to 3 look the same as before, although their fires, their grass and their mountain now share code with this one (2,216 states and 75 pictures compared, 0 different)
 
 **Step 4. People**
-- [ ] Aba at twenty, Pali, Girikandasiva, the five brothers, reapers, his men and the soldiers
-- [ ] No leg comes through a skirt in a wide stance. Chapter 3 has this fault too. On light cloth it looks like a wound
+- [x] Aba at twenty, Pali, Girikandasiva, the five brothers, reapers, his men and the soldiers
+- [x] No leg comes through a skirt in a wide stance. Chapter 3 had this fault too, and on light cloth it looked like a wound. Under a long cloth the leg now has the colour of the cloth
 - [ ] It is clear at a glance who belongs to whom, which band is about to run, which is out of breath, and whom Canda has chosen. The flags can be told apart by their pictures too, not only by colour
-- [ ] Nobody is ever shown being hurt
+- [x] Nobody is ever shown being hurt
 
 **Step 5. Story on screen (`ui/`, `text/`)**
 - [ ] Opening panels, the order button, the number of men, Canda's bar, the two answers, and all endings

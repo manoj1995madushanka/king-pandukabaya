@@ -7,6 +7,10 @@ import { type Blade, stand, type Stance } from './stances'
 import { clamp, lerp } from './util'
 
 export type Pose = Stance | 'stand' | 'walk' | 'run' | 'swim' | 'dive' | 'float' | 'wave' | 'play' | 'search' | 'limp' | 'low' | 'crouch' | 'sit' | 'flute' | 'point'
+  /** Sits, and eats from a leaf before him. With an `amount` of 0 he has stopped, and looks at the leaf. */
+  | 'eat'
+  /** Bends down, and cuts rice with a sickle. */
+  | 'reap'
 /** What his hands are busy with while he walks or stands. */
 export type Grip = 'staff' | 'pot' | null
 
@@ -34,6 +38,7 @@ export type BoneName = (typeof BONES)[number]
 
 const bodyPaint = paint({ vertexColors: true })
 const bodyInk = ink(0.011)
+const UP = new THREE.Vector3(0, 1, 0)
 let face: THREE.MeshBasicMaterial | undefined, stern: THREE.MeshBasicMaterial | undefined
 
 export class Person {
@@ -49,6 +54,9 @@ export class Person {
   /** Holds a weapon. It keeps its direction while the arm swings. */
   private readonly wrist = new THREE.Group()
   private readonly blade: Blade = { up: 0, across: 0 }
+  /** Holds a shield. It keeps its direction too. */
+  private readonly buckler = new THREE.Group()
+  private looks = 1.35
   /** He holds a spear and not a sword. */
   spear = false
   grip: Grip = null
@@ -91,7 +99,8 @@ export class Person {
       add(`arm${side}`, tube(thick * 1.25, thick, arm), skin)
       add(`fore${side}`, tube(thick, thick * 0.78, arm * 0.92), skin)
       add(`fore${side}`, new THREE.SphereGeometry(thick * 1.12, 7, 6).scale(0.8, 1.25, 1).translate(0, -arm * 1.02, 0), skin)
-      add(`thigh${side}`, tube(thick * 1.75, thick * 1.3, leg * 0.5), skin)
+      // Under a long cloth the leg has the colour of the cloth. Where it presses through in a wide stance, that is a fold and not a hole.
+      add(`thigh${side}`, child ? tube(thick * 1.75, thick * 1.3, leg * 0.5) : tube(thick * 1.75, thick * 1.46, leg * 0.51), child ? skin : look.cloth)
       add(`shin${side}`, tube(thick * 1.3, thick * 0.82, leg * 0.45), skin)
       add(`shin${side}`, new THREE.SphereGeometry(thick * 1.15, 7, 6).scale(0.85, 0.62, 1.9).translate(0, -leg * 0.47, thick * 0.9), skin)
       // Bangles, as in the old paintings.
@@ -172,6 +181,8 @@ export class Person {
     this.group.add(this.tilt)
     this.wrist.position.y = -arm * 1.02
     foreR.add(this.wrist)
+    this.buckler.position.y = -arm * 0.62
+    foreL.add(this.buckler)
   }
 
   /** Puts something in his hand, or on any other bone. */
@@ -180,15 +191,18 @@ export class Person {
   /** Puts a weapon in his right hand. It is modelled from 0 along z. */
   arm(weapon: THREE.Object3D) { this.wrist.add(weapon) }
 
+  /** Puts a shield on his left arm. It is modelled round 0, and looks along z. */
+  shield(thing: THREE.Object3D) { this.buckler.add(thing) }
+
   set wearsShawl(on: boolean) { if (this.shawl) this.shawl.visible = on }
 
   /** Moves the body. `speed` is in metres per second. `amount` is how far a blow or a bow has come, and how steeply he dives. */
   animate(pose: Pose, dt: number, speed = 0, amount = 0) {
     const b = this.bones, walking = pose === 'walk' || pose === 'run' || pose === 'limp' || pose === 'low'
-    const rate = walking ? (speed / this.h) * (pose === 'run' ? 2.9 : 3.5) : pose === 'swim' ? 3.4 + speed : pose === 'dive' ? 5.5 : pose === 'play' ? 5 : 1.7
+    const rate = walking ? (speed / this.h) * (pose === 'run' ? 2.9 : 3.5) : pose === 'swim' ? 3.4 + speed : pose === 'dive' ? 5.5 : pose === 'play' ? 5 : pose === 'panting' ? 7 : 1.7
     this.phase += dt * rate
     const s = Math.sin(this.phase), c = Math.cos(this.phase), blend = 1 - Math.exp(-dt * 12)
-    let quick = blend, up = this.spear ? Math.PI / 2 : pose === 'run' ? 0.75 : -0.62, across = 0
+    let quick = blend, up = this.spear ? Math.PI / 2 : pose === 'run' ? 0.75 : -0.62, across = 0, shield = 1.35
     const to = (name: BoneName, x: number, z = 0, y = 0, blend = quick) => {
       const r = b[name].rotation
       if (name === 'head') y += this.gaze * 0.65
@@ -229,7 +243,7 @@ export class Person {
         bob = -this.h * 0.165 + Math.abs(step) * 0.03
         break
       }
-      case 'sit': case 'flute': {
+      case 'sit': case 'flute': case 'eat': {
         to('thighL', -1.42, 0.85); to('thighR', -1.42, -0.85); to('shinL', 2.1, -0.5); to('shinR', 2.1, 0.5)
         if (pose === 'flute') {
           // The flute points to his right. His left hand is near the mouth.
@@ -237,11 +251,24 @@ export class Person {
           to('armL', -0.95, -0.42, 0.1); to('foreL', -1.75 + finger, -0.55)
           to('armR', -1.05, -0.5, 0.2); to('foreR', -1.5 - finger, -0.1)
           to('chest', 0.05 + 0.03 * s, 0.03 * c); to('head', 0.1 + 0.05 * s, 0.05 * c, -0.12)
+        } else if (pose === 'eat') {
+          const up = amount * clamp(Math.sin(this.phase * 0.9) * 1.6, 0, 1)
+          to('armL', -0.5, 0.2); to('foreL', -0.7, -0.3); to('armR', -0.62 - 0.5 * up, -0.12 - 0.1 * up); to('foreR', -0.5 - 1.55 * up, 0.25 + 0.15 * up)
+          to('chest', 0.26 - 0.08 * up); to('head', 0.42 - 0.25 * up)
         } else {
           to('armL', -0.55, 0.2); to('armR', -0.55, -0.2); to('foreL', -0.75, -0.3); to('foreR', -0.75, 0.3)
           to('chest', 0.1 + 0.015 * s); to('head', 0.05, 0, 0.2 * Math.sin(this.phase * 0.3))
         }
         bob = -this.h * 0.43
+        break
+      }
+      case 'reap': {
+        const cut = Math.sin(this.phase * 1.7)
+        lean = 0.55
+        to('thighL', -0.95, 0.12); to('thighR', -0.5, -0.1); to('shinL', 0.55); to('shinR', 0.35)
+        to('armL', -1.0, 0.2); to('foreL', -0.35); to('armR', -0.95, -0.25 + 0.4 * cut); to('foreR', -0.45, 0.2 * cut)
+        to('chest', 0.5, 0, 0.2 * cut); to('head', -0.35)
+        bob = -this.h * 0.05
         break
       }
       case 'point':
@@ -288,14 +315,14 @@ export class Person {
         break
       }
       default: {
-        const held = stand(pose, amount, this.spear), steps = clamp(speed / 1.6, 0, 1), step = s * 0.36 * steps, breath = 0.025 * Math.sin(this.phase)
+        const held = stand(pose, amount, this.spear), steps = clamp(speed / 1.6, 0, 1), step = s * 0.36 * steps, breath = (pose === 'panting' ? 0.09 : 0.025) * Math.sin(this.phase)
         quick = 1 - Math.exp(-dt * held.quick)
         // His feet stand apart, the left one in front.
         const bent = held.sinks * 9
         to('thighL', -0.34 - bent * 0.55 - step, 0.1); to('thighR', 0.22 - bent * 0.45 + step, -0.1)
         to('shinL', 0.2 + bent + Math.max(0, c) * 0.5 * steps); to('shinR', 0.24 + bent * 0.9 + Math.max(0, -c) * 0.5 * steps)
         for (const [name, [x, z, y]] of Object.entries(held.bones) as [BoneName, [number, number, number]][]) to(name, x + (name === 'chest' ? breath : 0), z, y)
-        up = held.blade.up; across = held.blade.across; lean = held.lean
+        up = held.blade.up; across = held.blade.across; lean = held.lean; shield = held.shield
         bob = -held.sinks * this.h - 0.012 * this.h
       }
     }
@@ -308,6 +335,12 @@ export class Person {
     b.hips.rotation.x = lerp(b.hips.rotation.x, lean, quick)
     this.blade.up = lerp(this.blade.up, up, quick); this.blade.across = lerp(this.blade.across, across, quick)
     this.wrist.rotation.set(-this.blade.up - b.hips.rotation.x - b.chest.rotation.x - b.armR.rotation.x - b.foreR.rotation.x, this.blade.across - b.chest.rotation.y * 0.8, 0)
+    if (this.buckler.children.length) {
+      // Undo what the arm does to it.
+      this.looks = lerp(this.looks, shield, quick)
+      const turn = this.buckler.quaternion.copy(b.hips.quaternion).multiply(b.chest.quaternion).multiply(b.armL.quaternion).multiply(b.foreL.quaternion).invert()
+      turn.multiply(new THREE.Quaternion().setFromAxisAngle(UP, this.looks))
+    }
     b.chest.position.y = this.rest.chest
     b.head.position.y = this.rest.head
     this.pitch = lerp(this.pitch, pitch, 1 - Math.exp(-dt * 6))

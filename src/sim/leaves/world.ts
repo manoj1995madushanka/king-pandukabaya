@@ -20,6 +20,8 @@ export const PALI: Point = { x: -57, z: 2.6 }
 export const OXEN: readonly Obstacle[] = [{ x: -49.6, z: 1.6, radius: 0.85 }, { x: -48.4, z: -1.2, radius: 0.85 }]
 /** Fallen leaves that are big enough. */
 export const LEAVES: readonly Point[] = [{ x: -66.5, z: -2.5 }, { x: -69, z: -9 }, { x: -63, z: -13.5 }, { x: -56.5, z: -11.5 }, { x: -58.5, z: -4.2 }]
+/** Canda waits there, and says nothing. */
+export const CANDA_WATCHES: Point = { x: -69, z: 5.6 }
 /** His men sit here, in four groups. */
 export const GROUPS: readonly Point[] = [{ x: -72, z: -2 }, { x: -66, z: 14 }, { x: -52, z: 14 }, { x: -46, z: -6 }]
 
@@ -45,6 +47,16 @@ export const CAMP_FIRES: readonly Point[] = [{ x: -58, z: 33 }, { x: -68, z: 37 
 /** Here Pali sits, and draws five flags in the sand before her. */
 export const PALI_DRAWS: Point = { x: -65, z: 24.5 }
 export const DRAWINGS: readonly Point[] = [0, 1, 2, 3, 4].map(i => ({ x: -69.4 + i * 2.2, z: 27.6 - 0.9 * Math.abs(i - 2) / 2 }))
+/** Three logs lie round each fire. The side towards the other fires stays open. */
+export const logsAt = (fire: number): readonly (Point & { turn: number })[] => {
+  const { x, z } = CAMP_FIRES[fire]!, open = [0, 2.2, -2.2][fire]!
+  return [-1.35, 0, 1.35].map(k => { const turn = open + Math.PI + k; return { x: x + Math.sin(turn) * 2.45, z: z + Math.cos(turn) * 2.45, turn } })
+}
+/** Where the men sit that evening, before the logs: 18 places, so that every fire has somebody. */
+export const seatInCamp = (i: number): Point & { heading: number } => {
+  const fire = i % 3, log = logsAt(fire)[Math.floor(i / 3) % 3]!, side = i < 9 ? -0.5 : 0.5, { x, z } = CAMP_FIRES[fire]!, near = 0.82
+  return { x: x + (log.x - x) * near + Math.cos(log.turn) * side, z: z + (log.z - z) * near - Math.sin(log.turn) * side, heading: log.turn + Math.PI }
+}
 export const CANDA_SITS: Point = { x: -54.2, z: 32 }
 /** Nobody sits here, but somebody has eaten here. */
 export const GOLDEN_LEAF: Point = { x: -55.4, z: 36.2 }
@@ -86,7 +98,7 @@ export const FATHER_COMES: Point = { x: 21, z: -43 }, FATHER: Point = { x: 21, z
 
 export const SHORE_START: Point = { x: 72, z: 2 }
 export const BOAT: Point = { x: 99.4, z: 5 }
-export const PALI_SHORE: Point = { x: 96, z: 3.2 }
+export const PALI_SHORE: Point = { x: 94.2, z: 3.2 }
 /** Here the water begins. */
 const SHORE = 101
 

@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import {
-  BOAT, CAMP_FIRES, CANDA_SITS, DRAWINGS, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, LEAVES, OXEN, PALI_DRAWS, STRAW, WAGON, WAGON_LATER, WATCH_HUT, WET_FIELDS,
+  BOAT, CAMP_FIRES, CANDA_SITS, DRAWINGS, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, LEAVES, logsAt, OXEN, PALI_DRAWS, STRAW, WAGON, WAGON_LATER, WATCH_HUT, WET_FIELDS,
 } from '../../sim/leaves/world'
 import { BROTHERS } from '../../sim/leaves/brothers'
 import { TURNS } from '../../sim/leaves/rules'
@@ -174,16 +174,10 @@ export function makeLeaf(gold: number, size: number): THREE.Group {
 
 // The camp -------------------------------------------------------------------------
 
-/** Where the logs lie. The side towards the two other fires stays open. */
-const logs = (fire: number) => {
-  const { x, z } = CAMP_FIRES[fire]!, open = fire === 0 ? 0 : fire === 1 ? 2.2 : -2.2
-  return [-1.35, 0, 1.35].map(k => { const a = open + Math.PI + k; return { x: x + Math.sin(a) * 2.45, z: z + Math.cos(a) * 2.45, turn: a } })
-}
-
 /** Three fires near, and many far away. Spears lean against each other, mats lie ready, and five flags are drawn in the sand. */
 export class Camp {
   readonly group = new THREE.Group()
-  private readonly fires = new CampFires(heightAt, CAMP_FIRES, logs)
+  private readonly fires = new CampFires(heightAt, CAMP_FIRES, logsAt)
   private readonly far: FarFires
   private readonly leaf = on(makeLeaf(1, 0.6), GOLDEN_LEAF, 0.7, 0.06)
 
@@ -237,7 +231,7 @@ export class BurningStraw {
 
 /** Smoke that the wind brings over Canda and the one whom he has reached. Nobody sees what happens in it. */
 export class Veil {
-  private readonly drift = new Drift(() => 0.5, { from: [{ x: 0, z: 0 }], each: 26, wind: { x: -3.2, z: 1 }, rise: 2.2, size: [2.2, 5.2], seconds: 5, thick: 0.95, spread: 2.1 })
+  private readonly drift = new Drift(() => 0.5, { from: [{ x: 0, z: 0 }], each: 46, wind: { x: -2.6, z: 0.8 }, rise: 2.4, size: [2, 4.6], seconds: 6, thick: 1, spread: 1.7 })
   readonly mesh = this.drift.mesh
   private shown = 0
   private readonly grey = new THREE.Color()
@@ -246,8 +240,8 @@ export class Veil {
   /** `where` is null when he has reached nobody. `time` is how long he has been there. */
   update(where: Point | null, time: number, mood: MoodColours, dt: number) {
     if (where) Object.assign(this.at, { x: where.x + 1, z: where.z - 0.3 })
-    this.shown += ((where ? 0.45 + 0.55 * smoothstep(0, 12, time) : 0) - this.shown) * (1 - Math.exp(-dt * (where ? 1.2 : 0.7)))
-    this.grey.copy(mood.low).lerp(mood.light, 0.4).multiplyScalar(0.9)
+    this.shown += ((where ? 0.5 + 0.5 * smoothstep(0, 7, time) : 0) - this.shown) * (1 - Math.exp(-dt * (where ? 1.2 : 0.7)))
+    this.grey.copy(mood.low).lerp(mood.light, 0.55).multiplyScalar(0.8)
     this.drift.update(this.shown, this.grey, this.at)
   }
 }
@@ -279,6 +273,7 @@ export class Boats {
   private readonly boats: THREE.Object3D[]
   private readonly mist = new Drift(heightAt, { from: Array.from({ length: 15 }, (_, i) => ({ x: 104 + (i % 3) * 13, z: -56 + i * 8 })), each: 5, wind: { x: -13, z: 4 }, rise: 1, size: [7, 15], seconds: 34, thick: 0.5, spread: 5 })
   private readonly white = new THREE.Color()
+  private trip = 0
 
   constructor() {
     const shape = boatShape()
@@ -291,8 +286,15 @@ export class Boats {
     this.group.add(...this.boats, this.mist.mesh)
   }
 
-  /** `misty` from 0 to 1. */
-  update(misty: number, mood: MoodColours) {
+  /** The first one. They get into it at the end. */
+  get his() { return this.boats[0]! }
+
+  /** `misty` from 0 to 1. `sails` is the time that has passed while the first boat is on its way into the mist. */
+  update(misty: number, mood: MoodColours, sails: number) {
+    const boat = this.his, turn = boat.rotation.y
+    this.trip = sails ? this.trip + sails : 0
+    const far = this.trip < 4 ? 0.1 * this.trip ** 2 : 1.6 + 0.8 * (this.trip - 4)
+    boat.position.set(BOAT.x + Math.sin(turn) * far, lerp(Math.max(-0.18, heightAt(BOAT.x, BOAT.z) - 0.06), -0.2 + 0.03 * Math.sin(clock.value * 1.1), smoothstep(0, 2, far)), BOAT.z + Math.cos(turn) * far)
     this.boats.forEach((boat, i) => { if (i > 2) { boat.position.y = -0.2 + 0.03 * Math.sin(clock.value * 1.1 + i); boat.rotation.z = 0.03 * Math.sin(clock.value * 0.9 + i * 2) } })
     this.mist.update(misty, this.white.copy(mood.low).lerp(mood.light, 0.5))
   }

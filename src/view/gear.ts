@@ -1,7 +1,7 @@
 /** What people carry. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { INK, inked, paint, pigment, tint } from './paint'
+import { canvasTexture, INK, ink, inked, paint, pigment, tint } from './paint'
 import { limb } from './plants'
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
@@ -9,13 +9,13 @@ const painted = () => paint({ vertexColors: true })
 
 export const staff = (long = 1.75) => tint(limb(v(0, 0, 0), v(0, long, 0), 0.026, 0.02, 0.03, 6, 6), 0xb48552, 0x7a5230)
 
-/** A spear with a red cloth, high enough to be seen over the tall grass. It stands on the ground beside whoever holds it. */
-export function makeSpear(): THREE.Group {
+/** A spear with a red cloth, or one in another colour, high enough to be seen over the tall grass. It stands on the ground beside whoever holds it. */
+export function makeSpear(colour = 0xd8402a): THREE.Group {
   const blade = new THREE.ConeGeometry(0.045, 0.3, 4).scale(1, 1, 0.4).translate(0, 2.72, 0)
   const flag = new THREE.PlaneGeometry(0.34, 0.24, 4, 2).translate(0.18, 2.42, 0), p = flag.attributes.position!
   for (let i = 0; i < p.count; i++) p.setZ(i, 0.045 * Math.sin(p.getX(i) * 17))
   const spear = inked(mergeGeometries([staff(2.6), tint(blade, 0xe6e0cf, 0x8f8a7c)]), painted(), 0.01)
-  spear.add(new THREE.Mesh(tint(flag, 0xd8402a, 0xa8261a), paint({ vertexColors: true, side: THREE.DoubleSide })))
+  spear.add(new THREE.Mesh(tint(flag, colour, colour === 0xd8402a ? 0xa8261a : new THREE.Color(colour).multiplyScalar(0.72).getHex()), paint({ vertexColors: true, side: THREE.DoubleSide })))
   return spear
 }
 export const makeStaff = () => inked(staff(), painted(), 0.01)
@@ -70,6 +70,17 @@ export function inFist(pole: THREE.Object3D, height: number): THREE.Object3D {
   pole.position.z = -height * 0.56
   holder.add(pole)
   return holder
+}
+
+const emblems = new Map<string, THREE.CanvasTexture>()
+/** A round shield of wood and hide. It looks along z. `emblem` paints something on its face, which is 256 wide. */
+export function makeShield(name: string, emblem: (g: CanvasRenderingContext2D) => void): THREE.Group {
+  if (!emblems.has(name)) emblems.set(name, canvasTexture(256, 256, emblem))
+  const group = new THREE.Group(), round = new THREE.SphereGeometry(0.62, 22, 5, 0, Math.PI * 2, 0, 0.78).rotateX(Math.PI / 2).translate(0, 0, -0.36), p = round.attributes.position!, uv = round.attributes.uv!
+  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 0.88, 0.5 + p.getY(i) / 0.88)
+  group.add(new THREE.Mesh(round, paint({ map: emblems.get(name)!, side: THREE.DoubleSide })), new THREE.Mesh(round, ink(0.014)))
+  group.add(new THREE.Mesh(tint(new THREE.TorusGeometry(0.436, 0.022, 6, 26).translate(0, 0, 0.08), 0x8a5a2c, 0x5b3a22), painted()))
+  return group
 }
 
 /** An arrow along z, with its point at 0. */
