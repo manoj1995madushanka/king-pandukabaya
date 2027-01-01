@@ -28,6 +28,8 @@ export type Mode =
   | 'back'
   /** A friend of Aba keeps him busy. */
   | 'busy'
+  /** Goes with his band. `battle.ts` moves him, and he does not fight Aba by himself. */
+  | 'led'
   /** Has given up, and runs. */
   | 'flee'
   | 'gone'
@@ -142,7 +144,9 @@ const ON_HIS_FEET: readonly Mode[] = ['ready', 'lift', 'open', 'stopped', 'back'
 /** He has noticed Aba, and nobody else keeps him busy. */
 export const isFighting = (m: Fighter) => ON_HIS_FEET.includes(m.mode)
 /** Whether there is anybody left to guard against. */
-export const isOn = (fight: Fight) => fight.men.some(m => isFighting(m) || m.mode === 'busy')
+export const isOn = (fight: Fight) => fight.men.some(isUp)
+/** He has noticed Aba, and has not had enough yet. */
+export const isUp = (m: Fighter) => isFighting(m) || m.mode === 'busy' || m.mode === 'led'
 
 /** The calm men of a band notice him, all together. Returns whether there were any. */
 export function rouse(fight: Fight, band: string): boolean {
@@ -154,7 +158,7 @@ export function rouse(fight: Fight, band: string): boolean {
 
 /** Everybody in a band gives up at once. */
 export function scatter(fight: Fight, band: string) {
-  for (const m of fight.men) if (m.band === band && (isFighting(m) || m.mode === 'calm' || m.mode === 'busy')) enter(m, 'flee')
+  for (const m of fight.men) if (m.band === band && (isUp(m) || m.mode === 'calm')) enter(m, 'flee')
 }
 
 /** He stands firmly again, and holds nothing back. */
@@ -275,13 +279,13 @@ function land(t: Turn, m: Fighter | null) {
   if (!m || distance(aba.x, aba.z, m.x, m.z) > REACH + 0.35) return
   if (m.mode === 'calm') {
     // Nobody stands and fights when he is surprised like this. Only the captain does.
-    scare(t, m, m.yields ? 1 : m.courage)
+    scare(f, m, m.yields ? 1 : m.courage, t.happen)
     rouse(f, m.band)
     if (isFighting(m)) enter(m, 'back', BACK)
   } else if (isOpen(m) || m.mode === 'busy') {
-    scare(t, m, 1)
+    scare(f, m, 1, t.happen)
     if (isFighting(m)) enter(m, 'back', BACK)
-  } else if (isFighting(m)) {
+  } else if (isFighting(m) || m.mode === 'led') {
     t.happen('aside')
     if (m.mode === 'ready' && !f.men.some(o => o.mode === 'lift')) enter(m, 'lift', ANSWER * f.pace)
   }
@@ -300,9 +304,11 @@ export function aimedAt(f: Fight, aba: Player, world: World): Pick<Arrow, 'to' |
     take()
   }
   f.pots.forEach((p, i) => { if (!p.broken) consider(p, () => { pot = i }) })
-  f.men.forEach((m, i) => { if (m.mode === 'calm' || isFighting(m)) consider(m, () => { man = i }) })
+  f.men.forEach((m, i) => { if (isTarget(m)) consider(m, () => { man = i }) })
   return { to: to ?? { x: aba.x + Math.sin(aim) * 24, z: aba.z + Math.cos(aim) * 24 }, man, pot }
 }
+
+const isTarget = (m: Fighter) => m.mode === 'calm' || m.mode === 'led' || isFighting(m)
 
 function shoot(t: Turn) {
   const { fight: f, aba, world } = t, aimed = aimedAt(f, aba, world), { to } = aimed
@@ -325,27 +331,27 @@ function stepArrows(t: Turn) {
     if (!flew || a.time < a.long) continue
     const pot = a.pot === null ? null : f.pots[a.pot]!, m = a.man === null ? null : f.men[a.man]!
     if (pot) { pot.broken = true; t.happen('pot') } else t.happen('thud')
-    if (!m || !(m.mode === 'calm' || isFighting(m))) continue
+    if (!m || !isTarget(m)) continue
     rouse(f, m.band)
     if (m.surprised) continue
     m.surprised = true
-    scare(t, m, 1)
-    if (isFighting(m)) enter(m, 'stopped', STOPPED)
+    scare(f, m, 1, t.happen)
+    if (isUp(m)) enter(m, 'stopped', STOPPED)
   }
   f.arrows = f.arrows.filter(a => a.time < a.long + ARROW_LIES)
 }
 
 // Men -------------------------------------------------------------------------
 
-function enter(m: Fighter, mode: Mode, long = 0) { m.mode = mode; m.time = 0; m.long = long }
+export function enter(m: Fighter, mode: Mode, long = 0) { m.mode = mode; m.time = 0; m.long = long }
 
 /** Takes courage from a man. Without any, he gives up, and others may follow him. */
-function scare(t: Turn, m: Fighter, courage: number) {
+export function scare(fight: Fight, m: Fighter, courage: number, happen: (moment: 'struck' | 'flee' | 'yield') => void) {
   m.courage = Math.max(0, m.courage - courage)
-  if (m.courage) { t.happen('struck'); return }
+  if (m.courage) { happen('struck'); return }
   enter(m, m.yields ? 'yield' : 'flee')
-  t.happen(m.yields ? 'yield' : 'flee')
-  const band = t.fight.men.filter(o => o.band === m.band), left = band.filter(o => isFighting(o) || o.mode === 'calm' || o.mode === 'busy')
+  happen(m.yields ? 'yield' : 'flee')
+  const band = fight.men.filter(o => o.band === m.band), left = band.filter(o => isUp(o) || o.mode === 'calm')
   if (m.leader || (band.length >= 3 && left.length === 1 && !left[0]!.leader)) for (const o of left) enter(o, 'flee')
 }
 
@@ -358,7 +364,7 @@ function stepMen(t: Turn, underWater: boolean) {
   let lost = false
   f.men.forEach((m, i) => {
     m.time += dt
-    if (m.mode === 'calm' || m.mode === 'gone' || m.mode === 'busy') return
+    if (m.mode === 'calm' || m.mode === 'gone' || m.mode === 'busy' || m.mode === 'led') return
     const from = { x: m.x, z: m.z }
     if (m.mode === 'flee') { flee(t, m); return }
     const d = far(m), at = towards(m, aba)
@@ -413,7 +419,7 @@ function blow(t: Turn, m: Fighter) {
   if (distance(m.x, m.z, aba.x, aba.z) > MENS_REACH[m.weapon] + 0.2 || aba.place !== 'land') { enter(m, 'open', OPEN_AFTER_BLOW); return }
   if (f.stance === 'guard' && angleBetween(aba.heading, towards(aba, m)) < GUARD_ARC) {
     enter(m, 'open', OPEN_AFTER_GUARD)
-    if (f.time <= CLEAN) { t.happen('clean'); scare(t, m, 2) } else t.happen('guard')
+    if (f.time <= CLEAN) { t.happen('clean'); scare(f, m, 2, t.happen) } else t.happen('guard')
     return
   }
   enter(m, 'back', BACK)
@@ -431,13 +437,21 @@ function blow(t: Turn, m: Fighter) {
 function flee(t: Turn, m: Fighter) {
   const { aba, world, dt } = t
   if (m.time <= dt) m.heading = towards(aba, m)
-  const ahead = world.heightAt(m.x + Math.sin(m.heading) * 2.5, m.z + Math.cos(m.heading) * 2.5)
-  if (ahead < -0.3) m.heading += 4 * dt
-  m.x += Math.sin(m.heading) * 5.6 * dt
-  m.z += Math.cos(m.heading) * 5.6 * dt
-  pushOut(m, 0.3, world.obstacles)
-  m.moving = true
-  if (m.time > 7) { m.mode = 'gone'; m.moving = false }
+  runAway(m, world, dt)
+  if (m.time > RUNS_FOR) { m.mode = 'gone'; m.moving = false }
+}
+
+/** After this long, whoever runs away is out of sight. */
+export const RUNS_FOR = 7
+
+/** Runs on in the same direction, and round water. */
+export function runAway(w: Walker, world: World, dt: number) {
+  const ahead = world.heightAt(w.x + Math.sin(w.heading) * 2.5, w.z + Math.cos(w.heading) * 2.5)
+  if (ahead < -0.3) w.heading += 4 * dt
+  w.x += Math.sin(w.heading) * 5.6 * dt
+  w.z += Math.cos(w.heading) * 5.6 * dt
+  pushOut(w, 0.3, world.obstacles)
+  w.moving = true
 }
 
 // Friends ---------------------------------------------------------------------
@@ -465,13 +479,13 @@ function stepFriends(t: Turn) {
     m.moving = false
     m.heading = turnTowards(m.heading, towards(m, friend), 6 * dt)
     friend.time += dt
-    if (friend.time > FRIEND_NEEDS) scare(t, m, m.courage)
+    if (friend.time > FRIEND_NEEDS) scare(f, m, m.courage, t.happen)
   }
 }
 
 // Small things ----------------------------------------------------------------
 
-const towards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z)
+export const towards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z)
 
 /** Moves somebody, but not into deep water and not through things. */
 function push({ world }: Turn, p: Point, heading: number, metres: number) {
@@ -483,7 +497,7 @@ function push({ world }: Turn, p: Point, heading: number, metres: number) {
 }
 
 /** Keeps two people from standing in the same place. Only the first one moves. */
-function spread(p: Point, other: Point, room: number) {
+export function spread(p: Point, other: Point, room: number) {
   const d = distance(p.x, p.z, other.x, other.z), away = clamp(room - d, 0, 0.08)
   if (!away) return
   const heading = d > 0.001 ? towards(other, p) : 0

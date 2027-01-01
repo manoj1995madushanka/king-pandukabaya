@@ -9,7 +9,7 @@ import { pondPages } from '../../src/ui/pond'
 import { teacherPages } from '../../src/ui/teacher'
 
 /** Aba's answers stand on the buttons. The player reads them, so nobody says them. */
-const ON_BUTTONS: readonly LineId[] = ['aba.feet', 'aba.uneasy', 'aba.tracks', 'aba.everything']
+const ON_BUTTONS: readonly LineId[] = ['aba.feet', 'aba.uneasy', 'aba.tracks', 'aba.everything', 'aba.vow', 'aba.try']
 
 const both = [true, false]
 /** Everybody or nobody, and every group between. */

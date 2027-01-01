@@ -1,8 +1,8 @@
 /** What Chapter 3 sounds like. */
 import { FOOTING } from '../sim/fight'
 import { distance } from '../sim/math'
-import { isUnderWater } from '../sim/player'
-import { GROWN, TUNE_SECONDS, type TeacherChapter, type TeacherMoment, type TeacherScene, type TeacherState } from '../sim/teacher/rules'
+import { GROWN, isUnderWater } from '../sim/player'
+import { TUNE_SECONDS, type TeacherChapter, type TeacherMoment, type TeacherScene, type TeacherState } from '../sim/teacher/rules'
 import { FIELDS, FIRES, heightAt, inTallGrass, MOUTH } from '../sim/teacher/world'
 import type { Point } from '../sim/world'
 import type { Air, ChapterSound } from './chapter-sound'

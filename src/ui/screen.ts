@@ -44,6 +44,12 @@ const icons: Record<Marker['kind'], string> = {
   deer: icon('<path d="M8 21l1-8q-3-2-2-5l5 1 5-1q1 3-2 5l1 8z"/><path d="M9 8L6 3M15 8l3-5M7.500 5.500L4 6M16.500 5.500L20 6"/>'),
   sena: icon('<circle cx="12" cy="7" r="4"/><path d="M5 21q1-9 7-9t7 9z"/>'),
   flute: icon('<path d="M4 17L19 4l2 2L6 19z"/>'),
+  wagon: icon('<path d="M2 7h17v6H2z"/><path d="M19 11l4 2"/><circle cx="7" cy="17" r="4"/><circle cx="16" cy="17" r="4"/>'),
+  leaf: icon('<path d="M12 2q8 6 7 12-1 5-6 6v2h-2v-2q-5-1-6-6Q4 8 12 2z"/>'),
+  bowl: icon('<path d="M3 11h18q-1 8-6 9H9q-5-1-6-9z"/><path d="M7 8q5-6 10 0z"/>'),
+  flag: icon('<path d="M5 2h2v20H5z"/><path d="M8 3h13l-4 5 4 5H8z"/>'),
+  canda: icon('<path d="M12 1l2.500 3v10h-5V4z"/><path d="M6 14h12v2.500H6zM10.500 16.500h3V23h-3z"/>'),
+  boat: icon('<path d="M1 14h22q-3 6-8 6H8q-5 0-7-6z"/><path d="M11 3h2v11h-2z"/>'),
 }
 
 export class Screen {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lines, speakers } from '../src/text/lines'
+import { chapterLines, lines, speakers } from '../src/text/lines'
 import { fourYears, listed, prologue, type Text, ui, yearsBetween } from '../src/text/ui'
 
 const named = (name: string, texts: Text[]) => Object.fromEntries(texts.map((text, i) => [`${name} ${i + 1}`, text]))
@@ -16,6 +16,10 @@ describe('every text', () => {
     expect(first).toMatch(SINHALA)
     expect(second).toMatch(/[A-Za-z]/)
     expect(second).not.toMatch(SINHALA)
+  })
+
+  it('of a chapter never takes the place of a line in another chapter', () => {
+    expect(Object.values(chapterLines).reduce((sum, all) => sum + all.length, 0)).toBe(Object.keys(lines).length)
   })
 
   it('puts names in a row without borrowing words from the other language', () => {

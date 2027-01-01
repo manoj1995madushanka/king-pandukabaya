@@ -26,6 +26,8 @@ export interface World {
   readonly hollow: Hollow | null
   /** Whether this point is among grass as high as a man. */
   inTallGrass(x: number, z: number): boolean
+  /** Whether this point is deep mud, where nobody can run. Without it, there is none. */
+  isMud?(x: number, z: number): boolean
   /** The camera must not look out from inside these. */
   readonly blocksView: readonly Obstacle[]
 }

@@ -1,8 +1,8 @@
 /** From Pandula's yard to Mount Kasa: everything in Chapter 3. */
 import * as THREE from 'three'
 import { DRAW, isOn } from '../../sim/fight'
-import { isUnderWater } from '../../sim/player'
-import { dayOf, GROWN, type TeacherMoment, type TeacherScene, type TeacherState, trackToRead } from '../../sim/teacher/rules'
+import { GROWN, isUnderWater } from '../../sim/player'
+import { dayOf, type TeacherMoment, type TeacherScene, type TeacherState, trackToRead } from '../../sim/teacher/rules'
 import { CHUTI, FIRES, heightAt, inTallGrass, TALL_GRASS, teacherWorld, TRACKS } from '../../sim/teacher/world'
 import type { GameEvent } from '../../sim/chapter'
 import type { Point } from '../../sim/world'

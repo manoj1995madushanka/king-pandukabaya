@@ -1,10 +1,11 @@
 /** Chapter 3: The Teacher. All of its rules, with no graphics. */
 import type { LineId } from '../../text/lines'
 import { BaseChapter, type ChapterState, emptyHud, type Hud, isPlayable, type Marker, type Save, type SharedScene } from '../chapter'
-import { aimedAt, DRAW, type Fight, type FightMoment, FOOTING, isFighting, isOn, NEAR, newFight, rouse, scatter, steady, stepFight } from '../fight'
+import { type Fight, type FightMoment, FOOTING, isFighting, isOn, newFight, rouse, scatter, steady, stepFight } from '../fight'
+import { fightHud } from '../fight-hud'
 import type { HerdsmenResult } from '../herdsmen/rules'
 import { approach, clamp, distance } from '../math'
-import { type Body, type Input, isUnderWater, noInput } from '../player'
+import { GROWN, type Input, isUnderWater, noInput } from '../player'
 import { readPondResult } from '../pond/rules'
 import type { FriendName } from '../pond/world'
 import { follow, leaveTrail, type Trail, walk, type Walker } from '../walker'
@@ -16,12 +17,6 @@ import {
 } from './world'
 
 export type TeacherScene = SharedScene | 'name' | 'sword' | 'bow' | 'road' | 'mountain' | 'fires'
-
-/** Aba at sixteen. */
-export const GROWN: Body = {
-  radius: 0.3, low: 1.8, walk: 3, run: 6, wade: 2.1, swim: 2.5, swimFast: 3.3, dive: 3,
-  breathSeconds: 22, refillSeconds: 3, swimDepth: 1.15, floatY: -1.22, headUnderY: -1.62,
-}
 
 /** How long the afternoon is, in seconds. */
 export const DAY = 170, SHORTER_DAY = 150
@@ -95,6 +90,15 @@ export function readPast(pond: string | null, herdsmen: string | null): Past {
   return { saved, sena: 'home', told: 'feet' }
 }
 
+/** Reads which villages he helped. Nothing stored, or damaged data, gives a fixed result. */
+export function readTeacherResult(json: string | null): TeacherResult {
+  try {
+    const { helped } = JSON.parse(json ?? '') as TeacherResult
+    if (Array.isArray(helped)) return { helped: VILLAGES.filter(v => helped.includes(v)) }
+  } catch { /* use the fixed result */ }
+  return { helped: ['tank', 'rice'] }
+}
+
 /** Whether the hunters are closer: he told Sena the truth, and the men noticed. */
 export const isTold = ({ past }: Pick<TeacherState, 'past'>) => past.told !== 'feet'
 export const dayOf = (s: Pick<TeacherState, 'past'>) => (isTold(s) ? SHORTER_DAY : DAY)
@@ -102,7 +106,7 @@ export const dayOf = (s: Pick<TeacherState, 'past'>) => (isTold(s) ? SHORTER_DAY
 export const friendAtFire = ({ past: { saved } }: Pick<TeacherState, 'past'>): FriendName | null => (saved.includes('nanda') ? 'nanda' : saved[0] ?? null)
 export const trackToRead = (s: TeacherState): Point | null => (s.scene === 'road' && s.chuti.with === 'lost' ? TRACKS[s.read] ?? null : null)
 
-const HELPERS: Record<Village, 'uttara' | 'gutta' | 'bharana'> = { tank: 'uttara', forest: 'gutta', rice: 'bharana' }
+export const HELPERS: Record<Village, 'uttara' | 'gutta' | 'bharana'> = { tank: 'uttara', forest: 'gutta', rice: 'bharana' }
 
 export class TeacherChapter extends BaseChapter<TeacherState, TeacherMoment> {
   readonly id = 'teacher'
@@ -146,27 +150,18 @@ export class TeacherChapter extends BaseChapter<TeacherState, TeacherMoment> {
 
   get hud(): Hud {
     const s = this.state, p = s.player, { goal = null, count = null, hint = null } = this.goal, { fight } = s, on = isOn(fight), wet = p.place !== 'land'
-    const armed = fight.sword || fight.bow, long = dayOf(s)
-    const close = fight.men.some(m => (isFighting(m) || m.mode === 'calm') && distance(m.x, m.z, p.x, p.z) < NEAR)
+    const long = dayOf(s), shown = fightHud(fight, p, teacherWorld)
     return {
-      ...emptyHud, goal, count, hint, prompt: this.prompt,
-      act: armed && !wet && !s.caught ? (fight.stance !== 'draw' && fight.sword && (close || !fight.bow) ? 'strikeLabel' : 'bowLabel') : null,
+      ...emptyHud, ...shown, goal, count, hint, prompt: this.prompt, act: s.caught ? null : shown.act,
       down: wet ? 'diveLabel' : on && fight.sword ? 'guardLabel' : s.scene === 'road' ? 'lowLabel' : null,
       breath: wet && (p.breath < 0.995 || isUnderWater(p, GROWN)) ? p.breath : null,
       clock: s.scene === 'road' ? { text: 'sunset', left: s.day / long, low: s.day < 45 } : null,
-      footing: on || fight.footing < FOOTING ? fight.footing / FOOTING : null,
-      bow: fight.stance === 'draw' ? this.aim : null,
       noticed: s.seen > 0.02 && !s.caught ? { text: this.noticedBy, level: s.seen } : null,
       danger: s.scene === 'sword' ? 0 : Math.max(s.seen * 0.7, on ? 0.12 + 0.6 * (1 - fight.footing / FOOTING) : 0),
       caught: 'knockedDown',
       // The signs over the pots must not hide them while he aims.
       markers: s.caught || (s.scene === 'bow' && fight.stance === 'draw') ? [] : this.markers,
     }
-  }
-
-  private get aim(): Hud['bow'] {
-    const { fight, player } = this.state, { to: { x, z }, man, pot } = aimedAt(fight, player, teacherWorld)
-    return { drawn: Math.min(1, fight.time / DRAW), at: { x, y: heightAt(x, z) + (pot === null ? 1.1 : 1.35), z }, meets: man !== null || pot !== null }
   }
 
   private get goal(): Partial<Pick<Hud, 'goal' | 'count' | 'hint'>> {

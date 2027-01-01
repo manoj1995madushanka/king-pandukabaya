@@ -746,7 +746,7 @@ All five are grown men. Pali is nineteen, the youngest of the six.
 
 ### Rules
 
-The numbers are first numbers. Step 2 sets them with simulated players in the real place, as in Chapter 3.
+The numbers were set in Step 2 with simulated players in the real place. What they showed stands below.
 
 **A battle is the sword lesson again, with many men.** The player already knows its rhythm: guard, then answer.
 
@@ -755,9 +755,9 @@ The numbers are first numbers. Step 2 sets them with simulated players in the re
 | He lifts his weapon, with a mark over his head | The band gathers, shouts and lifts its flag, for 2.5 s. Then it runs at them |
 | Guard stops the blow | Men who **stay** hold the line, and the run breaks on it. None of them loses courage |
 | Then he is open for 1.1 s | Then the band is out of breath for 6 s |
-| A strike on an open man takes his courage | Men who **follow** Aba into a band that is out of breath make it run |
-| A man who is ready turns the strike aside | Men who follow him into a band that is ready lose courage themselves |
-| A guard stops only what comes from the front | So does the line. From the side, or while they walk, his men do not hold |
+| A strike on an open man takes his courage | Men who **follow** Aba into a band that is out of breath throw it back, and each man of it loses 1 courage. So a band has to be held and thrown back twice |
+| A man who is ready turns the strike aside | Men who follow him into a band that is ready lose courage themselves: one of them for each man of the band |
+| A guard stops only what comes from the front | So does the line. From the side, or while they walk, his men do not hold. Then the run goes through them, and up to two thirds of them lose 1 courage |
 
 **His men.** Six, and two more for every village that he helped in Chapter 3, so 6 to 12. Uttara, Gutta and Bharana are among these, and they never run away. For the battle against the brothers he always has at least six: Canda sends new ones. The new ones did not eat from the golden leaves, and do not count in the result.
 
@@ -772,44 +772,47 @@ The numbers are first numbers. Step 2 sets them with simulated players in the re
 
 **Wet fields.** Nobody runs in them. A line that stands on a bank between two wet fields has no side that can be attacked.
 
-**Man against man.** When nobody has an advantage, two men keep each other busy. After 12 s one of them loses 1 courage: the one with fewer friends close by.
+**Many men are stronger than few.** When he leads more than six men into a band that is out of breath, some of its men run at once and do not wait for the second time: two of them for every three men more than six. This is why it helps to have been in the villages.
+
+**Man against man.** When nobody has an advantage, two men keep each other busy. After 12 s one of them loses 1 courage: the one with fewer friends close by. "Stay here" ends this too: the band sees a line growing, and steps back from it.
 
 **Aba himself** fights exactly as in Chapter 3, with sword, guard and bow. Anybody who is not kept busy can attack him. Nobody takes a leader or a brother off his hands.
 
-**The father's soldiers.** Three bands of a leader and 3 men. Canda explains the orders, and then goes to guard the camp. The first band waits until the player has given the order to stay, but not longer than 40 s. It comes again until he has led his men into it once. The other two come together. If they are still there after 90 s, Canda comes back with more men, and the soldiers run.
+**The father's soldiers.** Three bands of a leader and 3 men. Canda explains the orders, and then goes to guard the camp. The first band waits until the player has given the order to stay, but not longer than 40 s. It comes again until he has led his men into it once, but the lesson never takes longer than about two minutes. The other two come together. If they are still there after 90 s, Canda comes back with more men, and the soldiers run.
 
-**The brothers.** Each comes with 3 men. Three brothers are there at the start, the fourth comes after 35 s and the fifth after 70 s. There are never more than three bands on the field, so the next one waits until there is room. Their order is a different one in every game.
+**The brothers.** Each comes with 4 men, and keeps his own piece of the field: he goes no further than 12 m from it. Three brothers are there at the start. The fourth comes after 20 s and the fifth after 40 s, but there are never more than three bands on the field, so the next one waits until there is room. Their order is a different one in every game.
 
-**How a brother gives up.** When none of his own men is free any more, Aba comes closer than 5 m and presses Act: "I am your cousin. Put down your sword." Or Aba takes his courage in a fight, as with a leader. Then he walks to Pali's wagon, and his flag is planted beside it. So the player always sees how many are safe.
+**How a brother gives up.** When all of his own men have run, he stands there alone and does not run. Aba comes closer than 5 m and presses Act: "I am your cousin. Put down your sword." Aba can also beat him in a fight, but a brother has 8 courage, so this takes far too long to save many. Then he walks to Pali's wagon, and his flag is planted beside it. So the player always sees how many are safe.
 
-**Canda.** He always goes to the brother who is furthest from Aba, because he wants to help. A sign over that flag shows whom he has chosen, and a bar shows how long it will take him: 25 s, from the moment he gets there. Aba can still save that brother until the last second. Then Canda rests for 4 s and chooses the next one.
+**Canda.** He always goes to the brother who is furthest from Aba, because he wants to help. A sign over that flag shows whom he has chosen, and a bar shows how long it will take him: 20 s, from the moment he gets there. He fights only the brother himself. The brother's men fight on without him. Aba can still save that brother until the last second. Then Canda rests for 4 s and chooses the next one.
 
 **How a loss is told.** Straw is burning round the field. When Canda reaches a brother, the smoke drifts over both. Iron rings on iron, and then it stops. The flag falls out of the smoke, and Canda comes out alone. Nobody is shown being hurt, and nobody lies on the ground.
 
 **Knocked down.** His men carry him back to the edge of the field. That takes 15 s, and the battle goes on meanwhile. Two of his men lose 1 courage.
 
+**Talking.** Outside the battles people speak one after the other, and nothing goes on before they have finished: no prompt, no next flag, no next scene. The times are in `leaves/talk.ts`, and a test compares them with the recordings. In a battle nobody waits for a sentence.
+
 **If the player does nothing,** Canda ends the battle alone, and no brother lives. So nobody is ever stuck. There is no scene that starts again. Checkpoints: the start of each scene from 2 to 8.
 
-### What the rough model showed
+### What the simulated players showed
 
-Made on 2027-01-01, before any code of the game: every band is one point with a number of men. It answers only two questions: do the orders matter, and is the race against Canda fair? The model for Chapter 3 was wrong in some places, so Step 2 measures all of this again.
+Measured on 2027-01-01 in the real place with the real rules, 24 battles against the brothers for each number. The players see late, miss things, and turn round before they give an order, as people do. Brothers saved on average, and how many of his men are still there in the middle case:
 
-Brothers saved on average, and how many of his men are still there in the middle case:
+| Player | With 6 men | With 8 | With 10 | With 12 |
+|---|---|---|---|---|
+| Does nothing | 0 | 0 | 0 | 0 |
+| Never gives an order | 2.4, no men left | 2.2, 2 | 2.3, 4 | 2.3, 6 |
+| Only runs after Canda, no orders | 1.9, none | 2.3, 1 | 2.3, 2 | 2.4, 3 |
+| Beginner | 2.6, 3 | 2.7, 6 | 3.6, 10 | 3.7, 12 |
+| Careful | 3.3, 6 | 3.4, 8 | 3.8, 10 | 4.0, 12 |
+| Near-perfect | 3.1, 6 | 3.7, 8 | 4.8, 10 | 4.8, 12 |
 
-| Player | With 6 men | With 8 | With 12 |
-|---|---|---|---|
-| Does nothing | 0 | 0 | 0 |
-| Never gives an order | 2.3, no men left | 2.3, none | 2.2, none |
-| Only runs after Canda, no orders | 3.5, none | 3.5, none | 3.5, none |
-| Beginner | 2.8, none | 3.1, none | 3.4, 4 |
-| Careful | 3.8, 5 | 3.9, 7 | 4.1, 11 |
-| Near-perfect | 4.0, 6 | 4.1, 8 | 4.2, 12 |
+- This is what we aimed for: a beginner saves 2 or 3 and keeps half of his men or more, a careful player saves about 4, and a very good one often saves all five when he has helped two villages. With six men nearly nobody can do it: 1 battle in 72.
+- Giving no orders, or only running after Canda, is a bad idea now. In the rough model it was better than what a beginner does.
+- A battle lasts 65 to 115 s. The whole chapter took the near-perfect player about four and a half minutes, without the panels and without reading anything. People will need much longer.
+- Against the father's soldiers a beginner keeps 3 of 6 men, 7 of 8, and 11 of 12. A careful player keeps nearly all of them. Somebody who never gives an order loses nearly everybody when he has six men, but he gets through.
 
-- When the brothers come one by one with long gaps, everybody saves nearly all of them. How closely they follow each other matters more than how long Canda needs.
-- All five can be saved, but not by speed alone: the near-perfect one manages it in 1 of 5 battles with twelve men, and almost never with six.
-- Two things must be better in the real battle. A beginner with few men must not lose every one of them. And running after Canda without men must be a worse idea than leading them.
-
-**What we aim for:** a beginner saves 2 or 3 and keeps half of his men, a careful player saves 4, and a very good one sometimes saves all five.
+**What had to change after the rough model.** In its place every band was one point, and that hid three things. Bands that go wherever they like all come together in the middle, so every brother now keeps his own ground. Men who were only kept busy counted as beaten, so a brother gave up far too early. A band that runs after the first time made the line useless after one good moment, so it has to be thrown back twice. Since this takes longer, the last two brothers come earlier, and Canda needs 20 s.
 
 ### Controls
 
@@ -828,11 +831,11 @@ About 200 m long and 110 m wide. In metres, x to the east and z to the south. Th
 | What | Where |
 |---|---|
 | Road, where he comes from | From (-95, 12) to the banyan tree |
-| Banyan tree and wagon | Round (-58, 0). The camp of scene 5 is south of it. In scenes 6 and 7 the wagon stands at the west edge of the red field, round (2, 4) |
+| Banyan tree and wagon | Round (-58, 0). The camp of scene 5 is south of it. In scenes 6 and 7 the wagon stands at the west edge of the red field, at (7.5, 8), with the flags of those who are safe north of it |
 | Harvested fields of scene 4 | Round (-15, 4), with banks between wet fields |
 | The red field of scene 6 | Round (48, 0), 90 by 75 m: red earth, stubble, and burning straw at its edges |
-| Where the brothers come from | North-east, east and south-east of it |
-| The river, with boats | At x = 105 |
+| Where the brothers come from | All round the red field, at least 25 m from each other: north-east, east, south-east, north-west and south-west |
+| The river, with boats | At x = 101 |
 | Ginkanda | The hill behind it all, in the north |
 
 It is a different land from Chapter 3: wide, open and golden, with hardly any trees. He cannot hide here any more.
@@ -867,6 +870,7 @@ What Pali says at the river:
 ```
 src/sim/
   battle.ts     New: bands, orders, the line, the run, who keeps whom busy. Chapter 6 will use it
+  fight-hud.ts  New: what the screen shows in a fight. Chapter 3 and Chapter 4 use it
   leaves/       Chapter 4: its rules, its place, the meal, the brothers and Canda
 tools/browser/  New: the scripts that play and measure the game in a real browser
 ```
@@ -888,7 +892,7 @@ The chapter decides which bands come, when and from where, and what a flag means
 | `Input` has moving, Act and Down | Also a press of the order button |
 | `Hud` has footing, a clock and a count | Also the order, and how many men there are. Canda's bar is the clock that exists, and the brothers are the count |
 | `Friend` in `fight.ts` cannot be beaten | Stays so for Canda. Aba's men are new, in `battle.ts`, because they have courage |
-| The grown body is in `teacher/rules.ts` | Moves to a place that both chapters may use |
+| The grown body is in `teacher/rules.ts` | Moves to `player.ts`, so that both chapters may use it |
 | `Cast` draws every person alone | The same for 32 people, if it is fast enough. Step 1 measures it first |
 | `looks.ts` has Aba at sixteen | Also at twenty, and Pali |
 | `gear.ts` has swords, spears and bows | Also shields for a line, and five flags |
@@ -908,16 +912,16 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Chapters 1 to 3 look and play the same as before (old and new build, same recorded inputs: 2,216 states and 75 pictures, all identical)
 
 **Step 2. Rules (`sim/battle.ts`, `sim/leaves/`)**
-- [ ] Battles: a test for every row in the tables above
-- [ ] A test proves that holding and then leading wins, and that only leading loses his men
-- [ ] A test proves that a player who does nothing still gets to the end, and that nobody is ever stuck
-- [ ] The place, the meal, both battles, the five flags, the father and the river
-- [ ] A test plays the whole chapter and saves all five. Another one saves nobody
-- [ ] A test proves that a brother gives up only to Aba, and that he can be saved until Canda's last second
-- [ ] A test proves that every village helped in Chapter 3 brings two more men, and that simulated players do better with them
-- [ ] The table of the rough model is measured again in the real place, and the numbers are set to what we aim for
-- [ ] A test starts without a result from Chapter 3, and with a damaged one
-- [ ] The chapter plays the same at 30 and 144 frames per second
+- [x] Battles: a test for every row in the tables above
+- [x] A test proves that holding and then leading wins, and that only leading loses his men
+- [x] A test proves that a player who does nothing still gets to the end, and that nobody is ever stuck
+- [x] The place, the meal, both battles, the five flags, the father and the river
+- [x] A test plays the whole chapter and saves all five. Another one saves nobody
+- [x] A test proves that a brother gives up only to Aba, and that he can be saved until Canda's last second
+- [x] A test proves that every village helped in Chapter 3 brings two more men, and that simulated players do better with them
+- [x] The table of the rough model is measured again in the real place, and the numbers are set to what we aim for (480 battles, see the table above)
+- [x] A test starts without a result from Chapter 3, and with a damaged one
+- [x] The chapter plays the same at 30 and 144 frames per second
 
 **Step 3. World (`view/leaves/`)**
 - [ ] The road, the banyan tree, the wagon, ripe and cut fields, banks and wet fields, the red field, burning straw, and the river with boats

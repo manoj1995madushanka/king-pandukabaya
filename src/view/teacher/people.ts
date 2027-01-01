@@ -1,8 +1,8 @@
 /** Everybody in Chapter 3. */
 import * as THREE from 'three'
 import { type FightMoment, isFighting, isOn } from '../../sim/fight'
-import { isUnderWater } from '../../sim/player'
-import { friendAtFire, GROWN, type TeacherMoment, type TeacherState } from '../../sim/teacher/rules'
+import { GROWN, isUnderWater } from '../../sim/player'
+import { friendAtFire, type TeacherMoment, type TeacherState } from '../../sim/teacher/rules'
 import { FIRES, GATE, heightAt, HOUSES, PANDULA, SPEAKERS, type Village } from '../../sim/teacher/world'
 import type { Point } from '../../sim/world'
 import { Armed } from '../armed'
