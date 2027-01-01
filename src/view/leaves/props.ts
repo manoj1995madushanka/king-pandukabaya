@@ -5,7 +5,7 @@ import {
   BOAT, CAMP_FIRES, CANDA_SITS, DRAWINGS, GOLDEN_LEAF, GROUPS, heightAt, HIS_PLACE, LEAVES, logsAt, OXEN, PALI_DRAWS, STRAW, WAGON, WAGON_LATER, WATCH_HUT, WET_FIELDS,
 } from '../../sim/leaves/world'
 import { BROTHERS } from '../../sim/leaves/brothers'
-import { TURNS } from '../../sim/leaves/rules'
+import { GOLD_SECONDS, type LeavesState, TURNS, turnsAt } from '../../sim/leaves/rules'
 import type { Point } from '../../sim/world'
 import { Animal, type Breed } from '../animals'
 import { Drift } from '../drift'
@@ -107,7 +107,14 @@ export const seatAt = (group: number, seat: number, ring: number): Point & { hea
   return { x: x + Math.sin(a) * ring, z: z + Math.cos(a) * ring, heading: a + Math.PI }
 }
 /** How far the leaves of a group have turned to gold, from 0 to 1. */
-export const goldOf = (gold: number | null, group: number) => (gold === null ? 0 : smoothstep(TURNS[group]!, TURNS[group]! + 1.8, gold))
+export const goldOf = (s: Pick<LeavesState, 'gold' | 'last'>, group: number) => (s.gold === null ? 0 : smoothstep(turnsAt(s, group), turnsAt(s, group) + 1.8, s.gold))
+/** The group whose leaves turn right now. Null before the first one, and after the last one, when it goes on up the slopes. */
+export const turningNow = (s: Pick<LeavesState, 'gold' | 'last'>): number | null => {
+  const begun = GROUPS.map((_, g) => g).filter(g => s.gold !== null && s.gold >= turnsAt(s, g) - 0.6)
+  return s.gold === null || s.gold > TURNS.at(-1)! + 2 || !begun.length ? null : begun.reduce((a, b) => (turnsAt(s, a) > turnsAt(s, b) ? a : b))
+}
+/** How many of those on the slopes eat from gold, from 0 to 1. They come last. */
+export const goldFar = ({ gold }: Pick<LeavesState, 'gold'>) => (gold === null ? 0 : clamp((gold - TURNS.at(-1)! - 1) / (GOLD_SECONDS - TURNS.at(-1)! - 1), 0, 1))
 
 /** Leaves to pick up, and the same leaves before the men who eat. They turn to gold, one after the other. */
 export class Leaves {
@@ -139,12 +146,13 @@ export class Leaves {
     this.group.add(...this.fallen, this.plates, this.rice, ...this.glows, ...this.light, ...this.bowls)
   }
 
-  update(shown: boolean, picked: readonly boolean[], fed: readonly boolean[], gold: number | null) {
+  update(shown: boolean, s: LeavesState) {
     this.group.visible = shown
     if (!shown) return
+    const { picked, fed } = s
     this.fallen.forEach((leaf, i) => { leaf.visible = !picked[i]; leaf.position.y = heightAt(LEAVES[i]!.x, LEAVES[i]!.z) + 0.07 + 0.03 * Math.sin(clock.value * 2 + i) })
     GROUPS.forEach((_, g) => {
-      const turns = goldOf(gold, g), shines = turns * (0.9 + 0.1 * Math.sin(clock.value * 2.3 + g * 2))
+      const turns = goldOf(s, g), shines = turns * (0.9 + 0.1 * Math.sin(clock.value * 2.3 + g * 2))
       this.bowls[g]!.visible = fed[g]!
       this.glows[g]!.visible = this.light[g]!.visible = turns > 0
       this.glows[g]!.scale.setScalar(0.5 + 4 * shines)

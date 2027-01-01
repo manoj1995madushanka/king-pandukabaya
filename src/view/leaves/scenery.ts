@@ -15,9 +15,9 @@ import { distanceTo, lerp, smoothstep } from '../util'
 import { Banners } from './banners'
 import { Crowd } from './crowd'
 import { makeHarvestGround, ripePatches } from './ground'
-import { goldFar, People } from './people'
+import { People } from './people'
 import { makePlants, makeStrawHeaps } from './plants'
-import { Boats, BurningStraw, Camp, goldOf, Leaves, makeGinkanda, makeRiver, makeWatchHut, makeWetFields, Oxen, Veil, Wagon } from './props'
+import { Boats, BurningStraw, Camp, goldFar, goldOf, Leaves, makeGinkanda, makeRiver, makeWatchHut, makeWetFields, Oxen, turningNow, Veil, Wagon } from './props'
 
 const evening = between(moods.torches, moods.night, 0.5), goldenHour = between(moods.late, moods.sunset, 0.6)
 const moodOf: Record<LeavesScene, Mood> = {
@@ -25,6 +25,8 @@ const moodOf: Record<LeavesScene, Mood> = {
 }
 
 type Lens = Shot & { side: number }
+/** The middle of the slopes where the rest of the twelve hundred eat. */
+const SLOPES: Point = { x: -60, z: 66 }
 
 export class LeavesScenery implements Scenery<LeavesState> {
   readonly group = new THREE.Group()
@@ -72,7 +74,15 @@ export class LeavesScenery implements Scenery<LeavesState> {
     if (fight.stance === 'draw') return shot(1.7, lerp(3.4, 2.7, Math.min(1, fight.time / DRAW)), 0.66)
     // Over the heads of his men: he has to see who comes from where.
     if (scene === 'field' || (scene === 'soldiers' && s.part !== 'won')) return shot(3.25, 6.8 + 0.12 * own.length, 1.1)
-    return scene === 'leaves' ? shot(1.6, 5.4) : shot(1.55, 5)
+    return scene === 'leaves' ? { ...shot(1.6, 5.4), look: this.lookAlong(s) } : shot(1.55, 5)
+  }
+
+  /** While the leaves turn to gold, the camera slowly looks to where it happens: round the groups, and then up the slopes. */
+  private lookAlong(s: LeavesState): Shot['look'] {
+    if (s.gold === null || s.gold > GOLD_SECONDS + 1) return undefined
+    const now = turningNow(s), { x, z } = s.player, to = now === null ? SLOPES : GROUPS[now]!
+    // What happens at his feet he sees anyway.
+    return s.gold < 2 || distanceTo(x, z, to) < 6 ? undefined : { yaw: Math.atan2(to.x - x, to.z - z), pitch: now === null ? 0.12 : 0.22 }
   }
 
   orbit(camera: THREE.Camera, seconds: number) {
@@ -91,10 +101,11 @@ export class LeavesScenery implements Scenery<LeavesState> {
     this.world = placeOn(later ? 'later' : 'first')
     const goal = this.lensFor(s), blend = this.jump ? 1 : 1 - Math.exp(-dt * 4)
     for (const key of ['eye', 'far', 'side'] as const) this.lens[key] = lerp(this.lens[key], goal[key], blend)
+    this.lens.look = goal.look
 
     this.wagon.update(later)
     this.oxen.update(!later, dt)
-    this.leaves.update(!title && scene === 'leaves', s.picked, s.fed, s.gold)
+    this.leaves.update(!title && scene === 'leaves', s)
     this.camp.update(scene === 'flags', s.leaf, mood)
     this.straw.update(field, mood)
     this.veil.update(scene === 'field' && s.hunt.time > 0 ? this.brother(s, s.hunt.who) : null, s.hunt.time, mood, this.jump ? 99 : dt)
@@ -120,7 +131,7 @@ export class LeavesScenery implements Scenery<LeavesState> {
     if (scene === 'flags') { const fire = nearest(s.player, CAMP_FIRES); this.warm(s.player, fire, sun, this.fireColour, 0.85 * smoothstep(11, 4, distanceTo(s.player.x, s.player.z, fire)), 1.9 + 0.12 * Math.sin(clock.value * 11)) }
     if (scene === 'leaves' && s.gold !== null && !s.word) {
       // What shines from below is not the sun.
-      const near = nearest(s.player, GROUPS), turned = goldOf(s.gold, GROUPS.indexOf(near))
+      const near = nearest(s.player, GROUPS), turned = goldOf(s, GROUPS.indexOf(near))
       this.warm(s.player, near, sun, this.goldColour, 0.9 * turned * smoothstep(14, 5, distanceTo(s.player.x, s.player.z, near)) * smoothstep(GOLD_SECONDS + 9, GOLD_SECONDS + 3, s.gold), 2.7)
     }
     this.mountain.light(mood, fog)

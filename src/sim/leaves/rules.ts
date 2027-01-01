@@ -22,7 +22,7 @@ export type Word = 'promise' | 'try'
 
 export type LeavesMoment =
   | BattleMoment | 'name' | 'leaf' | 'give' | 'feed' | 'gold' | 'word' | 'drawing' | 'sleep'
-  /** A brother comes, has been chosen by Canda, is reached by him, gives up, or is lost. */
+  /** Brothers come. One has been chosen by Canda, is reached by him, gives up, or is lost. */
   | 'comes' | 'chosen' | 'iron' | 'saved' | 'lost'
   | 'flag' | 'flags' | 'boat'
 
@@ -42,6 +42,8 @@ export interface LeavesState extends ChapterState {
   picked: boolean[]
   given: boolean
   fed: boolean[]
+  /** Which group he fed last. He stands there when all of them eat. */
+  last: number
   /** Seconds since the leaves began to turn to gold. Null: they have not. */
   gold: number | null
   word: Word | null
@@ -91,6 +93,8 @@ export const CANDA_COMES = 90
 export const CARRIED = 15
 /** When the leaves of each group turn to gold, how long that is, and how long nobody says a word. */
 export const TURNS: readonly number[] = [1.5, 4, 6.5, 9], GOLD_SECONDS = 13
+/** It begins where he stands, and goes round from there. */
+export const turnsAt = ({ last }: Pick<LeavesState, 'last'>, group: number) => TURNS[(last - group + GROUPS.length) % GROUPS.length]!
 /** So far behind him his men come down the road. He can look back, and sees them. */
 const BEHIND_HIM = 6.4
 const NEAR_PERSON = 3.4, NEAR_LEAF = 1.7, NEAR_GROUP = 3.6, NEAR_FLAG = 2.2, NEAR_BROTHER = 5
@@ -387,6 +391,7 @@ export class LeavesChapter extends BaseChapter<LeavesState, LeavesMoment> {
       case 'give': s.given = true; this.happen('give'); break
       case 'feed':
         s.fed[action.group] = true
+        s.last = action.group
         this.happen('feed')
         if (s.fed.filter(Boolean).length === 2) this.say('man.eats')
         if (s.fed.every(Boolean)) { Object.assign(s, { gold: 0, script: [], talk: 0 }); this.emit({ type: 'quiet' }) }
@@ -497,7 +502,7 @@ export class LeavesChapter extends BaseChapter<LeavesState, LeavesMoment> {
     for (const b of s.brothers) if (b.at === 'saved') { const to = plantedAt(b.name); walk(b, { x: to.x + 1.1, z: to.z + 0.3 }, 3.4, dt) }
     if (!this.brothersLeft) { s.canda.moving = false; if (this.silence > REST.field) this.enter('father'); return }
 
-    for (const _ of bring(battle, s.brothers, s.time)) this.happen('comes')
+    if (bring(battle, s.brothers, s.time).length) this.happen('comes')
     for (const b of s.brothers) {
       if (b.at !== 'field') continue
       const { x, z, heading, moving, mode } = leaderOf(battle, b.name)!
@@ -606,7 +611,7 @@ export function newState(helped: readonly Village[]): LeavesState {
     scene: 'prologue', time: 0, seen: 0, caught: 0, retries: 0,
     player: { ...START, y: heightAt(START.x, START.z), vx: 0, vz: 0, heading: Math.PI / 2, place: 'land', breath: 1, gasping: false },
     helped: [...helped], battle: newBattle(menOf(helped), 20), played: 0, after: 0,
-    named: false, picked: LEAVES.map(() => false), given: false, fed: GROUPS.map(() => false), gold: null, word: null,
+    named: false, picked: LEAVES.map(() => false), given: false, fed: GROUPS.map(() => false), last: 0, gold: null, word: null,
     part: 'first', learnt: false, waves: 0, looked: [], warned: false, leaf: false, brothers: [], hunt: newHunt(), flags: [], done: false, met: false,
     pali: standing(PALI, -Math.PI / 2), canda: standing({ x: START.x - BEHIND_HIM - 1, z: 13.4 }, Math.PI / 2), father: standing(FATHER_COMES, 0), said: [], script: [], talk: 0,
   }

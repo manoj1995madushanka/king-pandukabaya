@@ -1,7 +1,8 @@
 /** All sound is made here, from noise and simple tones. Only the voice is recorded. */
+import type { Point } from '../sim/world'
 import type { Air } from './chapter-sound'
 import { Instruments } from './instruments'
-import { bark, type Ears, Source, type SourceName } from './sources'
+import { bark, dullness, type Ears, sideOf, Source, type SourceName } from './sources'
 import { DATTAS_TUNE } from './tunes'
 import { Voice } from './voice'
 
@@ -9,7 +10,7 @@ import { Voice } from './voice'
 export type Place = 'day' | 'dusk' | 'tree' | 'quiet' | 'pasture' | 'evening'
 
 const FLUTE = [0, 2, 3, 7, 9, 12]
-const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds', 'water', 'fire', 'crowd']
+const SOURCES: readonly SourceName[] = ['flute', 'song', 'cattle', 'hounds', 'water', 'fire', 'crowd', 'feet', 'shields', 'iron']
 
 export class Sound {
   readonly voice = new Voice()
@@ -23,6 +24,7 @@ export class Sound {
   private nextBeat = 0
   private stepWait = 0
   private under = false
+  private ears: Ears = { x: 0, z: 0, yaw: 0 }
 
   constructor(private mutedNow: boolean) {}
 
@@ -60,6 +62,7 @@ export class Sound {
 
   /** Call every frame. `walking` is how fast he walks, in metres a second. */
   update(dt: number, walking: number, { place, danger, sources, step }: Air, ears: Ears) {
+    this.ears = ears
     const play = this.play
     if (!play || play.context.state !== 'running') return
     const now = play.context.currentTime, evening = place === 'dusk' || place === 'evening'
@@ -134,6 +137,18 @@ export class Sound {
 
   /** Something that belongs to one chapter, out in the world. */
   make(sound: (play: Instruments, to: AudioNode, at: number) => void) { this.now((play, at) => sound(play, this.world, at)) }
+
+  /** The same from a place of its own: from its side, and softer and duller when it is far away. At `reach` metres it is half as loud. */
+  from(point: Point, reach: number, sound: (play: Instruments, to: AudioNode, at: number) => void) {
+    this.now((play, at) => {
+      const c = play.context, loud = c.createGain(), dull = c.createBiquadFilter(), side = c.createStereoPanner(), level = 1 / (1 + Math.hypot(point.x - this.ears.x, point.z - this.ears.z) / reach)
+      loud.gain.value = level
+      dull.type = 'lowpass'; dull.frequency.value = dullness(level)
+      side.pan.value = sideOf(point, this.ears)
+      loud.connect(dull).connect(side).connect(this.world)
+      sound(play, loud, at)
+    })
+  }
 
   private now(sounds: (play: Instruments, at: number) => void) { if (this.play) sounds(this.play, this.play.context.currentTime) }
   private chime(steps: number[], gap = 0.09) { this.now((play, at) => steps.forEach((s, i) => play.tone(this.master, 523.3 * 2 ** (s / 12), at + i * gap, 0.9, 0.05, 'triangle'))) }

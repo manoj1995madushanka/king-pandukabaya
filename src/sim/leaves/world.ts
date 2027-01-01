@@ -16,8 +16,8 @@ export const BANYAN = { x: -62, z: -7, radius: 2.4 }
 export const WAGON = { x: -54.5, z: 0.5, radius: 1.5 }
 /** Where Pali stands when she has stepped down. */
 export const PALI: Point = { x: -57, z: 2.6 }
-/** Two oxen, without their yoke. */
-export const OXEN: readonly Obstacle[] = [{ x: -49.6, z: 1.6, radius: 0.85 }, { x: -48.4, z: -1.2, radius: 0.85 }]
+/** Two oxen, without their yoke. Not between the wagon and a group: there they would stand before the camera while the leaves turn. */
+export const OXEN: readonly Obstacle[] = [{ x: -49.8, z: 2.7, radius: 0.85 }, { x: -46.6, z: 2.5, radius: 0.85 }]
 /** Fallen leaves that are big enough. */
 export const LEAVES: readonly Point[] = [{ x: -66.5, z: -2.5 }, { x: -69, z: -9 }, { x: -63, z: -13.5 }, { x: -56.5, z: -11.5 }, { x: -58.5, z: -4.2 }]
 /** Canda waits there, and says nothing. */
@@ -152,7 +152,7 @@ const shared = { heightAt, isMud, hollow: null, inTallGrass: () => false }
 const keepIn = (west: number) => (p: Point) => { p.x = clamp(p.x, west, EDGE.east); p.z = clamp(p.z, EDGE.north, EDGE.south) }
 
 /** Until the morning of the red field. */
-const first: World = { ...shared, obstacles: [...grown, WAGON, ...OXEN, WATCH_HUT, ...SHEAVES, ...STRAW, ...CAMP_FIRES.map(f => ({ ...f, radius: 0.6 }))], keepInside: keepIn(EDGE.west), blocksView: [...grown, WAGON, WATCH_HUT, ...STRAW] }
+const first: World = { ...shared, obstacles: [...grown, WAGON, ...OXEN, WATCH_HUT, ...SHEAVES, ...STRAW, ...CAMP_FIRES.map(f => ({ ...f, radius: 0.6 }))], keepInside: keepIn(EDGE.west), blocksView: [...grown, WAGON, WATCH_HUT, ...STRAW, ...OXEN.map(ox => ({ ...ox, radius: 1.4 }))] }
 /** From that morning on. The wagon stands at the edge of the field now, and straw is burning. */
 const later: World = { ...shared, obstacles: [...grown, WAGON_LATER, ...STRAW], keepInside: keepIn(-10), blocksView: [...grown, WAGON_LATER, ...STRAW] }
 export const placeOn = (day: 'first' | 'later'): World => (day === 'first' ? first : later)

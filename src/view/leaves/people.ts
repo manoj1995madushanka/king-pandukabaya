@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { newMan, type OwnMan, ownMen } from '../../sim/battle'
 import { type Fighter, type FightMoment, isOn } from '../../sim/fight'
 import { type Brother, BROTHERS } from '../../sim/leaves/brothers'
-import { type LeavesMoment, type LeavesState } from '../../sim/leaves/rules'
+import { GOLD_SECONDS, type LeavesMoment, type LeavesState } from '../../sim/leaves/rules'
 import { BANYAN, GROUPS, heightAt, LEAVES, placeOn, seatInCamp, WAGON } from '../../sim/leaves/world'
 import { walk } from '../../sim/walker'
 import { type Point, pushOut } from '../../sim/world'
@@ -18,7 +18,7 @@ import { type Duty, dutyOf, Ranks } from '../ranks'
 import { distance } from '../util'
 import { clothColour, makeRolledFlag } from './flags'
 import { leafShape } from './plants'
-import { goldOf, makeLeaf, SEATS, seatAt } from './props'
+import { goldOf, makeLeaf, SEATS, seatAt, turningNow } from './props'
 
 const gold = pigment.gold
 /** The faces of the brothers, before and after they have given up. */
@@ -184,7 +184,7 @@ export class People {
     person.grip = leaf >= 0 ? 'pot' : null
     if (scene === 'epilogue') { this.aboard('pali', boat, saved ? 0.85 : 1.7, !saved, dt); return }
     // She waits beside the river, and turns round when he comes.
-    this.cast.place('pali', s.pali, dt, { visible: scene !== 'soldiers', still: scene === 'flags' ? 'sit' : 'stand', lookAt: scene === 'flags' || title || (river && !s.met) ? undefined : scene === 'leaves' && s.gold !== null && s.gold < 13 ? GROUPS[0] : p, turns: 3 })
+    this.cast.place('pali', s.pali, dt, { visible: scene !== 'soldiers', still: scene === 'flags' ? 'sit' : 'stand', lookAt: scene === 'flags' || title || (river && !s.met) ? undefined : scene === 'leaves' && s.gold !== null && s.gold < GOLD_SECONDS ? GROUPS[turningNow(s) ?? s.last] : p, turns: 3 })
   }
 
   private placeOthers(s: LeavesState, dt: number, title: boolean) {
@@ -210,7 +210,7 @@ export class People {
     const { scene, battle, player: p } = s, mine = ownMen(battle), fights = scene === 'field' || (scene === 'soldiers' && s.part !== 'won'), sits = scene === 'leaves' || scene === 'flags'
     const tired = battle.fight.men.filter(m => m.mode === 'open')
     const close = (m: Point) => tired.some(o => distance(o.x, o.z, m.x, m.z) < 2.3)
-    const eats = (group: number, seat: number): readonly [Pose, number] => ['eat', s.fed[group] && goldOf(s.gold, group) * 2.2 <= seat * 0.2 ? 1 : 0]
+    const eats = (group: number, seat: number): readonly [Pose, number] => ['eat', s.fed[group] && goldOf(s, group) * 2.2 <= seat * 0.2 ? 1 : 0]
     const sitting = (m: OwnMan, act: readonly [Pose, number]): Duty => ({ visible: true, armed: m.moving, act: m.moving ? undefined : act })
     // Those of his own men who sit in a group have every second seat in it.
     const duty = (m: OwnMan, i: number): Duty => {
@@ -250,5 +250,3 @@ export class People {
   }
 }
 
-/** For the crowd on the slopes: how many of them eat from gold. */
-export const goldFar = (s: LeavesState) => Math.min(1, Math.max(0, ((s.gold ?? 0) - 2) / 9))

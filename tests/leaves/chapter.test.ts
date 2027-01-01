@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { isBattle, ownMen } from '../../src/sim/battle'
 import type { GameEvent } from '../../src/sim/chapter'
 import { BROTHERS, type Brother, CANDA_NEEDS, leaderOf, wouldYield } from '../../src/sim/leaves/brothers'
-import { AT_LEAST, CANDA_COMES, GOLD_SECONDS, isLeavesState, LeavesChapter, type LeavesState, TURNS, type Word } from '../../src/sim/leaves/rules'
+import { AT_LEAST, CANDA_COMES, GOLD_SECONDS, isLeavesState, LeavesChapter, type LeavesState, TURNS, turnsAt, type Word } from '../../src/sim/leaves/rules'
 import { CANDA_SITS, DRAWINGS, FIELD_BACK, GROUPS, heightAt, isMud, LEAVES, PALI, PALI_SHORE, placeOn, STAND_BACK, WAGON_LATER } from '../../src/sim/leaves/world'
 import { distance } from '../../src/sim/math'
 import { readTeacherResult } from '../../src/sim/teacher/rules'
@@ -136,6 +136,18 @@ describe('the wagon and the leaves', () => {
     expect(golden).toBe(TURNS.length)
     bot.wait(0.3)
     expect(heard(bot)).toEqual(['man.sun'])
+  })
+
+  it.each([0, 1, 2, 3])('begins at his feet, wherever he stands at the end, and goes round from there: group %i', last => {
+    const bot = at('leaves')
+    bot.go(PALI, 3)
+    for (const leaf of LEAVES) { bot.go(leaf, 1.4); bot.act() }
+    bot.go(PALI, 3)
+    bot.act()
+    for (const i of [1, 2, 3, 0]) { bot.go(GROUPS[(last + i) % 4]!, 3.2); bot.act() }
+    expect(bot.state.gold).not.toBeNull()
+    expect(turnsAt(bot.state, last)).toBe(TURNS[0])
+    expect(GROUPS.map((_, g) => turnsAt(bot.state, g)).sort((a, b) => a - b)).toEqual(TURNS)
   })
 
   it.each([['promise', 0], ['try', 1]] as const)('waits for his answer, and keeps it: %s', (word, choose) => {

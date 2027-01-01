@@ -726,7 +726,7 @@ The first four were settled on 2027-01-01, before writing. The rest follow from 
 
 **Scene 2.** His men could simply take the food. He asks for it, and that is why she listens.
 
-**Scene 3.** The light is low, and Bharana or one of the men says: "It is only the sun." Canda says nothing. He knows what his father told Aba. Nobody speaks while the leaves turn. The food in the bowl does not get less.
+**Scene 3.** The light is low, and Bharana or one of the men says: "It is only the sun." Canda says nothing. He knows what his father told Aba. Nobody speaks while the leaves turn. The group where he stands comes first, so that it begins at his feet. Then it goes on from group to group, and at last up the slopes where the rest of the twelve hundred sit. If the player leaves the camera alone, it slowly looks along. The food in the bowl does not get less.
 
 **Scene 5** teaches the flags that the player needs in scene 6, and it makes them people. Each brother has a picture that fits his name:
 
@@ -880,6 +880,9 @@ src/view/
   drift.ts        New: smoke and mist that the wind carries
   ranks.ts        New: Aba's men with their shields, as `battle.ts` moves them
   leaves/         Chapter 4: ground, plants, wagon, flags, golden leaves, camp, burning straw, boats and people
+src/audio/
+  battle.ts       New: orders, the shout before a run, many feet, and shields. Chapter 6 will use it
+  leaves.ts       Chapter 4: the horns of the brothers, the gold, fire, and silence
 tools/browser/  New: the scripts that play and measure the game in a real browser
 ```
 
@@ -949,10 +952,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Every line in Sinhala and English
 
 **Step 6. Sound, voice and saving**
-- [ ] The shout before a run, many feet, shields, one clear sound for each order, straw that burns, and the silence when iron stops
-- [ ] Nobody speaks while the leaves turn to gold
-- [ ] Every new Sinhala line is recorded
-- [ ] Continue from every checkpoint, and the result is saved
+- [x] The shout before a run, many feet, shields, one clear sound for each order, straw that burns, and the silence when iron stops (a test guards that every moment has its sound, and that nothing at all is heard for 2.8 seconds after a brother is lost)
+- [x] Nobody speaks while the leaves turn to gold (a test guards these 13 seconds)
+- [x] Every new Sinhala line is recorded
+- [x] Continue from every checkpoint, and the result is saved
 
 **Step 7. Play test**
 - [ ] The chapter is finished from start to end in a real browser, with no brother, with some and with all five saved, with no errors in the console

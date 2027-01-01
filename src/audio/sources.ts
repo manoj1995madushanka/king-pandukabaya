@@ -3,7 +3,7 @@ import type { Point } from '../sim/world'
 import type { Instruments } from './instruments'
 import { DATTAS_TUNE, SENAS_SONG, type Tune } from './tunes'
 
-export type SourceName = 'flute' | 'song' | 'cattle' | 'hounds' | 'water' | 'fire' | 'crowd'
+export type SourceName = 'flute' | 'song' | 'cattle' | 'hounds' | 'water' | 'fire' | 'crowd' | 'feet' | 'shields' | 'iron'
 /** Where it is, and how loud it is where the player stands, from 0 to 1. */
 export interface Heard extends Point { level: number }
 /** Where the player stands, and which way the camera looks. */
@@ -61,7 +61,29 @@ const players: Record<SourceName, Player> = {
     for (let i = 0, wait = 0; i < 1 + Math.floor(Math.random() * 4); i++) { const long = between(0.12, 0.3); play.call(to, at + wait, long, 0.035, [pitch, pitch * between(1.02, 1.2), pitch * 0.92], 460); wait += long + 0.04 }
     return between(0.15, 0.8)
   },
+  // Many people who run on dry earth.
+  feet(play, to, at) {
+    for (let i = 0; i < 5; i++) play.burst(to, at + between(0, 0.16), 0.07, between(320, 820), between(0.12, 0.24), 1)
+    if (Math.random() < 0.7) play.knock(to, at + between(0, 0.1), between(0.16, 0.3))
+    return 0.15
+  },
+  // Man against man. Mostly wood and hide, and now and then a blade.
+  shields(play, to, at) {
+    play.knock(to, at, between(0.12, 0.3)); play.burst(to, at, 0.07, between(380, 760), between(0.06, 0.14), 0.9)
+    if (Math.random() < 0.25) play.ring(to, at, 0.4, 0.05, between(900, 1300))
+    return between(0.12, 0.5)
+  },
+  // Two good swords, far from everybody else.
+  iron(play, to, at) {
+    for (let i = 0; i < (Math.random() < 0.4 ? 2 : 1); i++) { play.ring(to, at + i * 0.21, 0.85, between(0.13, 0.2), [880, 987.8, 1174.7][Math.floor(Math.random() * 3)]!); play.knock(to, at + i * 0.21, 0.2) }
+    return between(0.45, 1.15)
+  },
 }
+
+/** Which side it is on, from -1 on the left to 1 on the right. Something close by is heard from both. */
+export const sideOf = ({ x, z }: Point, ears: Ears) => { const dx = x - ears.x, dz = z - ears.z; return (0.75 * (Math.sin(ears.yaw) * dz - Math.cos(ears.yaw) * dx)) / Math.max(Math.hypot(dx, dz), 3) }
+/** Air swallows the high notes first: what is still heard when it is so loud. */
+export const dullness = (level: number) => 900 + 9000 * level
 
 /** `size` is 1 for a big dog. Smaller dogs have higher voices. */
 export function bark(play: Instruments, to: AudioNode, at: number, level: number, size: number) {
@@ -106,11 +128,9 @@ export class Source {
     const { context } = this.play, now = context.currentTime
     if (!heard) { if (this.near) this.stop(); return }
     if (!this.near) this.again()
-    const dx = heard.x - ears.x, dz = heard.z - ears.z, far = Math.hypot(dx, dz) || 1
     this.near!.gain.setTargetAtTime(heard.level, now, 0.08)
-    // Air swallows the high notes first.
-    this.dull.frequency.setTargetAtTime(900 + 9000 * heard.level, now, 0.08)
-    this.side.pan.setTargetAtTime((0.75 * (Math.sin(ears.yaw) * dz - Math.cos(ears.yaw) * dx)) / Math.max(far, 3), now, 0.08)
+    this.dull.frequency.setTargetAtTime(dullness(heard.level), now, 0.08)
+    this.side.pan.setTargetAtTime(sideOf(heard, ears), now, 0.08)
     if (now < this.next - 0.06) return
     const at = Math.max(now, this.next)
     this.next = at + players[this.name](this.play, this.near!, at, this.turn++)
