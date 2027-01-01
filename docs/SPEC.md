@@ -902,10 +902,10 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [ ] Somebody has tried the fights of Chapter 3 on a real phone. The battles are built on them
 
 **Step 1. Room for battles**
-- [ ] Thirty-two people fight on an empty field in a real browser, with at least 50 frames per second on the same 2019 laptop. If not, we change how people are drawn, or how many there are, before any rule depends on it
-- [ ] `Input` and `Hud` have their new parts, and Chapters 1 to 3 do not use them
-- [ ] The browser scripts are in `tools/browser/`, with a short explanation
-- [ ] Chapters 1 to 3 look and play the same as before (old and new build, same recorded inputs)
+- [x] Thirty-two people fight on a field in a real browser, with at least 50 frames per second on the same 2019 laptop (measured at 2304 x 1440, in the landscape of Chapter 3: 60 with 32 people, and still 60 with 64). So people are drawn as before
+- [x] `Input` and `Hud` have their new parts, and Chapters 1 to 3 do not use them
+- [x] The browser scripts are in `tools/browser/`, with a short explanation
+- [x] Chapters 1 to 3 look and play the same as before (old and new build, same recorded inputs: 2,216 states and 75 pictures, all identical)
 
 **Step 2. Rules (`sim/battle.ts`, `sim/leaves/`)**
 - [ ] Battles: a test for every row in the tables above
@@ -926,6 +926,7 @@ Each step is finished when its checks pass. Every step is a separate commit.
 
 **Step 4. People**
 - [ ] Aba at twenty, Pali, Girikandasiva, the five brothers, reapers, his men and the soldiers
+- [ ] No leg comes through a skirt in a wide stance. Chapter 3 has this fault too. On light cloth it looks like a wound
 - [ ] It is clear at a glance who belongs to whom, which band is about to run, which is out of breath, and whom Canda has chosen. The flags can be told apart by their pictures too, not only by colour
 - [ ] Nobody is ever shown being hurt
 
@@ -978,7 +979,7 @@ Multiplayer, accounts, payments, a phone app, voice actors, and realistic graphi
 | Moving Chapter 1 into a shared shape breaks it | It is a step of its own, before any new rule, and the 19 tests must still pass |
 | Fighting is hard to do well with thumbs on glass | Two buttons, slow and clear blows, and a lost fight costs time instead of ending the game. We try it on a real phone before Chapter 4 uses it again |
 | Leading men and fighting at once is too much | Two orders, one button, and the rhythm that the sword lesson taught. The first band waits until the player has understood it, and no battle can be lost |
-| Thirty people are too slow to draw | Measured in Chapter 4's first step, before any rule depends on the number |
+| Thirty people are too slow to draw | Measured in Chapter 4's first step: 60 frames a second with 64 people on a 2019 laptop. A phone has not been tried |
 | Players do not understand that a brother gives up only to Aba | Canda says it the evening before, a sign and a bar show whom he goes after, and we ask the play testers |
 | Many fights make Chapter 3 feel like another game | Every village also needs an old skill, and most fights can be avoided |
 | Losing Sena feels like a trick | The signs are there to be seen, the game never says the path is safe, and we ask the play testers |

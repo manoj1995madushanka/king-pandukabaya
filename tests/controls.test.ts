@@ -14,9 +14,9 @@ class Surface extends EventTarget {
 }
 
 describe('the controls', () => {
-  let surface: Surface, controls: Controls
+  let surface: Surface, controls: Controls, key: (code: string, repeat?: boolean) => void
   beforeEach(() => {
-    vi.stubGlobal('addEventListener', () => {})
+    vi.stubGlobal('addEventListener', (type: string, listener: (e: object) => void) => { if (type === 'keydown') key = (code, repeat = false) => listener({ code, repeat, preventDefault() {} }) })
     vi.stubGlobal('innerWidth', 1000)
     surface = new Surface()
     controls = new Controls(surface as unknown as HTMLElement, { pause() {}, touch() {}, stick() {} })
@@ -70,9 +70,25 @@ describe('the controls', () => {
     expect(read()).toMatchObject({ act: false, hold: false })
   })
 
+  it('give one order for each press of Q or of the button', () => {
+    key('KeyQ')
+    for (let i = 0; i < 5; i++) key('KeyQ', true)
+    expect(read()).toMatchObject({ order: true, act: false, hold: false, down: false })
+    expect(read().order).toBe(false)
+    controls.order()
+    expect(read().order).toBe(true)
+    controls.enabled = false
+    key('KeyQ')
+    controls.order()
+    controls.enabled = true
+    expect(read().order).toBe(false)
+  })
+
   it('let go of everything when the game is paused', () => {
     controls.actHeld = controls.downHeld = true
+    controls.press()
+    controls.order()
     controls.release()
-    expect(read()).toMatchObject({ act: false, hold: false, down: false })
+    expect(read()).toMatchObject({ act: false, hold: false, down: false, order: false })
   })
 })

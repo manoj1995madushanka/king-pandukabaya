@@ -40,13 +40,15 @@ export interface Input {
   act: boolean
   /** True for as long as Act is held. */
   hold: boolean
+  /** True only on the frame when he gives his men the other order. */
+  order: boolean
   /** Where the camera looks, as a heading. */
   aim: number
   /** The answer picked on this frame, when there is a choice. */
   choose?: 0 | 1
 }
 
-export const noInput = (): Input => ({ moveX: 0, moveZ: 0, run: false, down: false, act: false, hold: false, aim: 0 })
+export const noInput = (): Input => ({ moveX: 0, moveZ: 0, run: false, down: false, act: false, hold: false, order: false, aim: 0 })
 
 export const isUnderWater = (p: Player, body: Body) => p.place !== 'land' && p.y < body.headUnderY
 

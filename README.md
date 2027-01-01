@@ -37,6 +37,8 @@ npm run build    # makes the finished game in dist/
 npm run voice    # records new or changed Sinhala texts (needs uv and ffmpeg)
 ```
 
+Checks in a real browser are explained in [tools/browser](tools/browser/README.md).
+
 Walk with W A S D, look by dragging the mouse, run with Shift, act with E. Hold Space to dive, or to stay low in the grass. In a fight, hold Space to guard and press E or click to strike. Far from everybody, hold E to draw the bow and let go to shoot. When somebody asks you something, answer with 1 or 2. It also works with touch.
 
 The story is read aloud in Sinhala. In English it is only written.

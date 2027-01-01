@@ -65,6 +65,8 @@ export interface Hud {
   footing: number | null
   /** How far the bow is drawn, from 0 to 1, and what the arrow would fly to. Null when he is not aiming. */
   bow: { drawn: number; at: { x: number; y: number; z: number }; meets: boolean } | null
+  /** What the order button tells his men, and how many of them there are. Null when he leads nobody. */
+  order: { text: TextId; men: number } | null
   /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
   noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */
@@ -77,7 +79,7 @@ export interface Hud {
 
 /** Nothing over the picture. A chapter adds what it needs. */
 export const emptyHud: Readonly<Hud> = {
-  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null,
+  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null, order: null,
   noticed: null, danger: 0, caught: 'caught', markers: [],
 }
 
