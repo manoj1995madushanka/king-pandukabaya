@@ -18,6 +18,12 @@ export interface Body {
   headUnderY: number
 }
 
+/** Aba from sixteen on. */
+export const GROWN: Body = {
+  radius: 0.3, low: 1.8, walk: 3, run: 6, wade: 2.1, swim: 2.5, swimFast: 3.3, dive: 3,
+  breathSeconds: 22, refillSeconds: 3, swimDepth: 1.15, floatY: -1.22, headUnderY: -1.62,
+}
+
 export interface Player {
   x: number; y: number; z: number
   vx: number; vz: number
@@ -40,13 +46,15 @@ export interface Input {
   act: boolean
   /** True for as long as Act is held. */
   hold: boolean
+  /** True only on the frame when he gives his men the other order. */
+  order: boolean
   /** Where the camera looks, as a heading. */
   aim: number
   /** The answer picked on this frame, when there is a choice. */
   choose?: 0 | 1
 }
 
-export const noInput = (): Input => ({ moveX: 0, moveZ: 0, run: false, down: false, act: false, hold: false, aim: 0 })
+export const noInput = (): Input => ({ moveX: 0, moveZ: 0, run: false, down: false, act: false, hold: false, order: false, aim: 0 })
 
 export const isUnderWater = (p: Player, body: Body) => p.place !== 'land' && p.y < body.headUnderY
 
@@ -68,7 +76,7 @@ function move(p: Player, input: Input, diving: boolean, dt: number, body: Body, 
   const swimming = depth > body.swimDepth
   let speed: number
   if (swimming) speed = isUnderWater(p, body) ? body.dive : input.run ? body.swimFast : body.swim
-  else speed = lerp(input.down && body.low ? body.low : input.run ? body.run : body.walk, body.wade, clamp(depth / body.swimDepth, 0, 1))
+  else speed = lerp(input.down && body.low ? body.low : input.run && !world.isMud?.(p.x, p.z) ? body.run : body.walk, body.wade, clamp(depth / body.swimDepth, 0, 1))
 
   const grip = Math.min(1, dt * (swimming ? 4 : 11))
   p.vx = lerp(p.vx, input.moveX * scale * speed, grip)

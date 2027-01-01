@@ -3,16 +3,17 @@ import type { Village } from '../sim/teacher/world'
 import { court, cow, dog, flute, PRINCES, tallGrass } from './herdsmen-paintings'
 import { CREAM, DARK, type Figure, figure, GOLD, ground, INK, light, NIGHT, RED, scatter, tree, wrap } from './paintings'
 
-const ABA = { robe: '#f0dcae', trim: RED }, FATHER = { robe: CREAM, trim: '#9a5a2c', beard: true }, MOTHER = { robe: '#c98a45', trim: CREAM, long: true }
-const PANDULA = { robe: '#f4ecd6', trim: '#b98a2f', beard: true }, CANDA = { robe: '#4c7f86', trim: CREAM }
-const HELPERS: Record<Village, Pick<Figure, 'robe' | 'trim' | 'long' | 'beard'>> = {
+export const ABA = { robe: '#f0dcae', trim: RED }, CANDA = { robe: '#4c7f86', trim: CREAM }
+const FATHER = { robe: CREAM, trim: '#9a5a2c', beard: true }, MOTHER = { robe: '#c98a45', trim: CREAM, long: true }
+const PANDULA = { robe: '#f4ecd6', trim: '#b98a2f', beard: true }
+export const HELPERS: Record<Village, Pick<Figure, 'robe' | 'trim' | 'long' | 'beard'>> = {
   tank: { robe: '#2f8f83', trim: CREAM, long: true }, forest: { robe: '#4f6b34', trim: '#d9a24a', beard: true }, rice: { robe: '#d9942e', trim: CREAM },
 }
 
 const grey = (who: Figure) => figure(who).replaceAll(DARK, '#d8d0c0')
-const stars = (count: number) => Array.from({ length: count }, (_, i) => `<circle cx="${-900 + ((i * i * 61 + i * 173) % 2760)}" cy="${-260 + ((i * i * 41 + i * 89) % 520)}" r="${1.3 + (i % 3)}" fill="${CREAM}" opacity="0.8"/>`).join('')
+export const stars = (count: number) => Array.from({ length: count }, (_, i) => `<circle cx="${-900 + ((i * i * 61 + i * 173) % 2760)}" cy="${-260 + ((i * i * 41 + i * 89) % 520)}" r="${1.3 + (i % 3)}" fill="${CREAM}" opacity="0.8"/>`).join('')
 const coins = (at: readonly (readonly [number, number])[], r = 7) => at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>`).join('')
-const staff = (x: number, y: number, top: number, lean = 6) => ['11', '6'].map((width, i) => `<path d="M${x} ${y} L${x + lean} ${top}" stroke="${i ? '#b48552' : INK}" stroke-width="${width}" stroke-linecap="round"/>`).join('')
+export const staff = (x: number, y: number, top: number, lean = 6) => ['11', '6'].map((width, i) => `<path d="M${x} ${y} L${x + lean} ${top}" stroke="${i ? '#b48552' : INK}" stroke-width="${width}" stroke-linecap="round"/>`).join('')
 const fire = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-linecap="round"><path d="M-34 4 L34 -12 M-34 -12 L34 4" stroke-width="13"/><path d="M-34 4 L34 -12 M-34 -12 L34 4" stroke="#7a4a2c" stroke-width="8"/>
   <path d="M-24 -10 Q-34 -40 -8 -58 Q-10 -76 4 -92 Q8 -66 24 -48 Q34 -24 20 -10 Z" fill="#ff8a3a" stroke-width="3"/><path d="M-11 -10 Q-15 -28 2 -46 Q16 -28 11 -10 Z" fill="${GOLD}" stroke="none"/></g>`
 const house = (x: number, y: number, s: number, wall: string, door: string) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="4"><path d="M-150 0 V-150 H150 V0 Z" fill="${wall}"/><path d="M-150 -34 H150 V-22 H-150 Z" fill="${CREAM}" stroke-width="2"/>

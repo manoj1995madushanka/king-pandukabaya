@@ -2,13 +2,17 @@ import { describe, expect, it } from 'vitest'
 import list from '../src/audio/voice/si.json'
 import { recordings } from '../src/audio/voice/si'
 import { HerdsmenChapter } from '../src/sim/herdsmen/rules'
-import { lines } from '../src/text/lines'
+import { type LineId, lines } from '../src/text/lines'
 import { Subtitles } from '../src/ui/subtitles'
 import { texts } from '../tools/voice/texts'
 import { DATTAS_TUNE } from '../src/audio/tunes'
 import type { Chapter } from '../src/sim/chapter'
 import { TUNE_SECONDS } from '../src/sim/teacher/rules'
 import { Bot, careful, CAREFUL_ROUTE, nearPerfect, RUNNERS_ROUTE, type Style } from './herdsmen/bot'
+import { GOLD_SECONDS, LeavesChapter } from '../src/sim/leaves/rules'
+import { LASTS, type Told } from '../src/sim/leaves/talk'
+import { leaders } from './leader'
+import { Bot as LeavesBot } from './leaves/bot'
 import { players } from './teacher/bot'
 import { atTheMountain } from './teacher/starts'
 
@@ -39,10 +43,10 @@ describe('the Sinhala voice', () => {
 
 /** Hears everything that is said from now on, with the real lengths of the recordings, and when each thing happens. As main.ts does it. */
 function listenTo(chapter: Chapter) {
-  const heard = { now: 0, spoken: [] as { from: number; to: number }[], at: {} as Record<string, number> }, step = chapter.step.bind(chapter)
+  const heard = { now: 0, spoken: [] as { id: LineId; from: number; to: number }[], said: [] as LineId[], at: {} as Record<string, number> }, step = chapter.step.bind(chapter)
   const subtitles = new Subtitles(id => {
     const { seconds } = recordings.get(lines[id].si)!
-    heard.spoken.push({ from: heard.now, to: heard.now + seconds })
+    heard.spoken.push({ id, from: heard.now, to: heard.now + seconds })
     return seconds
   })
   chapter.step = (input, dt) => {
@@ -50,7 +54,7 @@ function listenTo(chapter: Chapter) {
     heard.now += dt
     for (const event of chapter.takeEvents()) {
       if (event.type === 'scene' || event.type === 'quiet') { subtitles.hush(); heard.spoken.forEach(s => { s.to = Math.min(s.to, heard.now) }) }
-      if (event.type === 'line') subtitles.say(event.id)
+      if (event.type === 'line') { heard.said.push(event.id); subtitles.say(event.id) }
       if (event.type === 'moment') heard.at[event.name] = heard.now
       if (event.type === 'scene') heard.at[event.scene] = heard.now
     }
@@ -104,5 +108,28 @@ describe('the tune that Aba plays to its end', () => {
     expect(heard.spoken.some(s => s.to > tune! + 0.001)).toBe(false)
     // The epilogue is read aloud as soon as it is there.
     expect(epilogue).toBeGreaterThanOrEqual(quiet)
+  })
+})
+
+describe('the talks of Chapter 4', () => {
+  it.each(Object.keys(LASTS) as Told[])('lets "%s" finish, in both languages', id => {
+    const { si, en } = lines[id], needs = Math.max(1.5 + en.length * 0.052, recordings.get(si)!.seconds + 0.3)
+    expect(LASTS[id]).toBeGreaterThanOrEqual(needs)
+    // Nobody waits long after it.
+    expect(LASTS[id]).toBeLessThan(needs + 0.5)
+  })
+
+  it.each([['promise', 'nearPerfect'], ['try', 'silent']] as const)('all of them are heard to their end, and nobody speaks while the leaves turn to gold: %s, %s', (word, who) => {
+    const bot = new LeavesBot(new LeavesChapter(null, { helped: ['tank', 'rice'] }), leaders[who]), heard = listenTo(bot.chapter)
+    bot.sayName()
+    bot.feed()
+    const gold = heard.now
+    bot.until(() => bot.state.gold! > GOLD_SECONDS)
+    expect(heard.spoken.some(s => s.to > gold + 0.05)).toBe(false)
+    for (const play of [() => bot.answer(word), () => bot.fight(), () => bot.evening(), () => bot.meetBrothers(), () => bot.toFather(), () => bot.toBoat()]) play()
+    const told = (id: LineId) => id in LASTS
+    expect(heard.spoken.filter(s => told(s.id)).map(s => s.id)).toEqual(heard.said.filter(told))
+    expect(heard.spoken.filter(s => told(s.id) && s.to < s.from + recordings.get(lines[s.id].si)!.seconds - 0.05).map(s => s.id)).toEqual([])
+    expect(heard.said.filter(told).length).toBeGreaterThan(25)
   })
 })

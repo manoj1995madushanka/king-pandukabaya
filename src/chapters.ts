@@ -1,16 +1,19 @@
 /** The list of chapters, with everything the game needs to open one. */
 import type { ChapterSound } from './audio/chapter-sound'
 import { herdsmenSound } from './audio/herdsmen'
+import { leavesSound } from './audio/leaves'
 import { pondSound } from './audio/pond'
 import { teacherSound } from './audio/teacher'
 import type { Chapter, ChapterId, Save } from './sim/chapter'
 import { HerdsmenChapter, isHerdsmenState } from './sim/herdsmen/rules'
+import { isLeavesState, LeavesChapter } from './sim/leaves/rules'
 import { isPondState, PondChapter, readPondResult } from './sim/pond/rules'
-import { isTeacherState, readPast, TeacherChapter } from './sim/teacher/rules'
+import { isTeacherState, readPast, readTeacherResult, TeacherChapter } from './sim/teacher/rules'
 import { chapterLines, type Line } from './text/lines'
 import type { TextId } from './text/ui'
 import type { ChapterPages } from './ui/chapter-pages'
 import { herdsmenPages } from './ui/herdsmen'
+import { leavesPages } from './ui/leaves'
 import { pondPages } from './ui/pond'
 import { teacherPages } from './ui/teacher'
 import type { Scenery } from './view/scenery'
@@ -45,6 +48,10 @@ export const chapters: readonly ChapterInfo[] = [
   {
     id: 'teacher', title: 'chapter3', start: (save, results) => new TeacherChapter(save, readPast(results('pond'), results('herdsmen'))), accepts: isTeacherState,
     pages: teacherPages, sound: teacherSound, lines: chapterLines.teacher, scenery: async rich => new (await import('./view/teacher/scenery')).TeacherScenery(rich),
+  },
+  {
+    id: 'leaves', title: 'chapter4', start: (save, results) => new LeavesChapter(save, readTeacherResult(results('teacher'))), accepts: isLeavesState,
+    pages: leavesPages, sound: leavesSound, lines: chapterLines.leaves, scenery: async rich => new (await import('./view/leaves/scenery')).LeavesScenery(rich),
   },
 ]
 

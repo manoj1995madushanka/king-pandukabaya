@@ -26,7 +26,6 @@ export const teacherPages: ChapterPages<TeacherState, TeacherResult> = {
         left.length ? left.map(v => ui[VILLAGE[v].left][language]).join(' ') : ui.endLeftNobody[language],
         ui.endNamed[language],
       ],
-      next: 'endNext',
     }
   },
 }

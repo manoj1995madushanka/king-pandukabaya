@@ -9,6 +9,8 @@ export interface Atmosphere {
   readonly mood: MoodColours
   readonly fog: THREE.Fog
   readonly sky: THREE.Object3D
+  /** The far hills. A chapter may turn them, so that the great rock does not stand behind something else. */
+  readonly horizon: THREE.Object3D
   /** The light of the sun, or of whatever shines instead of it. */
   readonly sun: THREE.DirectionalLight
   readonly camera: THREE.PerspectiveCamera
@@ -17,6 +19,7 @@ export interface Atmosphere {
 /** What a chapter puts on the stage. It reads the state and decides nothing. */
 export interface Scenery<State extends ChapterState = ChapterState> {
   readonly group: THREE.Object3D
+  /** It may become another one in the middle of a chapter. */
   readonly world: World
   /** In this chapter a blink stands for hours or months. The light changes behind it, all at once. */
   readonly longBlinks?: boolean

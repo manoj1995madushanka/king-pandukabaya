@@ -4,6 +4,7 @@ import type { ChapterId } from '../sim/chapter'
 export type Language = 'si' | 'en'
 export type Speaker = 'father' | 'aba' | 'sena' | 'sumana' | 'deva' | 'vela' | 'nanda' | 'captain' | 'light' | 'datta' | 'sona' | 'mitta'
   | 'pandula' | 'canda' | 'uttara' | 'gutta' | 'chuti' | 'bharana' | 'man'
+  | 'pali' | 'siva' | 'gaja' | 'ravi' | 'megha' | 'mayura' | 'hansa' | 'reaper'
 export interface Line { speaker: Speaker; si: string; en: string }
 
 export const speakers: Record<Speaker, Record<Language, string>> = {
@@ -26,6 +27,14 @@ export const speakers: Record<Speaker, Record<Language, string>> = {
   chuti: { si: 'චූටි', en: 'Chuti' },
   bharana: { si: 'භරණ', en: 'Bharana' },
   man: { si: 'මිනිහෙක්', en: 'A man' },
+  pali: { si: 'පාලි', en: 'Pali' },
+  siva: { si: 'ගිරිකණ්ඩසිව', en: 'Girikandasiva' },
+  gaja: { si: 'ගජ', en: 'Gaja' },
+  ravi: { si: 'රවි', en: 'Ravi' },
+  megha: { si: 'මේඝ', en: 'Megha' },
+  mayura: { si: 'මයූර', en: 'Mayura' },
+  hansa: { si: 'හංස', en: 'Hansa' },
+  reaper: { si: 'ගොයම් කපන්නෙක්', en: 'A reaper' },
 }
 
 const line = (speaker: Speaker, si: string, en: string): Line => ({ speaker, si, en })
@@ -193,8 +202,78 @@ const teacher = {
   'aba.tune': line('aba', 'දත්ත සීයාගේ බටනලාව. මේ පාර මම ඉවර වෙනකම්ම වයනවා.', 'Old Datta\'s flute. This time I will play it to the end.'),
 } satisfies Record<string, Line>
 
-export const lines = { ...pond, ...herdsmen, ...teacher }
+const leaves = {
+  'reaper.run': line('reaper', 'හෙල්ල තියෙන මිනිස්සු! කරත්තය දාලා දුවපල්ලා!', 'Men with spears! Leave the wagon and run!'),
+  'pali.stays': line('pali', 'මම දුවන්නේ නෑ. මේ කෑම ගොයම් කපන අයට. නුඹ කවුද?', 'I am not running. This food is for the reapers. Who are you?'),
+  'aba.hunted': line('aba', 'මම පණ්ඩුකාභය. ගොඩක් අය මාව හොයනවා.', 'I am Pandukabhaya. Many people are looking for me.'),
+  'pali.name': line('pali', 'මම පාලි. නුඹව හොයන කෙනෙක් තමයි මගේ තාත්තා, ගිරිකණ්ඩසිව.', 'I am Pali. One of them is my father, Girikandasiva.'),
+  'aba.hungry': line('aba', 'මගේ මිනිස්සු දවස් තුනක් කාලා නෑ. ඔවුන්ට කෑම ටිකක් දෙන්න පුළුවන්ද?', 'My men have not eaten for three days. Could you give them some of this food?'),
+  'pali.asks': line('pali', 'නුඹට හෙල්ල තියෙනවා. ඒත් නුඹ ඉල්ලනවා. එහෙනම් නුග කොළ ටිකක් ගේන්න. මගේ ළඟ පිඟන් නෑ.', 'You have spears, and still you ask. Then bring me some banyan leaves. I have no plates.'),
+
+  'pali.rice': line('pali', 'මේ කෑම හතළිහකට විතරයි. නුඹේ මිනිස්සු කීදෙනෙක්ද?', 'This is food for forty. How many are your men?'),
+  'aba.many': line('aba', 'එක්දහස් දෙසීයයි.', 'Twelve hundred.'),
+  'pali.share': line('pali', 'එහෙනම් බෙදලා බලමු, කොච්චර දුර යනවද කියලා.', 'Then let us share it, and see how far it goes.'),
+  'man.eats': line('man', 'හාමිනේ, නුඹටත් ටිකක් තියාගන්න.', 'Lady, keep a little for yourself.'),
+  'man.sun': line('man', 'ඒ... ඒ ඉර එළිය විතරයි.', 'It is... it is only the sun.'),
+  'pali.come': line('pali', 'මම නුඹ එක්ක එනවා, අබා. කවුරුත් මට කිව්වේ නෑ. මමයි තීරණය කළේ.', 'I am coming with you, Aba. Nobody has told me to. I have decided it.'),
+  'pali.promise': line('pali', 'ඒත් තාත්තයි මගේ සහෝදරයෝ පස්දෙනයි මගේ පස්සේ එයි. ඔවුන්ව මරන්නේ නෑ කියලා පොරොන්දු වෙන්න.', 'But my father and my five brothers will come after me. Promise me that they will live.'),
+  'aba.vow': line('aba', 'මම පොරොන්දු වෙනවා.', 'I promise.'),
+  'aba.try': line('aba', 'මම උත්සාහ කරන්නම්.', 'I will try.'),
+  'pali.heard': line('pali', 'මම ඒ වචන මතක තියාගන්නවා.', 'I will remember those words.'),
+
+  'canda.soldiers': line('canda', 'පාලිගේ තාත්තාගේ හේවායෝ! අබා, මිනිස්සු බලාගෙන ඉන්නේ නුඹේ වචනෙට.', 'Her father\'s soldiers! Aba, the men are waiting for your word.'),
+  'canda.stay': line('canda', 'ඔවුන් එන පැත්ත බලලා කියන්න: මෙතන ඉන්න! එකට හිටගෙන ඉන්න පෙළක් කැඩෙන්නේ නෑ.', 'Look to where they come from, and say: stay here! Men who stand together do not break.'),
+  'canda.follow': line('canda', 'දැන් ඔවුන්ට හති! කියන්න: මගේ පස්සේ එන්න!', 'Now they are out of breath! Say: follow me!'),
+  'canda.again': line('canda', 'ඔවුන් ආපහු එනවා. ඉස්සෙල්ලා ඉන්න. ඊට පස්සේ යන්න.', 'They are coming again. First stay. Then go.'),
+  'canda.two': line('canda', 'හරියට කඩු පුහුණුව වගේ! තව දෙගොල්ලක් එනවා. පැත්තෙන් එන අය ගැන බලාගන්න. මම කඳවුරට යනවා.', 'Just like the sword lesson! Two more bands are coming. Mind your sides. I will look after the camp.'),
+  'man.side': line('man', 'පැත්තෙන්! ඔවුන් එන්නේ පැත්තෙන්!', 'From the side! They are coming from the side!'),
+  'man.held': line('man', 'පෙළ කැඩුණේ නෑ!', 'The line has held!'),
+  'canda.back': line('canda', 'මම තව මිනිස්සු ගෙනාවා. ඔවුන් දැන් දුවයි.', 'I have brought more men. Now they will run.'),
+  'man.won': line('man', 'ඔවුන් දුවනවා! කුමාරයා දිනුවා!', 'They are running! The prince has won!'),
+  'aba.stands': line('aba', 'මාව බිම තියන්න. මට හිටගන්න පුළුවන්.', 'Put me down. I can stand.'),
+
+  'pali.flags': line('pali', 'හෙට එන්නේ මගේ සහෝදරයෝ. මේ ඔවුන්ගේ කොඩි. බලන්න.', 'Tomorrow my brothers will come. These are their flags. Look.'),
+  'pali.gaja': line('pali', 'ගජ, ලොකු අයියා. එයා අපි ඔක්කොමව කරේ තියාගෙන ගියා.', 'Gaja, the eldest. He carried all of us on his shoulders.'),
+  'pali.ravi': line('pali', 'රවි. එයාට ඉක්මනට තරහ යනවා. ඒ වගේම ඉක්මනට දුක හිතෙනවා.', 'Ravi. He is angry quickly, and sorry just as quickly.'),
+  'pali.megha': line('pali', 'මේඝ. එයා කතා කරන්නේ ටිකයි. එයා එනකොට නුඹට ඇහෙන්නේ නෑ.', 'Megha. He says little. You will not hear him coming.'),
+  'pali.mayura': line('pali', 'මයූර. හැමෝම බලන්නේ තමන් දිහා කියලා එයා හිතනවා.', 'Mayura. He thinks that everybody is looking at him.'),
+  'pali.hansa': line('pali', 'හංස, බාල අයියා. කාටවත් ඇහෙන්නේ නෑ කියලා හිතුවම එයා සින්දු කියනවා.', 'Hansa, the youngest. He sings when he thinks that nobody can hear him.'),
+  'canda.tomorrow': line('canda', 'හෙට කඩුවක් ඇදගෙන නුඹේ පිටිපස්සේ ඉන්න කෙනෙක්ව මම ඉතුරු කරන්නේ නෑ, අබා.', 'Tomorrow I will not leave a man with a drawn sword behind your back, Aba.'),
+  'canda.stranger': line('canda', 'ඔවුන් කුමාරවරු. මම පිටස්තරයෙක්. ඔවුන් මට යටත් වෙන්නේ නෑ. ඒත් නුඹ ඔවුන්ගේ නෑයෙක්.', 'They are princes, and I am a stranger. To me they will not give up. To you they might. You are their cousin.'),
+  'canda.first': line('canda', 'ඒ නිසා මට කලින් ඔවුන් ළඟට යන්න.', 'So reach them before I do.'),
+  'aba.leaf': line('aba', 'මේක තවම රත්තරන්. ඒත් දැන් ඉර නෑ.', 'It is still gold. And now there is no sun.'),
+
+  'pali.there': line('pali', 'ඔවුන් ආවා! අබා, නුඹ කිව්ව දේ මතකද?', 'They are here! Aba, do you remember what you said?'),
+  'canda.far': line('canda', 'ළඟ ඉන්න අය නුඹට. දුරින්ම ඉන්න කෙනා මට.', 'You take the near ones. The one who is furthest away is mine.'),
+  'man.canda': line('man', 'චන්ද එයා ළඟට ගියා! ඉක්මන් කරන්න!', 'Canda has reached him! Hurry!'),
+  'aba.cousin': line('aba', 'මම නුඹේ නෑයෙක්. කඩුව බිම තියන්න.', 'I am your cousin. Put down your sword.'),
+  'gaja.yields': line('gaja', 'නංගි හොඳින්ද? එහෙනම් මේ කඩුව ගන්න.', 'Is my sister well? Then take this sword.'),
+  'ravi.yields': line('ravi', 'මට තරහයි! ඒත්... හරි. මෙන්න.', 'I am angry! But... all right. Here.'),
+  'megha.yields': line('megha', 'හොඳයි.', 'Good.'),
+  'mayura.yields': line('mayura', 'කවුරුත් බලන්නේ නැද්ද? එහෙනම් මෙන්න කඩුව.', 'Is nobody looking? Then here is my sword.'),
+  'hansa.yields': line('hansa', 'මට සටන් කරන්න ඕන වුණේ නෑ. කවදාවත්.', 'I never wanted to fight. Never.'),
+
+  'siva.sons': line('siva', 'මගේ පුත්තු කෝ?', 'Where are my sons?'),
+  'siva.flags': line('siva', 'මේ කොඩි මැහුවේ ඔවුන්ගේ අම්මා.', 'Their mother sewed these flags.'),
+  'siva.nobody': line('siva', 'දැන් ගෙදර කවුරුත් නෑ.', 'Now there is nobody at home.'),
+  'aba.sword': line('aba', 'මේ ගජගේ කඩුව. ඔවුන් පස්දෙනාම ජීවතුන් අතර.', 'This is Gaja\'s sword. All five of them are alive.'),
+  'siva.all': line('siva', 'පස්දෙනාම. නුඹට ඔවුන්ව මරන්න තිබුණා. මම නම් නුඹව මරනවා.', 'All five. You could have killed them. I would have killed you.'),
+  'siva.goes': line('siva', 'මම ආයෙත් නුඹට විරුද්ධව කඩුවක් ගන්නේ නෑ. ඒ නුඹ වෙනුවෙන් නෙමෙයි. මගේ දුව වෙනුවෙන්.', 'I will not lift a sword against you again. Not for your sake. For my daughter\'s.'),
+
+  'pali.lost.gaja': line('pali', 'ගජ අයියා.', 'Gaja, my brother.'),
+  'pali.lost.ravi': line('pali', 'රවි අයියා.', 'Ravi, my brother.'),
+  'pali.lost.megha': line('pali', 'මේඝ අයියා.', 'Megha, my brother.'),
+  'pali.lost.mayura': line('pali', 'මයූර අයියා.', 'Mayura, my brother.'),
+  'pali.lost.hansa': line('pali', 'හංස අයියා.', 'Hansa, my brother.'),
+  'pali.kept': line('pali', 'නුඹ වචනේ රැක්කා. කුමාරයෙක්ට ඒක පුළුවන් කියලා මම දැනගෙන හිටියේ නෑ.', 'You kept your word. I did not know that a prince could.'),
+  'pali.more': line('pali', 'නුඹ කිව්වේ උත්සාහ කරන්නම් කියලා. ඒත් පොරොන්දු වෙන ගොඩක් අයට වඩා නුඹ කළා.', 'You said that you would try. You did more than most who promise.'),
+  'pali.broken': line('pali', 'නුඹ පොරොන්දු වුණා.', 'You promised.'),
+  'pali.honest': line('pali', 'නුඹ මට බොරු කිව්වේ නෑ. මම ඒකත් මතක තියාගන්නවා.', 'You did not lie to me. I will remember that too.'),
+  'pali.tonight': line('pali', 'අද රෑ මට කතා කරන්න එපා.', 'Do not speak to me tonight.'),
+} satisfies Record<string, Line>
+
+export const lines = { ...pond, ...herdsmen, ...teacher, ...leaves }
 /** The lines that were written for each chapter. */
-export const chapterLines: Record<ChapterId, readonly Line[]> = { pond: Object.values(pond), herdsmen: Object.values(herdsmen), teacher: Object.values(teacher) }
+export const chapterLines: Record<ChapterId, readonly Line[]> = { pond: Object.values(pond), herdsmen: Object.values(herdsmen), teacher: Object.values(teacher), leaves: Object.values(leaves) }
 
 export type LineId = keyof typeof lines

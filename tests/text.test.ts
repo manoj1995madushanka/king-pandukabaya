@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { lines, speakers } from '../src/text/lines'
-import { fourYears, listed, prologue, type Text, ui, yearsBetween } from '../src/text/ui'
+import { chapterLines, lines, speakers } from '../src/text/lines'
+import { fourYears, hungryYears, listed, menStill, prologue, type Text, ui, yearsBetween } from '../src/text/ui'
 
 const named = (name: string, texts: Text[]) => Object.fromEntries(texts.map((text, i) => [`${name} ${i + 1}`, text]))
 const everything = Object.entries<Text>({
   ...lines, ...speakers, ...ui, ...named('prologue', prologue), ...named('cloth taken', yearsBetween(true)), ...named('cloth left', yearsBetween(false)),
   ...named('Sena left', fourYears('home', false)), ...named('Sena lost', fourYears('lost', true)),
+  ...named('friends came', hungryYears([speakers.uttara, speakers.gutta])), ...named('nobody came', hungryYears([])), ...named('men still there', Array.from({ length: 13 }, (_, men) => menStill(men))),
 })
 const SINHALA = /[\u0D80-\u0DFF]/
 
@@ -16,6 +17,10 @@ describe('every text', () => {
     expect(first).toMatch(SINHALA)
     expect(second).toMatch(/[A-Za-z]/)
     expect(second).not.toMatch(SINHALA)
+  })
+
+  it('of a chapter never takes the place of a line in another chapter', () => {
+    expect(Object.values(chapterLines).reduce((sum, all) => sum + all.length, 0)).toBe(Object.keys(lines).length)
   })
 
   it('puts names in a row without borrowing words from the other language', () => {

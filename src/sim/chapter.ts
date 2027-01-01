@@ -12,7 +12,7 @@ import { approach } from './math'
 import type { Input, Player } from './player'
 import type { Point } from './world'
 
-export type ChapterId = 'pond' | 'herdsmen' | 'teacher'
+export type ChapterId = 'pond' | 'herdsmen' | 'teacher' | 'leaves'
 
 /** A chapter opens with painted panels and closes with an epilogue. Nothing moves in either. */
 export type SharedScene = 'prologue' | 'epilogue'
@@ -40,6 +40,7 @@ export type GameEvent =
 export interface Marker extends Point {
   y: number
   kind: 'cloth' | 'pod' | 'light' | 'friend' | 'tree' | 'home' | 'camp' | 'track' | 'deer' | 'sena' | 'flute' | 'pot' | 'tank' | 'forest' | 'rice' | 'stone' | 'child' | 'mountain'
+    | 'wagon' | 'leaf' | 'bowl' | 'flag' | 'canda' | 'boat'
 }
 
 /** Everything shown over the picture, in ids and numbers. The screen finds the words. */
@@ -65,6 +66,8 @@ export interface Hud {
   footing: number | null
   /** How far the bow is drawn, from 0 to 1, and what the arrow would fly to. Null when he is not aiming. */
   bow: { drawn: number; at: { x: number; y: number; z: number }; meets: boolean } | null
+  /** What the order button tells his men, and how many of them there are. Null when he leads nobody. */
+  order: { text: TextId; men: number } | null
   /** Who has noticed him, and how nearly he is caught, from 0 to 1. Null while nobody has. */
   noticed: { text: TextId; level: number } | null
   /** How red the edges of the picture are, from 0 to 1. */
@@ -77,7 +80,7 @@ export interface Hud {
 
 /** Nothing over the picture. A chapter adds what it needs. */
 export const emptyHud: Readonly<Hud> = {
-  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null,
+  goal: null, count: null, hint: null, prompt: null, choice: null, act: null, down: null, breath: null, clock: null, flute: null, footing: null, bow: null, order: null,
   noticed: null, danger: 0, caught: 'caught', markers: [],
 }
 

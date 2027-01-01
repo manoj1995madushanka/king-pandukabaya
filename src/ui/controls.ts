@@ -7,6 +7,7 @@ const STICK_REACH = 56
 export class Controls {
   private readonly keys = new Set<string>()
   private actPressed = false
+  private orderPressed = false
   private chosen: 0 | 1 | undefined
   private lookX = 0
   private lookY = 0
@@ -26,6 +27,7 @@ export class Controls {
       if (!this.enabled) return
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault()
       if (e.code === 'KeyE' && !e.repeat) this.actPressed = true
+      if (e.code === 'KeyQ' && !e.repeat) this.order()
       if (/^(Digit|Numpad)[12]$/.test(e.code)) this.choose(e.code.endsWith('1') ? 0 : 1)
       this.keys.add(e.code)
     })
@@ -68,6 +70,8 @@ export class Controls {
   }
 
   press() { if (this.enabled) this.actPressed = true }
+  /** Gives his men the other order. */
+  order() { if (this.enabled) this.orderPressed = true }
 
   /** Turns the view by so many pixels of a finger or of the mouse. */
   turn(dx: number, dy: number, touch: boolean) {
@@ -80,7 +84,7 @@ export class Controls {
 
   release() {
     this.keys.clear()
-    this.actPressed = this.downHeld = this.actHeld = false
+    this.actPressed = this.orderPressed = this.downHeld = this.actHeld = false
     this.chosen = undefined
     this.stick = this.drag = null
     this.on.stick(null)
@@ -107,9 +111,9 @@ export class Controls {
     const input: Input = {
       moveX: Math.sin(yaw) * ahead - Math.cos(yaw) * side,
       moveZ: Math.cos(yaw) * ahead + Math.sin(yaw) * side,
-      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, hold: this.actHeld || held('KeyE'), aim, choose: this.chosen,
+      run, down: this.downHeld || held('Space', 'KeyC'), act: this.actPressed, hold: this.actHeld || held('KeyE'), order: this.orderPressed, aim, choose: this.chosen,
     }
-    this.actPressed = false
+    this.actPressed = this.orderPressed = false
     this.chosen = undefined
     return input
   }

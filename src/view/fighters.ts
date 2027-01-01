@@ -32,10 +32,14 @@ interface Body {
   dropped: number
 }
 
+type Acts = (m: Fighter, i: number) => readonly [Pose, number] | null
+
 /** Seconds in which two men who keep each other busy strike once each. */
 const SPAR = 1.7
 /** How far above the ground an arrow leaves the bow, and how far before his feet it lands. */
 const ARROW_UP = 1.4, BEFORE = 0.75
+/** Whoever cannot defend himself for longer than this has run too far. */
+const OUT_OF_BREATH = 3
 
 export class Fighters {
   readonly group = new THREE.Group()
@@ -46,15 +50,15 @@ export class Fighters {
   private worn: (Body | null)[] = []
   private men: readonly Fighter[] = []
 
-  /** `looks` lists every body there is. No more men than that can be seen in one scene. */
-  constructor(private readonly heightAt: World['heightAt'], looks: readonly (readonly [name: string, look: Look])[]) {
-    this.bodies = looks.map(([name, look]) => this.makeBody(name, look))
+  /** `looks` lists every body there is, and the colour of the cloth on his spear. No more men than that can be seen in one scene. */
+  constructor(private readonly heightAt: World['heightAt'], looks: readonly (readonly [name: string, look: Look, colour?: number])[]) {
+    this.bodies = looks.map(one => this.makeBody(...one))
     this.arrows = Array.from({ length: 12 }, () => ({ mesh: makeArrow(), from: null }))
     this.group.add(...this.arrows.map(a => a.mesh), this.sparks.group)
   }
 
-  private makeBody(name: string, look: Look): Body {
-    const person = new Person(look), shade = makeShade(look.height * 0.75), weapons = () => ({ sword: makeSword(), spear: inFist(makeSpear(), look.height), stick: makeSword(true) })
+  private makeBody(name: string, look: Look, colour?: number): Body {
+    const person = new Person(look), shade = makeShade(look.height * 0.75), weapons = () => ({ sword: makeSword(), spear: inFist(makeSpear(colour), look.height), stick: makeSword(true) })
     const held = weapons(), fallen = weapons(), danger = makeAlarmMark(), open = makeOpenMark()
     for (const weapon of Object.values(held)) person.arm(weapon)
     this.group.add(person.group, shade, danger, open, ...Object.values(fallen))
@@ -79,11 +83,12 @@ export class Fighters {
     })
   }
 
-  update(fight: Fight, looksLike: (m: Fighter) => string, dt: number) {
+  /** `acts` says what somebody does who goes with his band, when that is not a plain walk. */
+  update(fight: Fight, looksLike: (m: Fighter) => string, dt: number, acts?: Acts) {
     // Men who woke up again are new in the rules, and the same people here.
     if (fight.men.length !== this.men.length || fight.men.some((m, i) => m.band !== this.men[i]!.band || m.weapon !== this.men[i]!.weapon)) this.dress(fight.men, looksLike)
     this.men = fight.men
-    fight.men.forEach((m, i) => { const body = this.worn[i]; if (body) this.place(body, m, i, dt) })
+    fight.men.forEach((m, i) => { const body = this.worn[i]; if (body) this.place(body, m, i, dt, acts) })
     this.arrows.forEach((a, i) => this.fly(a, fight.arrows[i], fight))
     this.sparks.update(dt)
   }
@@ -96,7 +101,7 @@ export class Fighters {
     if (moment === 'struck' || moment === 'yield') this.sparks.show(at(1.3, 1.1), 0.75, 0xfff0c8)
   }
 
-  private place(b: Body, m: Fighter, i: number, dt: number) {
+  private place(b: Body, m: Fighter, i: number, dt: number, acts?: Acts) {
     const { person } = b, visible = m.mode !== 'gone', y = Math.max(this.heightAt(m.x, m.z), -0.55), moved = distance(b.x, b.z, m.x, m.z)
     if (b.mode !== m.mode) { b.before = b.mode; b.mode = m.mode }
     if (b.armed && !isArmed(m)) { b.armed = false; b.dropped = 0; const fallen = b.fallen[m.weapon]; fallen.position.set(m.x + Math.cos(m.heading) * 0.35, 0, m.z - Math.sin(m.heading) * 0.35); fallen.rotation.set(0, m.heading + 0.9, 0); fallen.visible = m.mode !== 'gone' }
@@ -112,7 +117,7 @@ export class Fighters {
     person.group.position.set(m.x, y, m.z)
     person.group.rotation.y = turnTowards(person.group.rotation.y, m.heading, dt * 12)
     b.shade.position.set(m.x, y + 0.03, m.z)
-    const [pose, amount] = b.armed ? poseOf(b, m, i) : m.mode === 'yield' ? ['yield', 0] as const : [b.speed > 2.8 ? 'run' : b.speed > 0.3 ? 'walk' : 'stand', 0] as const
+    const [pose, amount] = b.armed ? (m.mode === 'led' && b.speed < 2.6 && acts?.(m, i)) || poseOf(b, m, i) : m.mode === 'yield' ? ['yield', 0] as const : [b.speed > 2.8 ? 'run' : b.speed > 0.3 ? 'walk' : 'stand', 0] as const
     person.spear = b.armed && m.weapon === 'spear'
     person.grip = person.spear && (pose === 'stand' || pose === 'walk' || pose === 'run') ? 'staff' : null
     const gaze = (m as Fighter & { gaze?: number }).gaze
@@ -162,11 +167,12 @@ function poseOf(b: Body, m: Fighter, i: number): readonly [Pose, number] {
   const walks = b.speed > 0.3
   switch (m.mode) {
     case 'lift': return ['lift', m.time / (m.long || 1)]
-    case 'open': return b.before === 'lift' && m.time < 0.16 ? ['strike', 0.3] : ['open', 0]
+    case 'open': return b.before === 'lift' && m.time < 0.16 ? ['strike', 0.3] : [m.long > OUT_OF_BREATH ? 'panting' : 'open', 0]
     case 'stopped': return ['startled', 0]
     // He steps back after his own blow, or because of Aba's.
     case 'back': return b.before === 'lift' ? ['strike', 0.3 + m.time] : m.time < 0.45 ? ['knocked', 0] : ['ready', 0]
     case 'busy': return b.speed > 2.6 ? ['run', 0] : spar(i, 0)
+    case 'led': return [walks ? (b.speed > 2.8 ? 'run' : 'walk') : 'ready', 0]
     case 'ready': return b.speed > 2.6 ? ['run', 0] : ['ready', 0]
     case 'flee': return ['run', 0]
     case 'yield': return ['stand', 0]
@@ -175,7 +181,7 @@ function poseOf(b: Body, m: Fighter, i: number): readonly [Pose, number] {
 }
 
 /** Two who keep each other busy strike in turns. `side` is 0 for the man and 1 for the friend. */
-function spar(pair: number, side: 0 | 1): readonly [Pose, number] {
+export function spar(pair: number, side: 0 | 1): readonly [Pose, number] {
   const t = ((clock.value / SPAR + pair * 0.37 + side * 0.5) % 1) * SPAR
   return t < 0.45 ? ['lift', t / 0.45] : t < 0.8 ? ['strike', (t - 0.45) / 0.45] : t < 0.95 ? ['ready', 0] : t < 1.5 ? ['guard', 0] : ['ready', 0]
 }

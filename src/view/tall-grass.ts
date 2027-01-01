@@ -1,4 +1,4 @@
-/** Grass as high as a man: a place to hide. */
+/** Grass as high as a man: a place to hide. And ripe rice, which reaches to his hips and moves in the same way. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Point, World } from '../sim/world'
@@ -39,6 +39,24 @@ function tuft(random: () => number): THREE.BufferGeometry {
   return g
 }
 
+/** A plant of ripe rice. Its ears are so heavy that they hang. */
+function riceTuft(random: () => number): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 6; i++) {
+    const turn = i * 1.05 + random() * 0.4, out = 0.05 + random() * 0.13, long = HEIGHT * (0.78 + 0.2 * random()), lean = 0.2 + random() * 0.25, on = (g: THREE.BufferGeometry) => parts.push(g.rotateY(turn).translate(Math.sin(turn) * out, 0, Math.cos(turn) * out))
+    on(tint(blade(long, 0.07, lean), i % 2 ? 0xe0b64c : 0xc9b04e, 0x7d7a34))
+    if (i % 3 === 2) continue
+    // The ear: thin where it begins, then thick with grains, and bent down.
+    const ear = new THREE.PlaneGeometry(0.11, 0.46, 2, 5), p = ear.attributes.position!
+    for (let j = 0; j < p.count; j++) { const t = 0.5 - p.getY(j) / 0.46; p.setXYZ(j, p.getX(j) * (0.25 + Math.sin(Math.min(1, t * 1.1) * Math.PI) * 0.85), long * 0.94 + 0.1 * Math.sin(t * 2.6) - 0.36 * t * t, lean * 0.72 + 0.36 * t) }
+    on(tint(ear, 0xffd76a, 0xd8952f))
+  }
+  const g = mergeGeometries(parts), n = g.attributes.normal!
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0.25)
+  g.deleteAttribute('uv')
+  return g
+}
+
 const windAndPeople = /* glsl */ `
   vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0);
   vec2 root = instanceMatrix[3].xz;
@@ -71,6 +89,8 @@ export interface Meadow {
   patches: readonly (Point & { a: number; b: number })[]
   /** Where nothing grows, because somebody has walked or rested there. */
   isTrodden(x: number, z: number): boolean
+  /** Ripe rice grows here. Without it, it is grass. */
+  rice?: boolean
 }
 
 interface Cell { mesh: THREE.InstancedMesh; centre: Point; full: number }
@@ -85,8 +105,8 @@ export class TallGrass {
   }
 
   /** `perMetre` is the number of tufts on a square metre. */
-  constructor({ world: { heightAt, inTallGrass }, patches, isTrodden }: Meadow, perMetre: number) {
-    const random = seededRandom(404), shape = tuft(random), material = paint({ vertexColors: true, side: THREE.DoubleSide })
+  constructor({ world: { heightAt, inTallGrass }, patches, isTrodden, rice = false }: Meadow, perMetre: number) {
+    const random = seededRandom(404), shape = rice ? riceTuft(random) : tuft(random), high = rice ? 0.58 : 0.82, material = paint({ vertexColors: true, side: THREE.DoubleSide })
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms)
       shader.vertexShader = `uniform float uTime; uniform vec2 uEye, uAba; uniform vec4 uBends[${BENDS}];\n` + shader.vertexShader.replace('#include <project_vertex>', windAndPeople)
@@ -107,7 +127,7 @@ export class TallGrass {
     for (const [key, here] of spots) {
       const [cx, cz] = key.split(',').map(Number) as [number, number], mesh = new THREE.InstancedMesh(shape, material, here.length)
       here.forEach((s, i) => {
-        setInstance(mesh, i, s.x, heightAt(s.x, s.z) - 0.03, s.z, [1, 0.82 + random() * 0.3, 1], random() * 6.3)
+        setInstance(mesh, i, s.x, heightAt(s.x, s.z) - 0.03, s.z, [1, high + random() * (rice ? 0.1 : 0.3), 1], random() * 6.3)
         mesh.setColorAt(i, s.colour)
       })
       this.group.add(mesh)

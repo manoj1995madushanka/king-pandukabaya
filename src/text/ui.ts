@@ -130,6 +130,51 @@ export const ui = {
   actMountain: t('දවස ඉවරයි. කන්දට යන්න', 'End the day and go to the mountain'),
   actPlay: t('බටනලාව වයන්න', 'Play the flute'),
 
+  chapter4: t('හතරවන පරිච්ඡේදය: රත්තරන් කොළ', 'Chapter 4: The Golden Leaves'),
+  orderStay: t('මෙතන ඉන්න!', 'Stay here!'),
+  orderFollow: t('මගේ පස්සේ එන්න!', 'Follow me!'),
+  ownMen: t('මිනිස්සු', 'Men'),
+  brothersSafe: t('බේරුණු සහෝදරයෝ', 'Brothers saved'),
+  candaThere: t('චන්ද එයා ළඟ', 'Canda has reached him'),
+  knockedOver: t('මිනිස්සු ඔබව උස්සගෙන යනවා', 'Your men carry you away'),
+  hintOrder: t('Q: "මෙතන ඉන්න" සහ "මගේ පස්සේ එන්න"', 'Q: "Stay here" and "Follow me"'),
+  hintOrderTouch: t('උඩම බොත්තම: "මෙතන ඉන්න" සහ "මගේ පස්සේ එන්න"', 'The top button: "Stay here" and "Follow me"'),
+  hintStay: t('ඔවුන් දිහාට හැරිලා Q ඔබන්න: "මෙතන ඉන්න!"', 'Turn towards them and press Q: "Stay here!"'),
+  hintStayTouch: t('ඔවුන් දිහාට හැරිලා "මෙතන ඉන්න!" ඔබන්න', 'Turn towards them and tap "Stay here!"'),
+  hintFollow: t('Q ඔබන්න: "මගේ පස්සේ එන්න!". ඊට පස්සේ ඔවුන් මැදට යන්න', 'Press Q: "Follow me!". Then walk right into them'),
+  hintFollowTouch: t('"මගේ පස්සේ එන්න!" ඔබලා ඔවුන් මැදට යන්න', 'Tap "Follow me!", then walk right into them'),
+
+  goalWagon: t('කරත්තය ළඟට යන්න', 'Walk to the wagon'),
+  goalLeaves: t('නුග කොළ එකතු කරන්න', 'Pick up banyan leaves'),
+  goalBringLeaves: t('කොළ පාලිට දෙන්න', 'Bring the leaves to Pali'),
+  goalFeed: t('මිනිස්සුන්ට කෑම දෙන්න', 'Bring food to your men'),
+  goalPromisePali: t('පාලිට මොකද කියන්නේ?', 'What do you tell Pali?'),
+  goalStay: t('ඔවුන් එනවා. මිනිස්සුන්ව නවත්තන්න', 'They are coming. Make your men stand'),
+  goalHold: t('පෙළ තියාගන්න', 'Hold the line'),
+  goalLead: t('ඔවුන්ට හති! මිනිස්සුන්ව එක්කගෙන යන්න', 'They are out of breath! Lead your men into them'),
+  goalSoldiers: t('හේවායන්ව එළවන්න', 'Drive the soldiers away'),
+  goalFlags: t('පාලි ඇන්ද කොඩි බලන්න', 'Look at the flags that Pali has drawn'),
+  goalCanda: t('චන්ද එක්ක කතා කරන්න', 'Talk to Canda'),
+  goalSleep: t('ගින්දර ළඟ නිදාගන්න', 'Lie down by the fire'),
+  goalBrothers: t('චන්දට කලින් සහෝදරයෝ ළඟට යන්න', 'Reach the brothers before Canda does'),
+  goalCousin: t('ඔහු තනියම. ඔහුට කතා කරන්න', 'He is alone. Talk to him'),
+  goalLostFlags: t('බිම වැටුණු කොඩි ගන්න', 'Pick up the fallen flags'),
+  goalFather: t('ඔවුන්ගේ තාත්තා ළඟට යන්න', 'Go to their father'),
+  goalRiver: t('ඔරු ළඟට යන්න', 'Walk down to the boats'),
+
+  actLeaf: t('නුග කොළයක් ගන්න', 'Pick up a leaf'),
+  actGive: t('කොළ දෙන්න:', 'Give the leaves to'),
+  actFeed: t('කෑම දෙන්න', 'Give them food'),
+  actGold: t('රත්තරන් කොළය ගන්න', 'Pick up the golden leaf'),
+  actSleep: t('නිදාගන්න', 'Lie down'),
+  actCousin: t('"කඩුව බිම තියන්න"', '"Put down your sword"'),
+  actFlag: t('කොඩිය ගන්න', 'Pick up the flag'),
+  actFlags: t('කොඩි දෙන්න', 'Give him the flags'),
+  actSword: t('කඩුව දෙන්න', 'Give him the sword'),
+  actBoat: t('ඔරුවට නගින්න', 'Step into the boat'),
+  choicePromise: t('වචනේ දෙන්න', 'Give her your word'),
+  choiceTry: t('දන්න තරම විතරක් කියන්න', 'Say only what you are sure of'),
+
   endAll: t('හතර දෙනාම ගෙදර ආවා. මිනිස්සු කුමාරවරුන්ට බොරුවක් කීවා. කුමාරවරු එය විශ්වාස කළා.', 'All four came home. The men lied to the princes, and the princes believed them.'),
   endSome: t('ගෙදර ආවේ: {home}. ආපහු ආවේ නැත්තේ: {lost}.', '{home} came home. {lost} did not.'),
   endNone: t('වෙන කවුරුත් ගෙදර ආවේ නෑ. තමන් හැංගී සිටි තැන අබා කාටවත් කීවේ නෑ.', 'Nobody else came home. Aba never told anyone where he had been hiding.'),
@@ -149,7 +194,18 @@ export const ui = {
   endLeftRice: t('වී නැති වුණු ගමේ අය ඒ අවුරුද්දේ බඩගින්නේ හිටියා.', 'The village without its rice was hungry that year.'),
   endLeftNobody: t('එදා රෑ කුඹුරු වලට වතුර ආවා. චූටි ගෙදර නිදාගත්තා. වී ටික බේරුණා.', 'That night there was water in the fields. Chuti slept at home, and the rice was safe.'),
   endNamed: t('සෙන්පතියා කුමාරවරුන් ළඟට ගියා. දැන් ඔවුන් ඒ නම දන්නවා: පණ්ඩුකාභය.', 'The captain went to the princes. Now they know the name: Pandukabhaya.'),
-  endNext: t('හතරවන පරිච්ඡේදය: රත්තරන් කොළ. ළඟදීම.', 'Chapter 4: The Golden Leaves. Still to come.'),
+  endSonsAll: t('සහෝදරයෝ පස්දෙනාම තාත්තා එක්ක ගෙදර ගියා. එදා රෑ ඒ ගෙදර හිස් වුණේ එක තැනයි: පාලිගේ තැන.', 'All five brothers went home with their father. That night only one place in the house was empty: Pali\'s.'),
+  endSonsSome: t('{home} තාත්තා එක්ක ගෙදර ගියා. {lost} ආපහු ගියේ නෑ.', '{home} went home with Girikandasiva. {lost} did not.'),
+  endSonsNone: t('ගිරිකණ්ඩසිව තනියම ගෙදර ගියා. ඔහුගේ අතේ කොඩි පහක් තිබුණා.', 'Girikandasiva went home alone, with five flags in his arms.'),
+  endMen: t('මුල් දවසේ ඉඳන් නුඹ ළඟ සටන් කළ අයගෙන් {n} නුඹ එක්ක ගඟෙන් එගොඩ වුණා.', 'Of those who fought beside you from the first day, {n} crossed the river with you.'),
+  endNoMen: t('මුල් දවසේ ඉඳන් නුඹ ළඟ සටන් කළ කවුරුත් නුඹ එක්ක ගඟෙන් එගොඩ වුණේ නෑ.', 'Of those who fought beside you from the first day, nobody crossed the river with you.'),
+  endPromiseAll: t('නුඹ පාලිට දුන්න වචනේ රැක්කා. රත්තරන් කොළය තවමත් ඇය ළඟ.', 'You gave Pali your word, and you kept it. She still has the golden leaf.'),
+  endPromiseSome: t('ඔවුන් ජීවත් වෙයි කියලා නුඹ පොරොන්දු වුණා. පාලි ආයෙත් ඒ ගැන කතා කළේ නෑ. ඒත් ඇයට ඒක අමතක වුණේ නෑ.', 'You had promised that they would live. Pali did not speak of it again. But she did not forget it.'),
+  endPromiseNone: t('ඔවුන් ජීවත් වෙයි කියලා නුඹ පොරොන්දු වුණා. පාලි ඔරුවේ අනිත් කෙළවරේ ඉඳන් ආපහු බැලුවා.', 'You had promised that they would live. Pali sat at the other end of the boat, and looked back.'),
+  endTryAll: t('නුඹ කිව්වේ උත්සාහ කරන්නම් කියලා විතරයි. එදායින් පස්සේ නුඹ කියන හැම දෙයක්ම පාලි විශ්වාස කළා.', 'You had only said that you would try. From that day on, Pali believed everything you said.'),
+  endTrySome: t('නුඹ උත්සාහ කළා. පාලි ඒක දැක්කා. එදා රෑ ඇය ඇඬුවා. නුඹට ඇය ළඟ වාඩි වෙන්න ඉඩ දුන්නා.', 'You tried, and Pali saw it. That night she cried, and she let you sit beside her.'),
+  endTryNone: t('නුඹ කිව්වේ උත්සාහ කරන්නම් කියලා. නුඹ ඒක කළාද කියලා පාලි කවදාවත් ඇහුවේ නෑ.', 'You had said that you would try. Pali never asked you whether you had.'),
+  endNext: t('පස්වන පරිච්ඡේදය: සුදු වෙළඹ. ළඟදීම.', 'Chapter 5: The White Mare. Still to come.'),
   again: t('නැවත සෙල්ලම් කරන්න', 'Play again'),
 } satisfies Record<string, Text>
 
@@ -158,6 +214,17 @@ export type TextId = keyof typeof ui
 /** Names in a row. Browsers can do this in English; many of them do not know Sinhala. */
 export const listed = (names: string[], language: Language) =>
   language === 'en' ? new Intl.ListFormat('en').format(names) : [names.slice(0, -1).join(', '), ...names.slice(-1)].filter(Boolean).join(' සහ ')
+
+/** How many people, in words, because the voice cannot read digits. From one to twelve. */
+const PEOPLE: readonly Text[] = [
+  t('එක්කෙනෙක්', 'one'), t('දෙන්නෙක්', 'two'), t('තුන්දෙනෙක්', 'three'), t('හතරදෙනෙක්', 'four'), t('පස්දෙනෙක්', 'five'), t('හයදෙනෙක්', 'six'),
+  t('හත්දෙනෙක්', 'seven'), t('අටදෙනෙක්', 'eight'), t('නවදෙනෙක්', 'nine'), t('දහදෙනෙක්', 'ten'), t('එකොළොස්දෙනෙක්', 'eleven'), t('දොළොස්දෙනෙක්', 'twelve'),
+]
+/** How many of those who ate from the golden leaves are still with him. */
+export const menStill = (men: number): Text => {
+  const many = PEOPLE[Math.min(men, PEOPLE.length) - 1]
+  return many ? t(ui.endMen.si.replace('{n}', many.si), ui.endMen.en.replace('{n}', many.en)) : ui.endNoMen
+}
 
 export const prologue: Text[] = [
   t('පණ්ඩුවාසුදේව රජුට පුත්තු දස දෙනෙකුත්, චිත්තා නම් දුවකුත් සිටියා. ඇය දුටු නැණවත්තු මෙහෙම කීවා: "මැයගේ පුතා මාමලා මරා රජ වෙනවා."',
@@ -205,4 +272,19 @@ export const fourYears = (sena: 'home' | 'lost', told: boolean): Text[] => [
     'Then a secret message came from Citta, his mother, with a thousand pieces of money: "Take my son to safety."'),
   t('දකුණේ ගමක පණ්ඩුල කියලා උගත් පොහොසත් මනුස්සයෙක් ඉන්නවා. අබා ඔහු ළඟට යනවා. ඒත් තමන් කවුද කියලා කාටවත් කියන්නේ නෑ කියලා ඔහු පොරොන්දු වෙලා.',
     'In a village in the south lives a rich and learned man called Pandula. Aba is going to him. But he has promised to tell nobody who he is.'),
+]
+
+/** Before Chapter 4. `friends` came from the villages that he helped in Chapter 3. */
+export const hungryYears = (friends: Record<Language, string>[]): Text[] => [
+  friends.length
+    ? t(`කාස කන්දෙන් එක්දහස් දෙසීයක් ඔහු එක්ක බැස්සා. ${listed(['චන්ද', ...friends.map(f => f.si)], 'si')} ගියේ ඔහු ළඟින්ම.`,
+      `Twelve hundred men came down from Mount Kasa with him. ${listed(['Canda', ...friends.map(f => f.en)], 'en')} walked at his side.`)
+    : t('කාස කන්දෙන් එක්දහස් දෙසීයක් ඔහු එක්ක බැස්සා. ඔහු කලින් දැනගෙන හිටියේ චන්දව විතරයි.',
+      'Twelve hundred men came down from Mount Kasa with him. Canda was the only one whom he had known before.'),
+  t('අවුරුදු හතරක් ඔවුන් කන්දෙන් කන්දට ගියා. කුමාරවරුන්ගේ හේවායෝ ඔවුන්ව හැම තැනම හෙව්වා.',
+    'For four years they moved from mountain to mountain. The soldiers of the princes looked for them everywhere.'),
+  t('දැන් ඔහුට වයස විස්සයි. මේ අවුරුද්දේ වැස්ස මදි වුණා. බෙදාගන්න වී කාටවත් තිබුණේ නෑ. ඔහුගේ මිනිස්සු දවස් තුනක් කාලා නෑ.',
+    'Now he is twenty. This year there was too little rain, and nobody had rice to share. His men have not eaten for three days.'),
+  t('ඊළඟ කන්දට එහා පැත්තේ ලොකු අස්වැන්නක් කපනවා. ඒ කුඹුරු ගිරිකණ්ඩසිවගේ: ඔහුගේ මාමා කෙනෙක්, ඒ වගේම ඔහුව මරන්න හොයන කෙනෙක්.',
+    'Behind the next hill somebody is bringing in a great harvest. The fields belong to Girikandasiva: his uncle, and one of those who want him dead.'),
 ]

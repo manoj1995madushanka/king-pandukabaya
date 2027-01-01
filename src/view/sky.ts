@@ -21,6 +21,9 @@ export const moods = {
   late: { top: 0x6f9fae, low: 0xf9d892, sun: 0xffe7a6, hills: 0xb9a473, light: 0xffe2a6, lightPower: 2.7, shade: 0xc4b798, shadePower: 1.2, shallow: 0x8fc09a, deep: 0x20606a, sunHeight: 0.62 },
   sunset: { top: 0x84525a, low: 0xf5a552, sun: 0xffcb62, hills: 0x8c5143, light: 0xffb870, lightPower: 2.3, shade: 0xab8478, shadePower: 1.2, shallow: 0xc79a6a, deep: 0x453f50, sunHeight: 0.05 },
   torches: { top: 0x3a2947, low: 0xb9634a, sun: 0xff9a55, hills: 0x4b2f42, light: 0xffa870, lightPower: 1.7, shade: 0x8a6f8c, shadePower: 1.35, shallow: 0x8a6a68, deep: 0x2c2a40, sunHeight: 0.01, stars: 0.35 },
+  harvest: { top: 0x5fa8bd, low: 0xfbe5ad, sun: 0xfff2c0, hills: 0xbfa772, light: 0xffeec2, lightPower: 2.75, shade: 0xc9bb95, shadePower: 1.25, shallow: 0x8fc4a0, deep: 0x20656c, sunHeight: 0.85 },
+  redMorning: { top: 0x93636a, low: 0xf7a777, sun: 0xffe0a0, hills: 0x8a5a55, light: 0xffc894, lightPower: 2.35, shade: 0xb08c86, shadePower: 1.25, shallow: 0xc99a82, deep: 0x4d4a5c, sunHeight: 0.12 },
+  mist: { top: 0xa9bcbb, low: 0xe9e4d2, sun: 0xfffbea, hills: 0xbfc6bb, light: 0xf6efdc, lightPower: 2.05, shade: 0xc3ccc6, shadePower: 1.45, shallow: 0xa9c6bb, deep: 0x4f7a80, sunHeight: 0.5 },
   night: { top: 0x101a3c, low: 0x33406e, sun: 0xfff1cf, hills: 0x1b2446, light: 0x9db4e6, lightPower: 1.15, shade: 0x6272a8, shadePower: 1.3, shallow: 0x4a6a8a, deep: 0x131c38, sunHeight: 0.62, stars: 1 },
 } satisfies Record<string, Mood>
 
@@ -42,6 +45,8 @@ export class Sky {
     uTop: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uSunAt: { value: new THREE.Vector3() }, uStars: { value: 0 },
   }
   private readonly hills: THREE.MeshBasicMaterial
+  /** The hills at the edge of the land, with one great flat rock in the north. */
+  readonly horizon: THREE.Object3D
   private readonly clouds: THREE.MeshBasicMaterial
 
   constructor() {
@@ -93,6 +98,7 @@ export class Sky {
     this.hills = new THREE.MeshBasicMaterial({ map: hillTexture, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })
     const hills = new THREE.Mesh(new THREE.CylinderGeometry(260, 260, 74, 64, 1, true).translate(0, 25, 0), this.hills)
     hills.renderOrder = -2
+    this.horizon = hills
 
     const cloudTexture = canvasTexture(1024, 256, g => {
       for (let i = 0; i < 6; i++) {
