@@ -958,9 +958,9 @@ Each step is finished when its checks pass. Every step is a separate commit.
 - [x] Continue from every checkpoint, and the result is saved
 
 **Step 7. Play test**
-- [ ] The chapter is finished from start to end in a real browser, with no brother, with some and with all five saved, with no errors in the console
-- [ ] At least 50 frames per second on the same laptop, in the battle against the brothers
-- [ ] The first download stays under 1 MB, and Chapter 4's scenery is not part of it
+- [x] The chapter is finished from start to end in a real browser, with no brother, with some and with all five saved, with no errors in the console (a script pressed the keys and moved the mouse, with the sound on; 579, 313 and 288 seconds of play. With no brother saved, the player did nothing at all in the battles)
+- [x] At least 50 frames per second on the same laptop, in the battle against the brothers (measured: 60 with twelve men and all five bands on the field, and 60 at the wagon, while the leaves turn and in the camp, at 2304 x 1440)
+- [x] The first download stays under 1 MB, and Chapter 4's scenery is not part of it (measured: 560 KB, and 31 KB more when Chapter 4 is opened)
 - [ ] Real people play it without help. Most of them save two to four brothers. If not, change when the fourth and the fifth one come first
 - [ ] Ask them: did they understand when to stay and when to follow? Did they know why Canda did it? Which brother do they remember?
 - [ ] Tried on a real phone, with three buttons

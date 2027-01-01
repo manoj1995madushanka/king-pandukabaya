@@ -2,7 +2,7 @@
  * Does a change leave the finished chapters as they were? Plays the same recorded inputs in two builds, with the same clock
  * and without chance, and compares everything that happens and that is seen.
  *
- *   node tools/browser/compare.mjs <old build> <new build> [pond herdsmen caught teacher]
+ *   node tools/browser/compare.mjs <old build> <new build> [pond herdsmen caught teacher leaves]
  *
  * Pictures that differ are kept in shots/compare-.../.
  */
@@ -11,7 +11,7 @@ import { runnerImport } from 'vite'
 import { openGame, titlePage } from './browser.mjs'
 
 const [, , before, after, ...wanted] = process.argv
-if (!after) { console.log('node tools/browser/compare.mjs <old build> <new build> [pond herdsmen caught teacher]'); process.exit(1) }
+if (!after) { console.log('node tools/browser/compare.mjs <old build> <new build> [pond herdsmen caught teacher leaves]'); process.exit(1) }
 /** Steps of the rules for each picture that is drawn, drawn pictures between two that are compared, and states that are compared together. */
 const STEPS = 6, EVERY = 90, LOOK = 3
 const OUT = `shots/compare-${process.pid}`

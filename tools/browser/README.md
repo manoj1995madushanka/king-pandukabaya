@@ -6,8 +6,8 @@ Build the game first: `npm run build`.
 
 | Script | What it answers |
 |---|---|
-| `node tools/browser/play.mjs` | Can Chapter 3 be finished with keys and mouse, without errors? It also takes pictures |
-| `node tools/browser/hands.mjs` | Do a mouse, a keyboard and two thumbs do what they should, and nothing else? |
+| `node tools/browser/play.mjs teacher` or `leaves` | Can Chapter 3 or 4 be finished with keys and mouse, without errors? It also takes pictures |
+| `node tools/browser/hands.mjs` | Do a mouse, a keyboard and two thumbs do what they should, and nothing else? Also with the third button of Chapter 4, on three sizes of phone |
 | `node tools/browser/speed.mjs` | How many frames a second are there in the heaviest scenes, and how much is downloaded? Run it alone |
 | `node tools/browser/compare.mjs <old build> <new build>` | Does a change leave the finished chapters as they were? |
 

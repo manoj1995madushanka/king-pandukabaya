@@ -1,9 +1,11 @@
 /** What simulated players press in the chapters that exist, frame by frame. */
 import { HerdsmenChapter } from '../../src/sim/herdsmen/rules'
+import { LeavesChapter } from '../../src/sim/leaves/rules'
 import type { Input } from '../../src/sim/player'
 import { PondChapter } from '../../src/sim/pond/rules'
 import { TeacherChapter } from '../../src/sim/teacher/rules'
 import { Bot as HerdsmenBot } from '../../tests/herdsmen/bot'
+import { Bot as LeavesBot } from '../../tests/leaves/bot'
 import type { PlayerBot } from '../../tests/player-bot'
 import { Bot as PondBot } from '../../tests/pond/bot'
 import { Bot as TeacherBot } from '../../tests/teacher/bot'
@@ -15,7 +17,7 @@ export interface Recording {
   end: string
 }
 
-function record(bot: PlayerBot<PondChapter> | PlayerBot<HerdsmenChapter> | PlayerBot<TeacherChapter>, play: () => void): Recording {
+function record(bot: PlayerBot<PondChapter> | PlayerBot<HerdsmenChapter> | PlayerBot<TeacherChapter> | PlayerBot<LeavesChapter>, play: () => void): Recording {
   const { chapter } = bot, step = chapter.step.bind(chapter), inputs: Input[] = []
   chapter.step = (input, dt) => { inputs.push(input); step(input, dt) }
   play()
@@ -51,5 +53,10 @@ export const recordings: Record<string, () => Recording> = {
     // The same luck as in the game itself.
     bot.state.fight.seed = new TeacherChapter().state.fight.seed
     return record(bot, () => bot.playAll(['tank', 'rice']))
+  },
+  leaves() {
+    const bot = new LeavesBot(new LeavesChapter())
+    bot.state.battle.fight.seed = new LeavesChapter().state.battle.fight.seed
+    return record(bot, () => bot.playAll())
   },
 }
